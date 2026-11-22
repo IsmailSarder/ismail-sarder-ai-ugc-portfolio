@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, Suspense, lazy } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -9,7 +9,11 @@ import {
   Film,
 } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs.tsx';
-import { PortfolioItem, VideoModal } from '../components/VideoModal.tsx';
+import type { PortfolioItem } from '../components/VideoModal.tsx';
+
+const VideoModal = lazy(() =>
+  import('../components/VideoModal.tsx').then((m) => ({ default: m.VideoModal }))
+);
 import { ServiceLandingPageContent } from '../data/landingPagesData.ts';
 import { ROUTE_SEO_CONFIG, navigateToPath } from '../lib/seo.ts';
 import { portfolioService, DEFAULT_INITIAL_PROJECTS } from '../lib/portfolioService.ts';
@@ -290,6 +294,8 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                       <img
                         src={item.thumbnail}
                         alt={`${item.title} — ${item.category} video ad sample`}
+                        width={item.video_width || 360}
+                        height={item.video_height || 640}
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
@@ -429,14 +435,16 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
       </section>
 
       {activeModalItem && (
-        <VideoModal
-          item={activeModalItem}
-          onClose={() => setActiveModalItem(null)}
-          onOrderSimilar={() => {
-            setActiveModalItem(null);
-            onBookService(content.inquiryServiceKey);
-          }}
-        />
+        <Suspense fallback={null}>
+          <VideoModal
+            item={activeModalItem}
+            onClose={() => setActiveModalItem(null)}
+            onOrderSimilar={() => {
+              setActiveModalItem(null);
+              onBookService(content.inquiryServiceKey);
+            }}
+          />
+        </Suspense>
       )}
     </div>
   );

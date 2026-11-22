@@ -290,9 +290,13 @@ interface PricingProps {
     isNegotiation?: boolean,
     serviceName?: string
   ) => void;
+  studioMode?: boolean;
 }
 
-export const Pricing: React.FC<PricingProps> = ({ onSelectPackage }) => {
+export const Pricing: React.FC<PricingProps> = ({
+  onSelectPackage,
+  studioMode = false,
+}) => {
   const [activeCategoryId, setActiveCategoryId] =
     useState<PricingCategory['id']>('ai-ugc');
 
@@ -302,32 +306,59 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPackage }) => {
   return (
     <section
       id="pricing"
-      className="py-20 lg:py-28 bg-[#090A0B] relative border-t border-[#2A332B]"
+      className={`py-20 lg:py-28 relative overflow-hidden ${
+        studioMode
+          ? 'bg-[#050508] border-t border-white/[0.08]'
+          : 'bg-[#090A0B] border-t border-[#2A332B]'
+      }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {studioMode && (
+        <div
+          aria-hidden="true"
+          className="absolute top-1/4 right-1/4 w-[500px] h-[320px] bg-[#38BDF8]/[0.05] blur-[150px] pointer-events-none"
+        />
+      )}
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-10 sm:mb-12 gap-6">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C7F36B]/15 border border-[#C7F36B]/40 text-[11px] font-mono font-bold text-[#C7F36B] uppercase tracking-wider mb-3">
+            <div
+              className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider mb-3 ${
+                studioMode
+                  ? 'bg-[#8B5CF6]/15 border border-[#8B5CF6]/40 text-[#C084FC]'
+                  : 'bg-[#C7F36B]/15 border border-[#C7F36B]/40 text-[#C7F36B]'
+              }`}
+            >
               <Tag className="w-3.5 h-3.5" />
               <span>Introductory Launch Pricing · First 3–5 Clients</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-heading text-[#F5F5F0] tracking-tight [text-wrap:balance]">
+            <h2
+              className={`text-3xl sm:text-4xl lg:text-5xl font-extrabold font-heading tracking-tight [text-wrap:balance] ${
+                studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'
+              }`}
+            >
               TRANSPARENT LAUNCH PACKAGES.
             </h2>
-            <p className="text-xs sm:text-sm text-[#A0A89F] mt-3 leading-relaxed">
+            <p className={`text-xs sm:text-sm mt-3 leading-relaxed ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>
               Introductory launch rates reserved for the first 3–5 new client partnerships across AI UGC Video Ads, AI CGI Product Ads, and AI Commercial Videos. Clear scope, realistic turnaround windows, and commercial ad rights included.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 p-3.5 rounded-xl bg-[#171C19] border border-[#2A332B] text-xs font-mono text-[#A0A89F] shrink-0">
+          <div
+            className={`flex flex-wrap items-center gap-3 p-3.5 rounded-xl border text-xs font-mono shrink-0 ${
+              studioMode
+                ? 'bg-[#0B0C16]/80 backdrop-blur-xl border-white/10 text-[#94A3B8]'
+                : 'bg-[#171C19] border-[#2A332B] text-[#A0A89F]'
+            }`}
+          >
             <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#C7F36B]" />
+              <Clock className={`w-4 h-4 ${studioMode ? 'text-[#38BDF8]' : 'text-[#C7F36B]'}`} />
               <span>Realistic 1–8 Day Delivery</span>
             </div>
-            <span className="text-[#2A332B] hidden sm:inline">|</span>
+            <span className={`hidden sm:inline ${studioMode ? 'text-white/15' : 'text-[#2A332B]'}`}>|</span>
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#C7F36B]" />
+              <ShieldCheck className={`w-4 h-4 ${studioMode ? 'text-[#C084FC]' : 'text-[#C7F36B]'}`} />
               <span>Commercial Rights Included</span>
             </div>
           </div>
@@ -338,7 +369,11 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPackage }) => {
           <div
             role="tablist"
             aria-label="Service pricing categories"
-            className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-2 rounded-2xl bg-[#111514] border border-[#2A332B]"
+            className={`grid grid-cols-1 sm:grid-cols-3 gap-3 p-2 rounded-2xl border ${
+              studioMode
+                ? 'bg-[#0B0C16]/80 backdrop-blur-xl border-white/10'
+                : 'bg-[#111514] border-[#2A332B]'
+            }`}
           >
             {PRICING_CATEGORIES.map((category) => {
               const Icon = category.icon;
@@ -356,7 +391,11 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPackage }) => {
                   onClick={() => setActiveCategoryId(category.id)}
                   className={`p-3.5 sm:p-4 rounded-xl text-left transition-all duration-200 flex items-center justify-between gap-3 cursor-pointer min-h-[60px] ${
                     isActive
-                      ? 'bg-[#C7F36B] text-[#090A0B] shadow-lg shadow-[#C7F36B]/15'
+                      ? studioMode
+                        ? 'bg-gradient-to-r from-[#8B5CF6] to-[#38BDF8] text-white shadow-lg shadow-[#8B5CF6]/25'
+                        : 'bg-[#C7F36B] text-[#090A0B] shadow-lg shadow-[#C7F36B]/15'
+                      : studioMode
+                      ? 'bg-white/[0.03] text-[#F8FAFC] hover:bg-white/[0.07] border border-transparent hover:border-white/15'
                       : 'bg-[#171C19]/70 text-[#F5F5F0] hover:bg-[#171C19] border border-transparent hover:border-[#2A332B]'
                   }`}
                 >
@@ -364,7 +403,11 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPackage }) => {
                     <div
                       className={`p-2 rounded-lg shrink-0 ${
                         isActive
-                          ? 'bg-[#090A0B]/15 text-[#090A0B]'
+                          ? studioMode
+                            ? 'bg-white/15 text-white'
+                            : 'bg-[#090A0B]/15 text-[#090A0B]'
+                          : studioMode
+                          ? 'bg-white/[0.04] text-[#38BDF8] border border-white/10'
                           : 'bg-[#111514] text-[#C7F36B] border border-[#2A332B]'
                       }`}
                     >
@@ -376,7 +419,13 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPackage }) => {
                       </span>
                       <span
                         className={`text-[11px] font-mono block truncate ${
-                          isActive ? 'text-[#090A0B]/80 font-semibold' : 'text-[#A0A89F]'
+                          isActive
+                            ? studioMode
+                              ? 'text-white/90 font-semibold'
+                              : 'text-[#090A0B]/80 font-semibold'
+                            : studioMode
+                            ? 'text-[#94A3B8]'
+                            : 'text-[#A0A89F]'
                         }`}
                       >
                         From ${minPrice}
@@ -388,8 +437,8 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPackage }) => {
             })}
           </div>
 
-          <p className="text-xs sm:text-sm text-[#A0A89F] mt-3 font-mono text-center sm:text-left">
-            Showing <strong className="text-[#F5F5F0]">{activeCategory.tabLabel}</strong> —{' '}
+          <p className={`text-xs sm:text-sm mt-3 font-mono text-center sm:text-left ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>
+            Showing <strong className={studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'}>{activeCategory.tabLabel}</strong> —{' '}
             {activeCategory.subtitle}
           </p>
         </div>
@@ -404,19 +453,29 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPackage }) => {
           {activeCategory.tiers.map((tier) => {
             const isPopular = tier.isPopular;
 
+            const cardClass = studioMode
+              ? isPopular
+                ? 'bg-[#0B0C16]/85 backdrop-blur-xl border-2 border-[#38BDF8] shadow-2xl shadow-[#8B5CF6]/20 lg:-translate-y-1.5'
+                : 'bg-[#0B0C16]/75 backdrop-blur-xl border border-white/10 hover:border-[#8B5CF6]/50 shadow-lg'
+              : isPopular
+              ? 'bg-[#171C19] border-2 border-[#C7F36B] shadow-2xl shadow-[#C7F36B]/10 lg:-translate-y-1.5'
+              : 'bg-[#171C19] border border-[#2A332B] hover:border-[#A0A89F]/40 shadow-lg';
+
             return (
               <div
                 key={tier.id}
-                className={`relative rounded-2xl flex flex-col justify-between transition-all duration-300 ${
-                  isPopular
-                    ? 'bg-[#171C19] border-2 border-[#C7F36B] shadow-2xl shadow-[#C7F36B]/10 lg:-translate-y-1.5'
-                    : 'bg-[#171C19] border border-[#2A332B] hover:border-[#A0A89F]/40 shadow-lg'
-                } p-6 sm:p-8`}
+                className={`relative rounded-2xl flex flex-col justify-between transition-all duration-300 ${cardClass} p-6 sm:p-8`}
               >
                 {isPopular && (
                   <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#C7F36B] text-[#090A0B] text-[11px] font-mono font-extrabold tracking-wider uppercase rounded-full shadow-md whitespace-nowrap">
-                      <Flame className="w-3.5 h-3.5 fill-[#090A0B]" />
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-mono font-extrabold tracking-wider uppercase rounded-full shadow-md whitespace-nowrap ${
+                        studioMode
+                          ? 'bg-gradient-to-r from-[#8B5CF6] to-[#38BDF8] text-white'
+                          : 'bg-[#C7F36B] text-[#090A0B]'
+                      }`}
+                    >
+                      <Flame className={`w-3.5 h-3.5 ${studioMode ? 'fill-white' : 'fill-[#090A0B]'}`} />
                       {tier.badge || 'MOST POPULAR'}
                     </span>
                   </div>
@@ -426,60 +485,70 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPackage }) => {
                   {/* Tier Heading */}
                   <div className="flex items-start justify-between gap-2 mb-4">
                     <div>
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#C7F36B] block mb-0.5">
+                      <span
+                        className={`text-[10px] font-mono uppercase tracking-wider block mb-0.5 ${
+                          studioMode ? 'text-[#38BDF8]' : 'text-[#C7F36B]'
+                        }`}
+                      >
                         {activeCategory.tabLabel}
                       </span>
-                      <h3 className="text-xl sm:text-2xl font-extrabold font-heading text-[#F5F5F0] tracking-tight">
+                      <h3 className={`text-xl sm:text-2xl font-extrabold font-heading tracking-tight ${studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'}`}>
                         {tier.name}
                       </h3>
-                      <p className="text-xs text-[#A0A89F] mt-0.5">{tier.recommendedFor}</p>
+                      <p className={`text-xs mt-0.5 ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>
+                        {tier.recommendedFor}
+                      </p>
                     </div>
                   </div>
 
                   {/* Price & Specs Strip */}
-                  <div className="mb-6 pb-6 border-b border-[#2A332B]">
+                  <div className={`mb-6 pb-6 border-b ${studioMode ? 'border-white/10' : 'border-[#2A332B]'}`}>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-4xl sm:text-5xl font-extrabold font-heading text-[#F5F5F0] tracking-tight tabular-nums">
+                      <span className={`text-4xl sm:text-5xl font-extrabold font-heading tracking-tight tabular-nums ${studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'}`}>
                         ${tier.price}
                       </span>
-                      <span className="text-[11px] font-mono text-[#C7F36B]">
+                      <span className={`text-[11px] font-mono ${studioMode ? 'text-[#C084FC]' : 'text-[#C7F36B]'}`}>
                         / {tier.unitLabel}
                       </span>
                     </div>
 
-                    {/* Key Specs Grid: Quantity, Duration, Revisions, Delivery */}
+                    {/* Key Specs Grid */}
                     <div className="mt-4 grid grid-cols-2 gap-2 text-[11px] font-mono">
-                      <div className="p-2 rounded-lg bg-[#111514] border border-[#2A332B]">
-                        <span className="text-[#A0A89F] block text-[10px]">VIDEOS</span>
-                        <span className="text-[#F5F5F0] font-semibold">{tier.videosSummary}</span>
+                      <div className={`p-2 rounded-lg border ${studioMode ? 'bg-white/[0.03] border-white/10' : 'bg-[#111514] border-[#2A332B]'}`}>
+                        <span className={`block text-[10px] ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>VIDEOS</span>
+                        <span className={`font-semibold ${studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'}`}>{tier.videosSummary}</span>
                       </div>
-                      <div className="p-2 rounded-lg bg-[#111514] border border-[#2A332B]">
-                        <span className="text-[#A0A89F] block text-[10px]">DURATION</span>
-                        <span className="text-[#C7F36B] font-semibold">{tier.durationSummary}</span>
+                      <div className={`p-2 rounded-lg border ${studioMode ? 'bg-white/[0.03] border-white/10' : 'bg-[#111514] border-[#2A332B]'}`}>
+                        <span className={`block text-[10px] ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>DURATION</span>
+                        <span className={`font-semibold ${studioMode ? 'text-[#38BDF8]' : 'text-[#C7F36B]'}`}>{tier.durationSummary}</span>
                       </div>
-                      <div className="p-2 rounded-lg bg-[#111514] border border-[#2A332B]">
-                        <span className="text-[#A0A89F] block text-[10px]">REVISIONS</span>
-                        <span className="text-[#F5F5F0] font-semibold">{tier.revisionsSummary}</span>
+                      <div className={`p-2 rounded-lg border ${studioMode ? 'bg-white/[0.03] border-white/10' : 'bg-[#111514] border-[#2A332B]'}`}>
+                        <span className={`block text-[10px] ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>REVISIONS</span>
+                        <span className={`font-semibold ${studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'}`}>{tier.revisionsSummary}</span>
                       </div>
-                      <div className="p-2 rounded-lg bg-[#111514] border border-[#2A332B]">
-                        <span className="text-[#A0A89F] block text-[10px]">DELIVERY</span>
-                        <span className="text-[#F5F5F0] font-semibold">{tier.deliverySummary}</span>
+                      <div className={`p-2 rounded-lg border ${studioMode ? 'bg-white/[0.03] border-white/10' : 'bg-[#111514] border-[#2A332B]'}`}>
+                        <span className={`block text-[10px] ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>DELIVERY</span>
+                        <span className={`font-semibold ${studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'}`}>{tier.deliverySummary}</span>
                       </div>
                     </div>
 
-                    <p className="text-xs text-[#A0A89F] leading-relaxed mt-4">
+                    <p className={`text-xs leading-relaxed mt-4 ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>
                       {tier.description}
                     </p>
                   </div>
 
                   {/* Feature Deliverables */}
                   <div className="space-y-2.5 mb-8">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#A0A89F] block font-semibold">
+                    <span className={`text-[10px] font-mono uppercase tracking-wider block font-semibold ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>
                       Deliverables Included:
                     </span>
                     {tier.features.map((feature) => (
-                      <div key={feature} className="flex items-start gap-2.5 text-xs text-[#F5F5F0]">
-                        <div className="p-0.5 rounded-full bg-[#C7F36B]/20 text-[#C7F36B] shrink-0 mt-0.5">
+                      <div key={feature} className={`flex items-start gap-2.5 text-xs ${studioMode ? 'text-[#E2E8F0]' : 'text-[#F5F5F0]'}`}>
+                        <div
+                          className={`p-0.5 rounded-full shrink-0 mt-0.5 ${
+                            studioMode ? 'bg-[#38BDF8]/15 text-[#38BDF8]' : 'bg-[#C7F36B]/20 text-[#C7F36B]'
+                          }`}
+                        >
                           <Check className="w-3.5 h-3.5" />
                         </div>
                         <span className="leading-snug">{feature}</span>
@@ -489,14 +558,18 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPackage }) => {
                 </div>
 
                 {/* Tier CTA Action */}
-                <div className="pt-4 border-t border-[#2A332B] mt-auto">
+                <div className={`pt-4 border-t mt-auto ${studioMode ? 'border-white/10' : 'border-[#2A332B]'}`}>
                   <button
                     type="button"
                     onClick={() =>
                       onSelectPackage(tier.fullLabel, false, activeCategory.serviceName)
                     }
                     className={`w-full py-3.5 px-4 rounded-lg text-xs sm:text-sm font-bold font-heading uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer min-h-[46px] ${
-                      isPopular
+                      studioMode
+                        ? isPopular
+                          ? 'bg-gradient-to-r from-[#8B5CF6] to-[#38BDF8] text-white hover:brightness-110 shadow-lg shadow-[#8B5CF6]/25 active:scale-[0.99]'
+                          : 'bg-white/[0.05] text-[#F8FAFC] hover:bg-gradient-to-r hover:from-[#8B5CF6] hover:to-[#38BDF8] hover:text-white border border-white/15 hover:border-transparent'
+                        : isPopular
                         ? 'bg-[#C7F36B] text-[#090A0B] hover:bg-[#d6ff7d] shadow-lg shadow-[#C7F36B]/20 active:scale-[0.99]'
                         : 'bg-[#111514] text-[#F5F5F0] hover:bg-[#C7F36B] hover:text-[#090A0B] border border-[#2A332B] hover:border-[#C7F36B]'
                     }`}
@@ -505,7 +578,7 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPackage }) => {
                     <ArrowRight className="w-4 h-4" />
                   </button>
 
-                  <div className="flex items-center justify-center gap-2 mt-2.5 text-[11px] font-mono text-[#A0A89F]">
+                  <div className={`flex items-center justify-center gap-2 mt-2.5 text-[11px] font-mono ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>
                     <span>Intro Launch Rate</span>
                     <span>·</span>
                     <span>First 3–5 Clients</span>
@@ -517,42 +590,56 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPackage }) => {
         </div>
 
         {/* Custom Quotes & Price Negotiation Section */}
-        <div className="bg-[#171C19] border border-[#2A332B] rounded-2xl p-6 sm:p-10 relative overflow-hidden shadow-2xl">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-[#C7F36B]/5 rounded-full blur-3xl pointer-events-none" />
+        <div
+          className={`rounded-2xl p-6 sm:p-10 relative overflow-hidden shadow-2xl border ${
+            studioMode
+              ? 'bg-[#0B0C16]/80 backdrop-blur-xl border-white/10'
+              : 'bg-[#171C19] border-[#2A332B]'
+          }`}
+        >
+          <div
+            className={`absolute top-0 right-0 w-96 h-96 rounded-full blur-3xl pointer-events-none ${
+              studioMode ? 'bg-[#8B5CF6]/10' : 'bg-[#C7F36B]/5'
+            }`}
+          />
 
           <div className="relative z-10 max-w-4xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
             <div className="space-y-4 max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-xs font-mono text-[#C7F36B] uppercase font-semibold">
+              <div
+                className={`inline-flex items-center gap-2 text-xs font-mono uppercase font-semibold ${
+                  studioMode ? 'text-[#38BDF8]' : 'text-[#C7F36B]'
+                }`}
+              >
                 <Sparkles className="w-4 h-4" />
                 <span>Custom Quotes &amp; Price Negotiation</span>
               </div>
 
-              <h3 className="text-2xl sm:text-3xl font-extrabold font-heading text-[#F5F5F0] tracking-tight">
+              <h3 className={`text-2xl sm:text-3xl font-extrabold font-heading tracking-tight ${studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'}`}>
                 Need a Custom Package?
               </h3>
 
-              <div className="space-y-3 text-xs sm:text-sm text-[#A0A89F] leading-relaxed">
+              <div className={`space-y-3 text-xs sm:text-sm leading-relaxed ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>
                 <p>
                   Every brand and project is different. The introductory prices listed above cover our starting packages for the first 3–5 clients. Final quotes can be tailored or negotiated based on your video quantity, creative complexity, delivery timeline, and campaign budget.
                 </p>
-                <p className="text-[#F5F5F0] font-medium">
+                <p className={`font-medium ${studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'}`}>
                   Share your scope and target budget — we can agree on a custom bundle that works for your brand.
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] font-mono text-[#A0A89F]">
+              <div className={`flex flex-wrap items-center gap-3 pt-1 text-[11px] font-mono ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>
                 <span className="flex items-center gap-1">
-                  <Zap className="w-3.5 h-3.5 text-[#C7F36B]" />
+                  <Zap className={`w-3.5 h-3.5 ${studioMode ? 'text-[#38BDF8]' : 'text-[#C7F36B]'}`} />
                   Multi-Video Bundle Discounts
                 </span>
                 <span>·</span>
                 <span className="flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5 text-[#C7F36B]" />
+                  <Check className={`w-3.5 h-3.5 ${studioMode ? 'text-[#38BDF8]' : 'text-[#C7F36B]'}`} />
                   Mixed AI UGC + CGI Packs
                 </span>
                 <span>·</span>
                 <span className="flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5 text-[#C7F36B]" />
+                  <Check className={`w-3.5 h-3.5 ${studioMode ? 'text-[#38BDF8]' : 'text-[#C7F36B]'}`} />
                   Monthly Creative Retainers
                 </span>
               </div>
@@ -568,7 +655,11 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPackage }) => {
                     activeCategory.serviceName
                   )
                 }
-                className="w-full sm:w-auto px-6 py-3.5 text-xs sm:text-sm font-bold font-heading uppercase tracking-wider text-[#090A0B] bg-[#C7F36B] hover:bg-[#d6ff7d] active:scale-[0.99] rounded-lg transition-all duration-200 shadow-lg shadow-[#C7F36B]/20 flex items-center justify-center gap-2 cursor-pointer min-h-[46px]"
+                className={`w-full sm:w-auto px-6 py-3.5 text-xs sm:text-sm font-bold font-heading uppercase tracking-wider active:scale-[0.99] rounded-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer min-h-[46px] ${
+                  studioMode
+                    ? 'text-white bg-gradient-to-r from-[#8B5CF6] to-[#38BDF8] hover:brightness-110 shadow-lg shadow-[#8B5CF6]/25'
+                    : 'text-[#090A0B] bg-[#C7F36B] hover:bg-[#d6ff7d] shadow-lg shadow-[#C7F36B]/20'
+                }`}
               >
                 <span>Request Custom Quote</span>
                 <ArrowRight className="w-4 h-4" />
@@ -578,9 +669,13 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPackage }) => {
                 href="https://wa.me/8801648861141?text=Hi%20Ismail,%20I'd%20like%20to%20request%20a%20custom%20video%20ad%20quote%20and%20discuss%20pricing%20for%20our%20brand."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto px-4 py-2.5 text-xs font-semibold text-[#A0A89F] hover:text-[#F5F5F0] bg-[#111514] hover:bg-[#1a211d] border border-[#2A332B] rounded-lg transition-colors flex items-center justify-center gap-2 min-h-[42px]"
+                className={`w-full sm:w-auto px-4 py-2.5 text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 min-h-[42px] border ${
+                  studioMode
+                    ? 'text-[#E2E8F0] hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border-white/15'
+                    : 'text-[#A0A89F] hover:text-[#F5F5F0] bg-[#111514] hover:bg-[#1a211d] border-[#2A332B]'
+                }`}
               >
-                <MessageSquare className="w-3.5 h-3.5 text-[#C7F36B]" />
+                <MessageSquare className={`w-3.5 h-3.5 ${studioMode ? 'text-[#38BDF8]' : 'text-[#C7F36B]'}`} />
                 <span>Discuss on WhatsApp</span>
               </a>
             </div>

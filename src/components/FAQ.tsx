@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { ChevronDown, HelpCircle, ArrowUpRight } from 'lucide-react';
 
 interface FAQProps {
@@ -52,68 +53,102 @@ export const FAQ: React.FC<FAQProps> = ({ onOpenInquiry }) => {
   };
 
   return (
-    <section id="faq" className="py-16 sm:py-20 lg:py-28 bg-[#090A0B] border-t border-[#2A332B] relative">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section
+      id="faq"
+      className="py-16 sm:py-22 lg:py-28 bg-[#050508] border-t border-white/[0.08] relative overflow-hidden"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute top-1/3 right-1/4 w-[440px] h-[300px] bg-[#8B5CF6]/[0.06] blur-[140px] pointer-events-none"
+      />
+
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="text-center mb-12 sm:mb-16">
-          <span className="text-xs font-mono font-semibold tracking-wider text-[#C7F36B] uppercase block mb-2">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.45 }}
+          className="text-center mb-12 sm:mb-16"
+        >
+          <span className="text-xs font-mono font-semibold tracking-wider text-[#38BDF8] uppercase block mb-2.5">
             Frequently Asked Questions
           </span>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-heading text-[#F5F5F0] tracking-tight">
+          <h2 className="text-2xl sm:text-3xl lg:text-[2.65rem] font-extrabold font-heading text-[#F8FAFC] tracking-[-0.02em]">
             CLEAR ANSWERS BEFORE YOU ORDER.
           </h2>
-          <p className="text-xs sm:text-sm text-[#A0A89F] max-w-xl mx-auto mt-3 leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#94A3B8] max-w-xl mx-auto mt-3 leading-relaxed">
             Key details on production workflow, aspect ratios, pricing flexibility, revisions, and commercial rights.
           </p>
-        </div>
+        </motion.div>
 
-        {/* Accordion */}
+        {/* Glassmorphism Accordion */}
         <div className="space-y-3.5">
           {faqs.map((faq, index) => {
             const isOpen = openIndex === index;
             return (
               <div
                 key={faq.question}
-                className="bg-[#171C19] border border-[#2A332B] rounded-xl overflow-hidden transition-colors duration-200"
+                className={`rounded-2xl bg-[#0B0C16]/75 backdrop-blur-xl border overflow-hidden transition-colors duration-200 ${
+                  isOpen
+                    ? 'border-[#38BDF8]/50 shadow-[0_14px_38px_-12px_rgba(56,189,248,0.2)]'
+                    : 'border-white/10 hover:border-white/20'
+                }`}
               >
                 <button
                   onClick={() => toggleAccordion(index)}
                   aria-expanded={isOpen}
-                  className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C7F36B]"
+                  className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#38BDF8]"
                 >
-                  <span className="text-sm sm:text-base font-bold font-heading text-[#F5F5F0] pr-2">
+                  <span className="text-sm sm:text-base font-bold font-heading text-[#F8FAFC] pr-2">
                     {faq.question}
                   </span>
                   <div
-                    className={`p-1.5 rounded-md bg-[#111514] text-[#C7F36B] border border-[#2A332B] shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180 bg-[#C7F36B] text-[#090A0B]' : ''
+                    className={`p-1.5 rounded-lg border shrink-0 transition-all duration-200 ${
+                      isOpen
+                        ? 'rotate-180 bg-gradient-to-br from-[#8B5CF6] to-[#38BDF8] text-white border-transparent'
+                        : 'bg-white/[0.04] text-[#38BDF8] border-white/10'
                     }`}
                   >
                     <ChevronDown className="w-4 h-4" />
                   </div>
                 </button>
 
-                {isOpen && (
-                  <div className="px-4 pb-5 sm:px-5 sm:pb-6 text-xs sm:text-sm text-[#A0A89F] leading-relaxed border-t border-[#2A332B]/60 pt-3">
-                    <p>{faq.answer}</p>
-                  </div>
-                )}
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-4 pb-5 sm:px-5 sm:pb-6 text-xs sm:text-sm text-[#94A3B8] leading-relaxed border-t border-white/10 pt-3.5">
+                        <p>{faq.answer}</p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}
         </div>
 
-        {/* CTA Banner */}
-        <div className="mt-12 p-6 rounded-xl bg-[#111514] border border-[#2A332B] flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-lg bg-[#090A0B] text-[#C7F36B] border border-[#2A332B] shrink-0 hidden sm:block">
+        {/* Glass CTA Banner */}
+        <div className="mt-12 p-6 rounded-2xl bg-[#0B0C16]/80 backdrop-blur-xl border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left relative overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#8B5CF6]/60 to-transparent"
+          />
+          <div className="flex items-center gap-3.5">
+            <div className="p-2.5 rounded-xl bg-white/[0.04] text-[#C084FC] border border-white/10 shrink-0 hidden sm:block">
               <HelpCircle className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold font-heading text-[#F5F5F0]">
+              <h3 className="text-sm sm:text-base font-bold font-heading text-[#F8FAFC]">
                 Have a custom brief or campaign question?
               </h3>
-              <p className="text-xs text-[#A0A89F] mt-0.5">
+              <p className="text-xs text-[#94A3B8] mt-0.5">
                 Message me directly on WhatsApp or send your brief below.
               </p>
             </div>
@@ -122,7 +157,7 @@ export const FAQ: React.FC<FAQProps> = ({ onOpenInquiry }) => {
           <a
             href="#contact"
             onClick={onOpenInquiry}
-            className="w-full sm:w-auto px-5 py-2.5 text-xs font-bold font-heading uppercase tracking-wider text-[#090A0B] bg-[#C7F36B] hover:bg-[#d6ff7d] rounded-md transition-all whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer"
+            className="w-full sm:w-auto px-5 py-3 text-xs font-bold font-heading uppercase tracking-wider text-white bg-gradient-to-r from-[#8B5CF6] to-[#38BDF8] hover:brightness-110 rounded-xl transition-all whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer shadow-lg shadow-[#8B5CF6]/20"
           >
             <span>Start a Project</span>
             <ArrowUpRight className="w-3.5 h-3.5" />

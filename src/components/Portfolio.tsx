@@ -1,6 +1,10 @@
-import React, { useState, useMemo, useEffect, forwardRef, useImperativeHandle } from 'react';
+import React, { useState, useMemo, useEffect, forwardRef, useImperativeHandle, Suspense, lazy } from 'react';
 import { Search, X } from 'lucide-react';
-import { VideoModal, PortfolioItem } from './VideoModal.tsx';
+import type { PortfolioItem } from './VideoModal.tsx';
+
+const VideoModal = lazy(() =>
+  import('./VideoModal.tsx').then((m) => ({ default: m.VideoModal }))
+);
 import { ProjectCard3D } from './ProjectCard3D.tsx';
 import { FeaturedShowcase } from './FeaturedShowcase.tsx';
 import { portfolioService, DEFAULT_INITIAL_PROJECTS } from '../lib/portfolioService.ts';
@@ -15,6 +19,7 @@ export interface PortfolioRef {
 interface PortfolioProps {
   onOpenInquiryWithProject?: (projectTitle: string) => void;
   refreshTrigger?: number;
+  studioMode?: boolean;
 }
 
 const PORTFOLIO_CATEGORIES = [
@@ -27,7 +32,7 @@ const PORTFOLIO_CATEGORIES = [
 ] as const;
 
 export const Portfolio = forwardRef<PortfolioRef, PortfolioProps>(
-  ({ onOpenInquiryWithProject, refreshTrigger }, ref) => {
+  ({ onOpenInquiryWithProject, refreshTrigger, studioMode = false }, ref) => {
     const [selectedCategory, setSelectedCategory] = useState<string>('All Work');
     const [projectOrigin, setProjectOrigin] = useState<'all' | 'client' | 'concept'>('all');
     const [searchQuery, setSearchQuery] = useState<string>('');
@@ -238,23 +243,44 @@ export const Portfolio = forwardRef<PortfolioRef, PortfolioProps>(
     return (
       <section
         id="portfolio"
-        className="py-16 sm:py-20 lg:py-28 bg-[#111514] border-t border-b border-[#2A332B] relative"
+        className={`py-16 sm:py-20 lg:py-28 relative overflow-hidden ${
+          studioMode
+            ? 'bg-[#07080F] border-t border-b border-white/[0.08]'
+            : 'bg-[#111514] border-t border-b border-[#2A332B]'
+        }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {studioMode && (
+          <div
+            aria-hidden="true"
+            className="absolute top-24 right-1/4 w-[520px] h-[340px] bg-[#38BDF8]/[0.05] blur-[150px] pointer-events-none"
+          />
+        )}
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Section Header */}
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-12 gap-6">
             <div>
-              <span className="text-xs font-mono font-semibold tracking-wider text-[#C7F36B] uppercase block mb-2">
+              <span
+                className={`text-xs font-mono font-semibold tracking-wider uppercase block mb-2 ${
+                  studioMode ? 'text-[#38BDF8]' : 'text-[#C7F36B]'
+                }`}
+              >
                 Selected Work &amp; Case Studies
               </span>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-heading text-[#F5F5F0] tracking-tight">
+              <h2
+                className={`text-2xl sm:text-3xl lg:text-4xl font-extrabold font-heading tracking-tight ${
+                  studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'
+                }`}
+              >
                 AI UGC &amp; VIDEO AD PORTFOLIO.
               </h2>
             </div>
 
             <div className="max-w-md">
-              <p className="text-xs sm:text-sm text-[#A0A89F] leading-relaxed">
-                Every showcase below is explicitly classified as a <strong className="text-[#F5F5F0]">Concept Project</strong> (studio demonstrations) or a <strong className="text-[#F5F5F0]">Client Project</strong> with brand attribution, breaking down target audience, hook, and deliverables.
+              <p className={`text-xs sm:text-sm leading-relaxed ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>
+                Every showcase below is explicitly classified as a{' '}
+                <strong className={studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'}>Concept Project</strong> (studio demonstrations) or a{' '}
+                <strong className={studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'}>Client Project</strong> with brand attribution, breaking down target audience, hook, and deliverables.
               </p>
             </div>
           </div>
@@ -264,12 +290,17 @@ export const Portfolio = forwardRef<PortfolioRef, PortfolioProps>(
             projects={projects}
             onSelectProject={(p) => setActiveModalItem(p)}
             onOrderSimilar={handleOrderSimilar}
+            studioMode={studioMode}
           />
 
           {/* Concept vs Client Origin Segmentation Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-[#2A332B]">
+          <div
+            className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b ${
+              studioMode ? 'border-white/10' : 'border-[#2A332B]'
+            }`}
+          >
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[#A0A89F] mr-1">
+              <span className={`text-[11px] font-mono uppercase tracking-wider mr-1 ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>
                 Project Type:
               </span>
               {(
@@ -285,7 +316,11 @@ export const Portfolio = forwardRef<PortfolioRef, PortfolioProps>(
                   onClick={() => setProjectOrigin(tab.id)}
                   className={`px-3 py-1.5 text-xs font-mono rounded-md transition-colors cursor-pointer min-h-[38px] ${
                     projectOrigin === tab.id
-                      ? 'bg-[#C7F36B]/15 text-[#C7F36B] border border-[#C7F36B]/60 font-bold'
+                      ? studioMode
+                        ? 'bg-[#38BDF8]/15 text-[#38BDF8] border border-[#38BDF8]/60 font-bold'
+                        : 'bg-[#C7F36B]/15 text-[#C7F36B] border border-[#C7F36B]/60 font-bold'
+                      : studioMode
+                      ? 'bg-[#0B0C16]/75 text-[#94A3B8] hover:text-[#F8FAFC] border border-white/10'
                       : 'bg-[#171C19] text-[#A0A89F] hover:text-[#F5F5F0] border border-[#2A332B]'
                   }`}
                 >
@@ -294,7 +329,7 @@ export const Portfolio = forwardRef<PortfolioRef, PortfolioProps>(
               ))}
             </div>
 
-            <span className="text-[11px] font-mono text-[#A0A89F]">
+            <span className={`text-[11px] font-mono ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>
               Client commissions under NDA are kept private
             </span>
           </div>
@@ -310,7 +345,11 @@ export const Portfolio = forwardRef<PortfolioRef, PortfolioProps>(
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-3.5 sm:px-4 py-2 text-xs font-medium font-heading rounded-md transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer min-h-[42px] flex items-center ${
                     selectedCategory === cat
-                      ? 'bg-[#C7F36B] text-[#090A0B] font-bold shadow-sm shadow-[#C7F36B]/20'
+                      ? studioMode
+                        ? 'bg-gradient-to-r from-[#8B5CF6] to-[#38BDF8] text-white font-bold shadow-md shadow-[#8B5CF6]/25'
+                        : 'bg-[#C7F36B] text-[#090A0B] font-bold shadow-sm shadow-[#C7F36B]/20'
+                      : studioMode
+                      ? 'bg-[#0B0C16]/75 text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/[0.06] border border-white/10'
                       : 'bg-[#171C19] text-[#A0A89F] hover:text-[#F5F5F0] hover:bg-[#1e2521] border border-[#2A332B]'
                   }`}
                 >
@@ -321,13 +360,21 @@ export const Portfolio = forwardRef<PortfolioRef, PortfolioProps>(
 
             {/* Project Search Input */}
             <div className="relative w-full lg:w-72 shrink-0">
-              <Search className="w-4 h-4 text-[#A0A89F] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search
+                className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none ${
+                  studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'
+                }`}
+              />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search case studies..."
-                className="w-full pl-9 pr-8 py-2.5 text-xs rounded-md bg-[#171C19] border border-[#2A332B] text-[#F5F5F0] placeholder-[#A0A89F]/60 focus:outline-none focus:border-[#C7F36B] transition-colors min-h-[42px]"
+                className={`w-full pl-9 pr-8 py-2.5 text-xs rounded-md border transition-colors min-h-[42px] focus:outline-none ${
+                  studioMode
+                    ? 'bg-[#0B0C16]/80 border-white/10 text-[#F8FAFC] placeholder-[#94A3B8]/60 focus:border-[#38BDF8]'
+                    : 'bg-[#171C19] border-[#2A332B] text-[#F5F5F0] placeholder-[#A0A89F]/60 focus:border-[#C7F36B]'
+                }`}
               />
               {searchQuery && (
                 <button
@@ -344,17 +391,29 @@ export const Portfolio = forwardRef<PortfolioRef, PortfolioProps>(
 
           {/* Zero Results State */}
           {filteredProjects.length === 0 ? (
-            <div className="p-10 sm:p-12 text-center bg-[#171C19] border border-[#2A332B] rounded-xl space-y-4">
-              <div className="w-12 h-12 rounded-full bg-[#111514] border border-[#2A332B] text-[#A0A89F] flex items-center justify-center mx-auto">
+            <div
+              className={`p-10 sm:p-12 text-center rounded-2xl space-y-4 border ${
+                studioMode
+                  ? 'bg-[#0B0C16]/80 backdrop-blur-xl border-white/10'
+                  : 'bg-[#171C19] border-[#2A332B]'
+              }`}
+            >
+              <div
+                className={`w-12 h-12 rounded-full border flex items-center justify-center mx-auto ${
+                  studioMode
+                    ? 'bg-white/[0.04] border-white/10 text-[#94A3B8]'
+                    : 'bg-[#111514] border-[#2A332B] text-[#A0A89F]'
+                }`}
+              >
                 <Search className="w-5 h-5" />
               </div>
               <div className="max-w-lg mx-auto">
-                <h3 className="text-base font-bold font-heading text-[#F5F5F0]">
+                <h3 className={`text-base font-bold font-heading ${studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'}`}>
                   {projectOrigin === 'client' && originCounts.client === 0
                     ? 'Public Client Campaigns Under NDA'
                     : `No projects found matching "${searchQuery || selectedCategory}"`}
                 </h3>
-                <p className="text-xs text-[#A0A89F] mt-1.5 leading-relaxed">
+                <p className={`text-xs mt-1.5 leading-relaxed ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>
                   {projectOrigin === 'client' && originCounts.client === 0
                     ? 'Active commercial client deliverables are omitted from public listing under confidentiality agreements or pending client showcase approval. Browse Concept Projects to inspect production quality or inquire for private client samples.'
                     : 'Try switching categories, toggling project types, or resetting your search filters.'}
@@ -363,7 +422,11 @@ export const Portfolio = forwardRef<PortfolioRef, PortfolioProps>(
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="px-4 py-2.5 text-xs font-semibold text-[#090A0B] bg-[#C7F36B] hover:bg-[#d6ff7d] rounded-md transition-colors cursor-pointer min-h-[42px]"
+                className={`px-4 py-2.5 text-xs font-semibold rounded-md transition-colors cursor-pointer min-h-[42px] ${
+                  studioMode
+                    ? 'text-white bg-gradient-to-r from-[#8B5CF6] to-[#38BDF8] hover:brightness-110'
+                    : 'text-[#090A0B] bg-[#C7F36B] hover:bg-[#d6ff7d]'
+                }`}
               >
                 {projectOrigin === 'client' && originCounts.client === 0
                   ? 'View Concept Showcase'
@@ -378,6 +441,7 @@ export const Portfolio = forwardRef<PortfolioRef, PortfolioProps>(
                   project={project}
                   index={index}
                   onSelect={(p) => setActiveModalItem(p)}
+                  studioMode={studioMode}
                 />
               ))}
             </div>
@@ -386,11 +450,13 @@ export const Portfolio = forwardRef<PortfolioRef, PortfolioProps>(
 
         {/* Video Case Study Lightbox Modal */}
         {activeModalItem && (
-          <VideoModal
-            item={activeModalItem}
-            onClose={() => setActiveModalItem(null)}
-            onOrderSimilar={handleOrderSimilar}
-          />
+          <Suspense fallback={null}>
+            <VideoModal
+              item={activeModalItem}
+              onClose={() => setActiveModalItem(null)}
+              onOrderSimilar={handleOrderSimilar}
+            />
+          </Suspense>
         )}
       </section>
     );

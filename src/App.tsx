@@ -29,29 +29,22 @@ import {
   navigateToPath,
   normalizePathname,
 } from './lib/seo.ts';
+import type { SupabaseProject } from './lib/supabase.ts';
+import { portfolioService } from './lib/portfolioService.ts';
+import { introVideoService, IntroVideoSettings } from './services/introVideoService.ts';
 import { SERVICE_LANDING_PAGES } from './data/landingPagesData.ts';
+import { ServiceLandingPage } from './pages/ServiceLandingPage.tsx';
+import { PortfolioPage } from './pages/PortfolioPage.tsx';
+import { AboutPage } from './pages/AboutPage.tsx';
+import { ContactPage } from './pages/ContactPage.tsx';
+import { NotFoundPage } from './pages/NotFoundPage.tsx';
 
-// Code-split admin portal and dedicated SEO route views to minimize initial JS payload
+// Code-split admin portal so public visitors never download dashboard/auth bundles
 const AdminDashboard = lazy(() =>
   import('./admin/AdminDashboard.tsx').then((m) => ({ default: m.AdminDashboard }))
 );
 const AdminLogin = lazy(() =>
   import('./admin/AdminLogin.tsx').then((m) => ({ default: m.AdminLogin }))
-);
-const ServiceLandingPage = lazy(() =>
-  import('./pages/ServiceLandingPage.tsx').then((m) => ({ default: m.ServiceLandingPage }))
-);
-const PortfolioPage = lazy(() =>
-  import('./pages/PortfolioPage.tsx').then((m) => ({ default: m.PortfolioPage }))
-);
-const AboutPage = lazy(() =>
-  import('./pages/AboutPage.tsx').then((m) => ({ default: m.AboutPage }))
-);
-const ContactPage = lazy(() =>
-  import('./pages/ContactPage.tsx').then((m) => ({ default: m.ContactPage }))
-);
-const NotFoundPage = lazy(() =>
-  import('./pages/NotFoundPage.tsx').then((m) => ({ default: m.NotFoundPage }))
 );
 
 function RouteLoadingFallback() {
@@ -62,15 +55,25 @@ function RouteLoadingFallback() {
   );
 }
 
-function MainApp() {
+interface AppProps {
+  initialPath?: string;
+}
+
+function MainApp({ initialPath }: AppProps) {
   const contactRef = useRef<ContactRef>(null);
   const portfolioRef = useRef<PortfolioRef>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const { user, isAdmin, loading: authLoading } = useAuth();
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [pendingService, setPendingService] = useState<string | undefined>(undefined);
+  const [seoProjects, setSeoProjects] = useState<SupabaseProject[] | undefined>(undefined);
+  const [seoIntroVideo, setSeoIntroVideo] = useState<IntroVideoSettings | null>(null);
   const [currentPath, setCurrentPath] = useState<string>(() =>
-    typeof window !== 'undefined' ? normalizePathname(window.location.pathname) : '/'
+    initialPath
+      ? normalizePathname(initialPath)
+      : typeof window !== 'undefined'
+      ? normalizePathname(window.location.pathname)
+      : '/'
   );
   const isAdminRoute = isAdminOpen || currentPath === '/admin' || currentPath.startsWith('/admin/');
 
@@ -97,7 +100,27 @@ function MainApp() {
     };
   }, []);
 
-  // Apply SEO metadata, canonical URL, Open Graph, Twitter Card & Schema.org JSON-LD per route
+  // Fetch published Supabase projects & intro video once (or after admin update) for live VideoObject schema
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      portfolioService.getPublishedProjects().catch(() => ({ data: [], isFromDatabase: false })),
+      introVideoService.getIntroVideoSettings().catch(() => null),
+    ]).then(([projRes, introRes]) => {
+      if (!active) return;
+      if (projRes?.data && projRes.data.length > 0) {
+        setSeoProjects(projRes.data);
+      }
+      if (introRes) {
+        setSeoIntroVideo(introRes);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [refreshTrigger]);
+
+  // Apply SEO metadata, canonical URL, Open Graph, Twitter Card & dynamic Schema.org JSON-LD per route
   useEffect(() => {
     const serviceData = SERVICE_LANDING_PAGES[currentPath];
     const faqs = serviceData
@@ -105,8 +128,12 @@ function MainApp() {
       : currentPath === '/'
       ? HOMEPAGE_FAQS
       : undefined;
-    applyRouteSeo(currentPath, faqs);
-  }, [currentPath]);
+    applyRouteSeo(currentPath, {
+      faqs,
+      projects: seoProjects,
+      introVideo: seoIntroVideo,
+    });
+  }, [currentPath, seoProjects, seoIntroVideo]);
 
   // Handle initial hash scrolling when landing on /#section
   useEffect(() => {
@@ -238,13 +265,24 @@ function MainApp() {
 
   const servicePageContent = SERVICE_LANDING_PAGES[currentPath];
   const known = isKnownRoute(currentPath);
+  const isHome = currentPath === '/';
 
   return (
-    <div className="min-h-screen bg-[#090A0B] text-[#F5F5F0] flex flex-col selection:bg-[#C7F36B] selection:text-[#090A0B]">
+    <div
+      className={`min-h-screen flex flex-col ${
+        isHome
+          ? 'bg-[#050508] text-[#F8FAFC] selection:bg-[#8B5CF6] selection:text-white'
+          : 'bg-[#090A0B] text-[#F5F5F0] selection:bg-[#C7F36B] selection:text-[#090A0B]'
+      }`}
+    >
       {/* Accessible Skip Link */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:bg-[#C7F36B] focus:text-[#090A0B] focus:font-bold focus:rounded-md"
+        className={`sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:font-bold focus:rounded-md ${
+          isHome
+            ? 'focus:bg-gradient-to-r focus:from-[#8B5CF6] focus:to-[#38BDF8] focus:text-white'
+            : 'focus:bg-[#C7F36B] focus:text-[#090A0B]'
+        }`}
       >
         Skip to main content
       </a>
@@ -254,11 +292,12 @@ function MainApp() {
         currentPath={currentPath}
         onOpenInquiry={() => handleOpenInquiry()}
         onOpenAdmin={handleOpenAdmin}
+        studioMode={isHome}
       />
 
       {/* Route View Switcher */}
       <main id="main-content" className="flex-1">
-        {currentPath === '/' ? (
+        {isHome ? (
           <>
             <Hero onOpenInquiry={() => handleOpenInquiry()} />
             <IntroVideoSection refreshTrigger={refreshTrigger} />
@@ -277,71 +316,63 @@ function MainApp() {
               ref={portfolioRef}
               onOpenInquiryWithProject={handleOpenInquiryWithProject}
               refreshTrigger={refreshTrigger}
+              studioMode={true}
             />
             <CgiPortfolio
               onOpenInquiryWithProject={handleOpenInquiryWithProject}
               onSelectService={(srv) => handleOpenInquiry(srv)}
               refreshTrigger={refreshTrigger}
+              studioMode={true}
             />
             <Services onSelectService={(srv) => handleOpenInquiry(srv)} />
-            <Pricing onSelectPackage={handleOpenInquiryWithPackage} />
-            <About onOpenInquiry={() => handleOpenInquiry()} />
+            <Pricing onSelectPackage={handleOpenInquiryWithPackage} studioMode={true} />
+            <About onOpenInquiry={() => handleOpenInquiry()} studioMode={true} />
             <Process />
-            <WhyWorkWithMe />
-            <WhatClientsReceive onOpenInquiry={() => handleOpenInquiry()} />
+            <WhyWorkWithMe studioMode={true} />
+            <WhatClientsReceive onOpenInquiry={() => handleOpenInquiry()} studioMode={true} />
             <FAQ onOpenInquiry={() => handleOpenInquiry()} />
             <SpecializedPagesHub />
-            <Contact ref={contactRef} initialService={pendingService} />
+            <Contact ref={contactRef} initialService={pendingService} studioMode={true} />
           </>
         ) : servicePageContent ? (
-          <Suspense fallback={<RouteLoadingFallback />}>
-            <ServiceLandingPage
-              content={servicePageContent}
-              onBookService={(srv) => handleOpenInquiry(srv)}
-              refreshTrigger={refreshTrigger}
-            />
-          </Suspense>
+          <ServiceLandingPage
+            content={servicePageContent}
+            onBookService={(srv) => handleOpenInquiry(srv)}
+            refreshTrigger={refreshTrigger}
+          />
         ) : currentPath === '/portfolio' ? (
-          <Suspense fallback={<RouteLoadingFallback />}>
-            <PortfolioPage
-              onOpenInquiryWithProject={handleOpenInquiryWithProject}
-              onSelectService={(srv) => handleOpenInquiry(srv)}
-              refreshTrigger={refreshTrigger}
-            />
-          </Suspense>
+          <PortfolioPage
+            onOpenInquiryWithProject={handleOpenInquiryWithProject}
+            onSelectService={(srv) => handleOpenInquiry(srv)}
+            refreshTrigger={refreshTrigger}
+          />
         ) : currentPath === '/about' ? (
-          <Suspense fallback={<RouteLoadingFallback />}>
-            <AboutPage onOpenInquiry={() => handleOpenInquiry()} />
-          </Suspense>
+          <AboutPage onOpenInquiry={() => handleOpenInquiry()} />
         ) : currentPath === '/contact' ? (
-          <Suspense fallback={<RouteLoadingFallback />}>
-            <ContactPage
-              contactRef={contactRef}
-              initialService={pendingService}
-              onSelectPackage={handleOpenInquiryWithPackage}
-            />
-          </Suspense>
+          <ContactPage
+            contactRef={contactRef}
+            initialService={pendingService}
+            onSelectPackage={handleOpenInquiryWithPackage}
+          />
         ) : !known ? (
-          <Suspense fallback={<RouteLoadingFallback />}>
-            <NotFoundPage />
-          </Suspense>
+          <NotFoundPage />
         ) : null}
       </main>
 
       {/* Floating Direct WhatsApp Action */}
-      <WhatsAppButton />
+      <WhatsAppButton studioMode={isHome} />
 
       {/* Footer with Internal SEO Links & Admin Portal trigger */}
-      <Footer onOpenAdmin={handleOpenAdmin} />
+      <Footer onOpenAdmin={handleOpenAdmin} studioMode={isHome} />
     </div>
   );
 }
 
-export default function App() {
+export default function App({ initialPath }: AppProps = {}) {
   return (
     <AuthProvider>
       <ProfileProvider>
-        <MainApp />
+        <MainApp initialPath={initialPath} />
       </ProfileProvider>
     </AuthProvider>
   );

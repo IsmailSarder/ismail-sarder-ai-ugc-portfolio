@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import {
   MessageSquare,
   Search,
@@ -92,88 +93,97 @@ export const Process: React.FC = () => {
   ];
 
   return (
-    <section id="process" className="py-20 lg:py-28 bg-[#090A0B] relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
+    <section
+      id="process"
+      className="py-20 lg:py-28 bg-[#050508] border-t border-white/[0.08] relative overflow-hidden"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute bottom-0 left-1/3 w-[500px] h-[300px] bg-[#38BDF8]/[0.06] blur-[140px] pointer-events-none"
+      />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 sm:mb-16 gap-6">
           <div>
-            <span className="text-xs font-mono font-semibold tracking-wider text-[#C7F36B] uppercase block mb-2">
+            <span className="text-xs font-mono font-semibold tracking-wider text-[#38BDF8] uppercase block mb-2">
               Creative Workflow
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold font-heading text-[#F5F5F0] tracking-tight">
-              MY CREATIVE PROCESS IN 6 STEPS.
+            <h2 className="text-3xl sm:text-4xl font-extrabold font-heading text-[#F8FAFC] tracking-[-0.02em]">
+              Studio Process in 6 Clear Stages.
             </h2>
           </div>
 
-          <p className="text-sm text-[#A0A89F] max-w-md leading-relaxed">
+          <p className="text-sm text-[#94A3B8] max-w-md leading-relaxed">
             A clear, collaborative six-stage workflow moving smoothly from product brief to launch-ready video ads in days.
           </p>
         </div>
 
-        {/* 6 Process Steps Grid (3x2 on desktop, 2x3 on tablet, 1-col on mobile) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {steps.map((item) => {
+          {steps.map((item, idx) => {
             const Icon = item.icon;
             return (
-              <div
+              <motion.div
                 key={item.step}
-                className="bg-[#171C19] border border-[#2A332B] rounded-xl p-6 flex flex-col justify-between hover:border-[#C7F36B]/50 transition-all duration-300 relative group"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.45, delay: (idx % 3) * 0.07, ease: [0.16, 1, 0.3, 1] }}
+                className="bg-[#0B0C16]/75 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex flex-col justify-between hover:border-[#38BDF8]/60 hover:-translate-y-1 transition-all duration-300 relative group shadow-lg"
               >
                 <div>
                   <div className="flex items-center justify-between mb-5">
-                    <span className="text-2xl font-extrabold font-heading text-[#C7F36B] tabular-nums">
+                    <span className="text-2xl font-extrabold font-heading text-transparent bg-clip-text bg-gradient-to-r from-[#C084FC] to-[#38BDF8] tabular-nums">
                       {item.step}
                     </span>
-                    <span className="text-[11px] font-mono text-[#A0A89F] bg-[#111514] px-2.5 py-1 rounded border border-[#2A332B]">
+                    <span className="text-[11px] font-mono text-[#94A3B8]">
                       {item.timeframe}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="p-2 rounded-lg bg-[#111514] text-[#C7F36B] border border-[#2A332B]">
+                    <div className="p-2 rounded-lg bg-white/[0.04] text-[#38BDF8] border border-white/10 group-hover:text-[#C084FC] transition-colors">
                       <Icon className="w-4 h-4" />
                     </div>
-                    <h3 className="text-lg font-bold font-heading text-[#F5F5F0] group-hover:text-[#C7F36B] transition-colors">
+                    <h3 className="text-lg font-bold font-heading text-[#F8FAFC] group-hover:text-[#38BDF8] transition-colors">
                       {item.title}
                     </h3>
                   </div>
 
-                  <span className="text-[11px] font-mono text-[#A0A89F] block mb-3">
+                  <span className="text-[11px] font-mono text-[#94A3B8] block mb-3">
                     {item.subtitle}
                   </span>
 
-                  <p className="text-xs sm:text-sm text-[#A0A89F] leading-relaxed mb-6">
+                  <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed mb-6">
                     {item.description}
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-[#2A332B] space-y-2">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-[#A0A89F] font-bold block mb-1">
+                <div className="pt-4 border-t border-white/10 space-y-2">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-[#94A3B8] font-bold block mb-1">
                     Stage Output
                   </span>
                   {item.deliverables.map((deliv) => (
-                    <div key={deliv} className="text-xs text-[#F5F5F0] flex items-center gap-2">
-                      <CheckCircle className="w-3.5 h-3.5 text-[#C7F36B] shrink-0" />
+                    <div key={deliv} className="text-xs text-[#E2E8F0] flex items-center gap-2">
+                      <CheckCircle className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />
                       <span>{deliv}</span>
                     </div>
                   ))}
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>
 
-        {/* Turnaround CTA Banner */}
-        <div className="mt-12 p-6 rounded-xl bg-[#111514] border border-[#2A332B] flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="mt-12 p-6 rounded-2xl bg-[#0B0C16]/80 backdrop-blur-xl border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-[#C7F36B]/10 border border-[#C7F36B]/30 flex items-center justify-center shrink-0 text-[#C7F36B]">
+            <div className="w-10 h-10 rounded-full bg-[#8B5CF6]/15 border border-[#8B5CF6]/40 flex items-center justify-center shrink-0 text-[#38BDF8]">
               <Clock className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-sm font-bold font-heading text-[#F5F5F0]">
+              <h4 className="text-sm font-bold font-heading text-[#F8FAFC]">
                 Realistic Delivery: 1–4 Days (AI UGC) · 2–8 Days (CGI &amp; Commercials)
               </h4>
-              <p className="text-xs text-[#A0A89F]">
+              <p className="text-xs text-[#94A3B8]">
                 Launch creative tests quickly without physical product shipping delays.
               </p>
             </div>
@@ -181,7 +191,7 @@ export const Process: React.FC = () => {
 
           <a
             href="#contact"
-            className="px-5 py-2.5 text-xs font-bold font-heading uppercase tracking-wider text-[#090A0B] bg-[#C7F36B] hover:bg-[#d6ff7d] rounded-md transition-all whitespace-nowrap min-h-[42px] inline-flex items-center"
+            className="px-6 py-3 text-xs font-bold font-heading uppercase tracking-wider text-white bg-gradient-to-r from-[#8B5CF6] to-[#38BDF8] hover:from-[#7C3AED] hover:to-[#0EA5E9] rounded-xl transition-all whitespace-nowrap min-h-[44px] inline-flex items-center shadow-md shadow-[#8B5CF6]/20"
           >
             Start Your Brief
           </a>

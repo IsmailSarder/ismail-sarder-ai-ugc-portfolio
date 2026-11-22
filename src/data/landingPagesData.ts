@@ -451,14 +451,14 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
     inquiryServiceKey: 'Fashion & Gadget Ads',
     relatedPages: [
       {
+        label: 'AI Commercial Videos',
+        path: '/ai-commercial-videos',
+        summary: 'Multi-scene hero commercials blending AI presenters, B-roll & CGI.',
+      },
+      {
         label: 'CGI Product Ads',
         path: '/cgi-product-ads',
         summary: 'High-energy 3D sneaker and luxury accessory commercials.',
-      },
-      {
-        label: 'AI UGC Video Ads',
-        path: '/ai-ugc-video-ads',
-        summary: 'Relatable direct-response video ads for e-commerce.',
       },
       {
         label: 'Contact & Project Brief',
@@ -467,4 +467,91 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
       },
     ],
   },
+  '/ai-commercial-videos': {
+    path: '/ai-commercial-videos',
+    eyebrow: 'Service · AI Commercial Videos',
+    h1: 'AI Commercial Videos & Multi-Scene Brand Films for E-Commerce',
+    lead: 'Polished multi-scene brand commercials combining AI presenters, lifestyle product storytelling, and 3D CGI visuals for Shopify product launches, YouTube pre-roll, and paid social campaigns.',
+    internationalNote:
+      'Produced for growing e-commerce brands and agencies across the United States, United Kingdom, United Arab Emirates, Canada, Australia, and Europe with aligned time-zone collaboration.',
+    overviewTitle: 'Full-Story Brand Commercials Without Six-Figure Production Overhead',
+    overviewParagraphs: [
+      'When single-clip UGC tests are no longer enough for a flagship launch or homepage hero banner, brands need cohesive multi-scene storytelling that explains product value, demonstrates real usage, and elevates brand authority.',
+      'As an AI Video Ad Creator, I combine direct-to-camera AI talent, dynamic lifestyle scenes, voiceover narration, sound design, and CGI product reveals into structured 25 to 60 second brand commercials delivered in 3 to 8 days.',
+    ],
+    featuresTitle: 'Included in AI Commercial Video Production',
+    features: [
+      {
+        title: 'Full Concept & Storyboard Script',
+        description:
+          'Complete narrative arc spanning problem framing, product hero reveal, social-proof angles, and clear conversion calls to action.',
+      },
+      {
+        title: 'Hybrid AI Talent, B-Roll & CGI Blending',
+        description:
+          'Seamless visual pacing uniting AI spokesperson segments, product close-ups, motion typography, and 3D CGI product staging.',
+      },
+      {
+        title: 'Widescreen Hero + Social Cutdowns',
+        description:
+          'Exported across 16:9 widescreen (YouTube, Landing Pages, Pitch Decks) alongside native 9:16, 4:5, and 1:1 paid social cutdowns.',
+      },
+      {
+        title: 'Introductory Launch Packages ($79–$299)',
+        description:
+          'Transparent launch tiers starting at $79 (Starter), $149 (Growth), and $299 (Premium) with 2–3 revisions and commercial usage rights.',
+      },
+    ],
+    formats: [
+      { ratio: '16:9', label: 'Hero Brand Commercial', platforms: 'Homepage Banners, YouTube In-Stream, Amazon' },
+      { ratio: '9:16', label: 'Vertical Story Cutdown', platforms: 'Instagram Reels, TikTok, YouTube Shorts' },
+      { ratio: '4:5', label: 'Feed Retargeting Cut', platforms: 'Meta Acquisition & Consideration Ads' },
+    ],
+    portfolioFilterKeywords: ['commercial', 'cgi', 'serum', 'beat', 'desert', 'ai video'],
+    portfolioCategoryLabel: 'Featured Brand Commercial & Hybrid Video Samples',
+    faqs: [
+      {
+        question: 'How does an AI Commercial Video differ from a standard AI UGC Video Ad?',
+        answer:
+          'AI UGC ads focus on authentic single-creator social testimonials ($25–$99, 1–4 days), whereas AI Commercial Videos ($79–$299, 3–8 days) weave multiple scenes, storyboards, voiceover, lifestyle B-roll, and optional CGI product shots into a complete brand film.',
+      },
+      {
+        question: 'Can I receive a 16:9 homepage commercial plus vertical Reels cutdowns together?',
+        answer:
+          'Yes. Growth ($149) and Premium ($299) commercial packages include multi-ratio exports spanning 16:9 widescreen, 9:16 vertical, 4:5 portrait, and 1:1 square placements.',
+      },
+      {
+        question: 'How long does production take for an AI Commercial Video?',
+        answer:
+          'Realistic turnaround ranges from 3–4 days for Starter ($79), 4–6 days for Growth ($149), and 5–8 days for multi-cut Premium campaigns ($299), including 2–3 revision rounds.',
+      },
+      {
+        question: 'Do you serve brands outside North America such as the UAE, UK, and Australia?',
+        answer:
+          'Yes. Projects are coordinated directly across EST, GMT, GST, AEST, and CET timezones with localized voice accents for the United States, United Kingdom, UAE, Canada, Australia, and Europe.',
+      },
+    ],
+    ctaHeadline: 'Launch a Multi-Scene AI Brand Commercial in Days',
+    ctaDescription:
+      'Start with an introductory $79 Starter commercial or request a custom negotiated campaign bundle for your next launch.',
+    inquiryServiceKey: 'AI Commercial Videos',
+    relatedPages: [
+      {
+        label: 'CGI Product Ads',
+        path: '/cgi-product-ads',
+        summary: 'Focused 3D product commercials and lighting reveals starting at $45.',
+      },
+      {
+        label: 'AI UGC Video Ads',
+        path: '/ai-ugc-video-ads',
+        summary: 'Fast direct-response social creatives starting at $25.',
+      },
+      {
+        label: 'Full Video Portfolio',
+        path: '/portfolio',
+        summary: 'Watch AI UGC, product demo, and CGI commercial examples.',
+      },
+    ],
+  },
 };
+

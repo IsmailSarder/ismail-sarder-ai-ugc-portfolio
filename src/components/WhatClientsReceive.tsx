@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import {
   FileVideo,
   Maximize2,
@@ -11,9 +12,13 @@ import {
 
 interface WhatClientsReceiveProps {
   onOpenInquiry: () => void;
+  studioMode?: boolean;
 }
 
-export const WhatClientsReceive: React.FC<WhatClientsReceiveProps> = ({ onOpenInquiry }) => {
+export const WhatClientsReceive: React.FC<WhatClientsReceiveProps> = ({
+  onOpenInquiry,
+  studioMode = false,
+}) => {
   const deliverables = [
     {
       title: 'High-Resolution MP4 Masters',
@@ -50,19 +55,27 @@ export const WhatClientsReceive: React.FC<WhatClientsReceiveProps> = ({ onOpenIn
   return (
     <section
       id="deliverables"
-      className="py-16 sm:py-20 lg:py-24 bg-[#111514] border-t border-[#2A332B] relative"
+      className={`py-16 sm:py-20 lg:py-24 relative ${
+        studioMode
+          ? 'bg-[#07080F] border-t border-white/[0.08]'
+          : 'bg-[#111514] border-t border-[#2A332B]'
+      }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
           <div className="max-w-2xl">
-            <span className="text-xs font-mono font-semibold tracking-wider text-[#C7F36B] uppercase block mb-2">
+            <span
+              className={`text-xs font-mono font-semibold tracking-wider uppercase block mb-2 ${
+                studioMode ? 'text-[#38BDF8]' : 'text-[#C7F36B]'
+              }`}
+            >
               Turnkey Production Output
             </span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-heading text-[#F5F5F0] tracking-tight">
+            <h2 className={`text-2xl sm:text-3xl lg:text-4xl font-extrabold font-heading tracking-tight ${studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'}`}>
               WHAT CLIENTS RECEIVE.
             </h2>
-            <p className="text-xs sm:text-sm text-[#A0A89F] mt-3 leading-relaxed">
+            <p className={`text-xs sm:text-sm mt-3 leading-relaxed ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>
               Every project is delivered organized, properly formatted, and ready for immediate campaign launch—with zero hidden licensing restrictions.
             </p>
           </div>
@@ -70,7 +83,11 @@ export const WhatClientsReceive: React.FC<WhatClientsReceiveProps> = ({ onOpenIn
           <button
             type="button"
             onClick={onOpenInquiry}
-            className="px-5 py-3 text-xs font-bold font-heading uppercase tracking-wider text-[#090A0B] bg-[#C7F36B] hover:bg-[#d6ff7d] rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap min-h-[42px] shrink-0"
+            className={`px-5 py-3 text-xs font-bold font-heading uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap min-h-[42px] shrink-0 ${
+              studioMode
+                ? 'text-white bg-gradient-to-r from-[#8B5CF6] to-[#38BDF8] hover:brightness-110 shadow-lg shadow-[#8B5CF6]/25'
+                : 'text-[#090A0B] bg-[#C7F36B] hover:bg-[#d6ff7d]'
+            }`}
           >
             <span>Request Sample Deliverables</span>
             <ArrowRight className="w-4 h-4" />
@@ -79,8 +96,33 @@ export const WhatClientsReceive: React.FC<WhatClientsReceiveProps> = ({ onOpenIn
 
         {/* 6 Concrete Deliverables Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-          {deliverables.map((item) => {
+          {deliverables.map((item, idx) => {
             const Icon = item.icon;
+            if (studioMode) {
+              return (
+                <motion.div
+                  key={item.title}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: (idx % 3) * 0.06 }}
+                  className="bg-[#0B0C16]/75 backdrop-blur-xl border border-white/10 hover:border-[#38BDF8]/60 rounded-2xl p-6 transition-all duration-200 flex items-start gap-4 group"
+                >
+                  <div className="p-2.5 rounded-lg bg-white/[0.04] border border-white/10 text-[#38BDF8] group-hover:bg-gradient-to-br group-hover:from-[#8B5CF6] group-hover:to-[#38BDF8] group-hover:text-white group-hover:border-transparent transition-all shrink-0">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm sm:text-base font-bold font-heading text-[#F8FAFC] group-hover:text-[#38BDF8] transition-colors mb-1.5">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-[#94A3B8] leading-relaxed">
+                      {item.detail}
+                    </p>
+                  </div>
+                </motion.div>
+              );
+            }
+
             return (
               <div
                 key={item.title}

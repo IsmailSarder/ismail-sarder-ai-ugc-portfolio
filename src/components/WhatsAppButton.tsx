@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { MessageSquare, X } from 'lucide-react';
 
-export const WhatsAppButton: React.FC = () => {
+interface WhatsAppButtonProps {
+  studioMode?: boolean;
+}
+
+export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({ studioMode = false }) => {
   const [showTooltip, setShowTooltip] = useState(false);
 
   const phoneNumber = '8801648861141';
@@ -17,11 +21,17 @@ export const WhatsAppButton: React.FC = () => {
     >
       {/* Floating Interactive Tooltip */}
       {showTooltip && (
-        <div className="hidden sm:flex items-center gap-2 px-3 py-2 bg-[#171C19] border border-[#2A332B] rounded-lg shadow-xl text-xs text-[#F5F5F0] animate-fade-in">
+        <div
+          className={`hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg shadow-xl text-xs text-[#F5F5F0] animate-fade-in ${
+            studioMode
+              ? 'bg-[#0B0C16]/90 backdrop-blur-xl border border-white/15'
+              : 'bg-[#171C19] border border-[#2A332B]'
+          }`}
+        >
           <span>Chat directly with Ismail</span>
           <button
             onClick={() => setShowTooltip(false)}
-            className="text-[#A0A89F] hover:text-[#F5F5F0]"
+            className={studioMode ? 'text-[#94A3B8] hover:text-white' : 'text-[#A0A89F] hover:text-[#F5F5F0]'}
             aria-label="Dismiss tooltip"
           >
             <X className="w-3.5 h-3.5" />

@@ -51,7 +51,7 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
   const [videoError, setVideoError] = useState(false);
   const [thumbError, setThumbError] = useState(false);
 
-  // Set iOS/Android inline attributes for older mobile WebViews
+  // Set iOS/Android inline attributes for mobile WebViews
   useEffect(() => {
     const video = videoRef.current;
     if (video) {
@@ -60,7 +60,6 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
     }
   }, [videoUrl]);
 
-  // Reset state if videoUrl changes (e.g., live preview inside Admin Dashboard)
   useEffect(() => {
     setHasStarted(false);
     setIsPlaying(false);
@@ -70,7 +69,6 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
     setThumbError(false);
   }, [videoUrl, thumbnailUrl]);
 
-  // Listen to browser fullscreen change events
   useEffect(() => {
     const handleFullscreenChange = () => {
       setIsFullscreen(Boolean(document.fullscreenElement));
@@ -113,7 +111,6 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
         setIsPlaying(true);
         scheduleHideControls();
       } catch (err) {
-        // Fallback for strict iOS/Android browsers that block unmuted programmatic playback
         try {
           video.muted = true;
           setIsMuted(true);
@@ -200,10 +197,9 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
     }
   };
 
-  // Clean Placeholder State when no video has been uploaded yet
   if (!videoUrl) {
     return (
-      <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-[#111514] border border-[#2A332B] flex items-center justify-center shadow-2xl">
+      <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-[#0B0C16] border border-white/10 flex items-center justify-center shadow-2xl">
         {thumbnailUrl && (
           <img
             src={thumbnailUrl}
@@ -215,21 +211,21 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(circle at 50% 45%, rgba(199,243,107,0.09) 0%, rgba(17,21,20,0.85) 55%, rgba(9,10,11,0.98) 100%)',
+              'radial-gradient(circle at 50% 45%, rgba(139,92,246,0.14) 0%, rgba(11,12,22,0.88) 55%, rgba(5,5,8,0.98) 100%)',
           }}
         />
         <div className="relative z-10 text-center px-6 py-8 max-w-md space-y-4">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#171C19] border border-[#2A332B] text-[#C7F36B] flex items-center justify-center mx-auto shadow-lg shadow-[#C7F36B]/10">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white/[0.04] border border-white/15 text-[#38BDF8] flex items-center justify-center mx-auto shadow-lg shadow-[#8B5CF6]/20">
             <Film className="w-7 h-7 sm:w-8 sm:h-8" />
           </div>
           <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-mono uppercase tracking-widest text-[#C7F36B]">
+            <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-mono uppercase tracking-widest text-[#C084FC]">
               <Sparkles className="w-3 h-3" /> 16:9 Studio Presentation
             </span>
-            <p className="text-lg sm:text-xl font-bold font-heading text-[#F5F5F0]">
+            <p className="text-lg sm:text-xl font-bold font-heading text-[#F8FAFC]">
               Introduction Video Coming Soon.
             </p>
-            <p className="text-xs sm:text-sm text-[#A0A89F]">
+            <p className="text-xs sm:text-sm text-[#94A3B8]">
               A closer look inside my AI UGC &amp; CGI product ad creative workflow is arriving shortly.
             </p>
           </div>
@@ -248,9 +244,8 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
       onMouseLeave={() => {
         if (isPlaying) setShowControls(false);
       }}
-      className="relative w-full aspect-video min-h-[180px] rounded-2xl overflow-hidden bg-black border border-[#2A332B] hover:border-[#C7F36B]/50 transition-colors shadow-2xl select-none group"
+      className="relative w-full aspect-video min-h-[180px] rounded-2xl overflow-hidden bg-black border border-white/10 hover:border-[#38BDF8]/60 transition-colors shadow-2xl select-none group"
     >
-      {/* Video Element (playsInline, muted toggle support, clean contain scaling) */}
       <video
         ref={videoRef}
         src={videoUrl}
@@ -277,16 +272,17 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
         className="block w-full h-full object-contain bg-black cursor-pointer"
       />
 
-      {/* Thumbnail Poster Overlay with Centered Play Button (until user initiates play) */}
       {!hasStarted && (
         <div
           onClick={handleTogglePlay}
-          className="absolute inset-0 z-20 cursor-pointer flex items-center justify-center bg-[#090A0B]"
+          className="absolute inset-0 z-20 cursor-pointer flex items-center justify-center bg-[#050508]"
         >
           {thumbnailUrl && !thumbError ? (
             <img
               src={thumbnailUrl}
               alt={`${title} — creator introduction video thumbnail`}
+              width={1280}
+              height={720}
               loading="eager"
               decoding="async"
               onError={() => setThumbError(true)}
@@ -294,18 +290,16 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
             />
           ) : (
             <div
-              className="w-full h-full bg-[#111514]"
+              className="w-full h-full bg-[#0B0C16]"
               style={{
                 background:
-                  'radial-gradient(circle at 50% 45%, rgba(199,243,107,0.12) 0%, rgba(17,21,20,0.92) 60%, #090A0B 100%)',
+                  'radial-gradient(circle at 50% 45%, rgba(139,92,246,0.18) 0%, rgba(11,12,22,0.92) 60%, #050508 100%)',
               }}
             />
           )}
 
-          {/* Cinematic Dark Scrim */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/25 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/25 pointer-events-none" />
 
-          {/* Centered Play Button */}
           <button
             type="button"
             onClick={(e) => {
@@ -313,19 +307,18 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
               handleTogglePlay();
             }}
             aria-label="Play introduction video"
-            className="relative z-10 flex flex-col items-center gap-2.5 sm:gap-3 focus:outline-none cursor-pointer group/play"
+            className="relative z-10 flex flex-col items-center gap-3 focus:outline-none cursor-pointer group/play"
           >
-            <span className="relative flex items-center justify-center w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-[#C7F36B] text-[#090A0B] shadow-2xl shadow-[#C7F36B]/30 transition-all duration-300 group-hover/play:scale-110 group-hover/play:bg-[#d6ff7d]">
+            <span className="relative flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#38BDF8] text-white shadow-[0_0_45px_rgba(139,92,246,0.55)] transition-all duration-300 group-hover/play:scale-110">
               <Play className="w-6 h-6 sm:w-8 sm:h-8 ml-1 fill-current" />
             </span>
-            <span className="px-3.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-[#F5F5F0]">
-              Watch Introduction
+            <span className="px-4 py-1.5 rounded-full bg-black/75 border border-white/15 text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-[#F8FAFC]">
+              Watch Studio Introduction
             </span>
           </button>
         </div>
       )}
 
-      {/* Video Load Fallback Message */}
       {videoError && (
         <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-black/90 p-6 text-center">
           <p className="text-xs sm:text-sm text-rose-400">
@@ -338,14 +331,13 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
               setVideoError(false);
               videoRef.current?.load();
             }}
-            className="px-4 py-2 text-xs font-bold font-heading uppercase bg-[#C7F36B] text-[#090A0B] rounded-md cursor-pointer"
+            className="px-4 py-2 text-xs font-bold font-heading uppercase bg-gradient-to-r from-[#8B5CF6] to-[#38BDF8] text-white rounded-md cursor-pointer"
           >
             Retry Video
           </button>
         </div>
       )}
 
-      {/* Custom Responsive Video Control Bar (Visible once playback starts) */}
       {hasStarted && (
         <div
           onClick={(e) => e.stopPropagation()}
@@ -353,11 +345,10 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
             showControls || !isPlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'
           }`}
         >
-          {/* Scrubber Bar */}
           <div className="relative w-full mb-2.5 flex items-center">
             <div className="relative w-full h-1.5 rounded-full bg-white/20 overflow-hidden">
               <div
-                className="h-full bg-[#C7F36B] transition-all duration-100"
+                className="h-full bg-gradient-to-r from-[#8B5CF6] to-[#38BDF8] transition-all duration-100"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -373,24 +364,17 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
             />
           </div>
 
-          {/* Controls Row */}
-          <div className="flex items-center justify-between gap-3 text-xs text-[#F5F5F0]">
-            {/* Left: Play/Pause + Volume + Time */}
+          <div className="flex items-center justify-between gap-3 text-xs text-[#F8FAFC]">
             <div className="flex items-center gap-2 sm:gap-3.5">
               <button
                 type="button"
                 onClick={handleTogglePlay}
                 aria-label={isPlaying ? 'Pause video' : 'Play video'}
-                className="min-w-[36px] min-h-[36px] p-2 rounded-lg bg-white/10 hover:bg-[#C7F36B] hover:text-[#090A0B] transition-colors flex items-center justify-center cursor-pointer"
+                className="min-w-[36px] min-h-[36px] p-2 rounded-lg bg-white/10 hover:bg-[#8B5CF6] text-white transition-colors flex items-center justify-center cursor-pointer"
               >
-                {isPlaying ? (
-                  <Pause className="w-4 h-4 fill-current" />
-                ) : (
-                  <Play className="w-4 h-4 fill-current ml-0.5" />
-                )}
+                {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
               </button>
 
-              {/* Volume Control */}
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -399,9 +383,9 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
                   className="min-w-[36px] min-h-[36px] p-2 rounded-lg hover:bg-white/10 transition-colors flex items-center justify-center cursor-pointer"
                 >
                   {isMuted || volume === 0 ? (
-                    <VolumeX className="w-4 h-4 text-[#A0A89F]" />
+                    <VolumeX className="w-4 h-4 text-[#94A3B8]" />
                   ) : (
-                    <Volume2 className="w-4 h-4 text-[#C7F36B]" />
+                    <Volume2 className="w-4 h-4 text-[#38BDF8]" />
                   )}
                 </button>
                 <input
@@ -412,27 +396,22 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
                   value={isMuted ? 0 : volume}
                   onChange={handleVolumeChange}
                   aria-label="Volume"
-                  className="hidden sm:block w-20 accent-[#C7F36B] cursor-pointer"
+                  className="hidden sm:block w-20 accent-[#38BDF8] cursor-pointer"
                 />
               </div>
 
-              <span className="font-mono text-[11px] text-[#A0A89F] tabular-nums">
-                <span className="text-[#F5F5F0]">{formatTime(currentTime)}</span> / {formatTime(duration)}
+              <span className="font-mono text-[11px] text-[#94A3B8] tabular-nums">
+                <span className="text-[#F8FAFC]">{formatTime(currentTime)}</span> / {formatTime(duration)}
               </span>
             </div>
 
-            {/* Right: Fullscreen Toggle */}
             <button
               type="button"
               onClick={handleToggleFullscreen}
               aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-              className="min-w-[36px] min-h-[36px] p-2 rounded-lg bg-white/10 hover:bg-[#C7F36B] hover:text-[#090A0B] transition-colors flex items-center justify-center cursor-pointer"
+              className="min-w-[36px] min-h-[36px] p-2 rounded-lg bg-white/10 hover:bg-[#38BDF8] hover:text-black transition-colors flex items-center justify-center cursor-pointer"
             >
-              {isFullscreen ? (
-                <Minimize className="w-4 h-4" />
-              ) : (
-                <Maximize className="w-4 h-4" />
-              )}
+              {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
             </button>
           </div>
         </div>
@@ -463,7 +442,6 @@ export const IntroVideoSection: React.FC<IntroVideoSectionProps> = ({ refreshTri
     };
   }, [refreshTrigger]);
 
-  // If unpublished in Admin, hide cleanly from public homepage
   if (loaded && !settings.is_published) {
     return null;
   }
@@ -471,47 +449,48 @@ export const IntroVideoSection: React.FC<IntroVideoSectionProps> = ({ refreshTri
   return (
     <section
       id="intro-video"
-      className="py-16 sm:py-20 lg:py-24 bg-[#090A0B] border-t border-[#2A332B] relative overflow-hidden"
+      className="py-18 sm:py-24 bg-[#07080F] border-t border-white/[0.08] relative overflow-hidden"
     >
-      {/* Subtle Studio Ambient Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] sm:w-[680px] h-[240px] sm:h-[360px] bg-[#C7F36B]/5 blur-[120px] pointer-events-none rounded-full" />
+      <div
+        aria-hidden="true"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] sm:w-[740px] h-[260px] sm:h-[380px] bg-gradient-to-r from-[#8B5CF6]/10 via-[#6366F1]/8 to-[#38BDF8]/10 blur-[130px] pointer-events-none rounded-full"
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Centered Editorial Header */}
         <motion.div
-          initial={false}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.05 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-3xl mx-auto text-center mb-8 sm:mb-12"
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="max-w-3xl mx-auto text-center mb-10 sm:mb-12"
         >
-          <div className="text-xs font-semibold tracking-widest text-[#C7F36B] uppercase font-mono mb-3">
+          <div className="text-xs font-semibold tracking-widest text-[#38BDF8] uppercase font-mono mb-3">
             {settings.heading || DEFAULT_INTRO_VIDEO_SETTINGS.heading}
           </div>
 
-          <h2 className="text-2xl sm:text-4xl lg:text-[2.65rem] font-extrabold font-heading text-[#F5F5F0] tracking-tight leading-[1.12] mb-4 [text-wrap:balance]">
+          <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold font-heading text-[#F8FAFC] tracking-[-0.02em] leading-[1.1] mb-4 [text-wrap:balance]">
             {settings.subheading || DEFAULT_INTRO_VIDEO_SETTINGS.subheading}
           </h2>
 
-          <p className="text-sm sm:text-base text-[#A0A89F] leading-relaxed font-sans max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base text-[#94A3B8] leading-relaxed font-sans max-w-2xl mx-auto">
             {settings.description || DEFAULT_INTRO_VIDEO_SETTINGS.description}
           </p>
         </motion.div>
 
-        {/* Large Premium 16:9 Video Player Showcase Frame */}
         <motion.div
-          initial={false}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, amount: 0.05 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.08 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           className="max-w-5xl mx-auto"
         >
-          <div className="relative bg-[#111514] border border-[#2A332B] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 shadow-2xl">
-            {/* Subtle Outer Rim Glow */}
-            <div className="absolute -inset-1 bg-gradient-to-b from-[#C7F36B]/15 via-[#2A332B]/25 to-transparent rounded-3xl blur-md -z-10 pointer-events-none" />
+          <div className="relative bg-[#0B0C16]/80 backdrop-blur-xl border border-white/15 rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
+            <div
+              aria-hidden="true"
+              className="absolute -inset-1 bg-gradient-to-r from-[#8B5CF6]/20 via-transparent to-[#38BDF8]/20 rounded-3xl blur-lg -z-10 pointer-events-none"
+            />
 
-            {/* Top Studio Frame Bar */}
-            <div className="flex items-center justify-between gap-2 px-1.5 sm:px-2 pb-2.5 text-[10px] sm:text-xs font-mono text-[#A0A89F]">
+            <div className="flex items-center justify-between gap-2 px-1.5 sm:px-2 pb-2.5 text-[10px] sm:text-xs font-mono text-[#94A3B8]">
               <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                 <img
                   src={effectiveProfileImage}
@@ -525,24 +504,22 @@ export const IntroVideoSection: React.FC<IntroVideoSectionProps> = ({ refreshTri
                       e.currentTarget.src = aboutIsmail;
                     }
                   }}
-                  className="block shrink-0 w-6 h-6 rounded-full object-cover object-top border border-[#C7F36B]/60"
+                  className="block shrink-0 w-6 h-6 rounded-full object-cover object-top border border-[#8B5CF6]/70"
                 />
-                <span className="text-[#F5F5F0] font-semibold truncate">ISMAIL SARDER STUDIO</span>
+                <span className="text-[#F8FAFC] font-semibold truncate">ISMAIL SARDER STUDIO</span>
               </div>
-              <span className="text-[#C7F36B] shrink-0">16:9 CREATOR INTRO</span>
+              <span className="text-[#38BDF8] shrink-0">16:9 CREATOR INTRO</span>
             </div>
 
-            {/* 16:9 Responsive Video Player */}
             <IntroVideoPlayer
               videoUrl={settings.video_url}
               thumbnailUrl={settings.thumbnail_url}
               title={settings.subheading || 'Meet Ismail Sarder — Creator Introduction'}
             />
 
-            {/* Bottom Studio Metadata Bar */}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-2 text-[10px] sm:text-xs font-mono text-[#A0A89F]">
-              <span>AI UGC · AI VIDEO ADS · CGI PRODUCT COMMERCIALS</span>
-              <span className="text-[#C7F36B]">CREATIVE APPROACH &amp; SERVICES</span>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-2 text-[10px] sm:text-xs font-mono text-[#94A3B8]">
+              <span>AI UGC · CGI PRODUCT ADS · AI SPOKESPERSON VIDEOS</span>
+              <span className="text-[#C084FC]">CREATIVE APPROACH &amp; SERVICES</span>
             </div>
           </div>
         </motion.div>
