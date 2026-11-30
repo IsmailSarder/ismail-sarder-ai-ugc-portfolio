@@ -1,4 +1,4 @@
-import React, { useState, forwardRef, useImperativeHandle } from 'react';
+import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import {
   Mail,
   MessageSquare,
@@ -195,6 +195,11 @@ export const Contact = forwardRef<ContactRef, ContactProps>(
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [submissionError, setSubmissionError] = useState<string | null>(null);
     const [botTrap, setBotTrap] = useState('');
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+      setMounted(true);
+    }, []);
 
     useImperativeHandle(ref, () => ({
       setService: (serviceName: string) => {
@@ -483,14 +488,24 @@ export const Contact = forwardRef<ContactRef, ContactProps>(
 
     const effectiveBudgetText = getEffectiveBudget();
 
+    const trimmedName = formData.name.trim();
+    const trimmedBrand = formData.brandName.trim();
+    const trimmedMessage = formData.message.trim();
+    const hasSelectedDetails = Boolean(formData.selectedPackage || effectiveBudgetText);
+    const packageDetailsText = hasSelectedDetails
+      ? ` Package: "${formData.selectedPackage}" (Budget: ${effectiveBudgetText}, ${formData.videoCount}, Timeline: ${formData.timeline}).`
+      : '';
+
     const whatsappBriefText = encodeURIComponent(
-      `Hi Ismail, my name is ${formData.name || 'Brand Partner'} from ${
-        formData.brandName || 'my brand'
-      }. Services: ${formData.selectedServices.join(', ') || 'Video Ads'}. Package: "${
-        formData.selectedPackage
-      }" (${formData.videoCount}, timeline: ${formData.timeline}, budget: ${effectiveBudgetText}). ${
-        formData.message ? `Brief: ${formData.message}` : "Let's discuss our project!"
-      }`
+      trimmedName
+        ? `Hi Ismail, my name is ${trimmedName}${
+            trimmedBrand ? ` from ${trimmedBrand}` : ''
+          }.${packageDetailsText} Services: ${
+            formData.selectedServices.join(', ') || 'Video Ads'
+          }.${trimmedMessage ? ` Brief: ${trimmedMessage}` : ''}`
+        : `Hi Ismail, I'd like to discuss an AI UGC video project for my brand.${packageDetailsText}${
+            trimmedMessage ? ` Brief: ${trimmedMessage}` : ''
+          }`
     );
 
     const mailtoBriefHref = `mailto:hossenmeismail@gmail.com?subject=${encodeURIComponent(
@@ -784,18 +799,23 @@ export const Contact = forwardRef<ContactRef, ContactProps>(
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} noValidate className="space-y-6">
-                    {/* Invisible anti-bot honeypot field */}
-                    <div aria-hidden="true" className="hidden">
-                      <label htmlFor="contact-company-ext">Leave blank</label>
-                      <input
-                        id="contact-company-ext"
-                        type="text"
-                        tabIndex={-1}
-                        autoComplete="off"
-                        value={botTrap}
-                        onChange={(e) => setBotTrap(e.target.value)}
-                      />
-                    </div>
+                    {/* Invisible anti-bot honeypot field (client-only so it stays out of prerendered HTML) */}
+                    {mounted && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute -left-[9999px] top-auto w-px h-px overflow-hidden pointer-events-none"
+                      >
+                        <label htmlFor="contact-company-ext">Leave blank</label>
+                        <input
+                          id="contact-company-ext"
+                          type="text"
+                          tabIndex={-1}
+                          autoComplete="off"
+                          value={botTrap}
+                          onChange={(e) => setBotTrap(e.target.value)}
+                        />
+                      </div>
+                    )}
 
                     {/* Form Header */}
                     <div className={`border-b ${dividerBorder} pb-4`}>

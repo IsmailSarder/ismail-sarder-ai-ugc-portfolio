@@ -1,6 +1,18 @@
 import type { SupabaseProject } from './supabase.ts';
 
-export const SITE_URL = 'https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio';
+export const SITE_URL = (
+  import.meta.env.VITE_SITE_URL ||
+  'https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio'
+).replace(/\/+$/, '');
+
+export const SAME_AS: string[] = [
+  'https://www.linkedin.com/in/ismail-sarder',
+  // TODO: Add your verified profile URLs below (uncomment once created):
+  // '<Fiverr profile URL>',
+  // '<Upwork profile URL>',
+  // '<Gumroad profile URL>',
+  // '<Behance profile URL>',
+];
 
 export interface RouteSeoConfig {
   path: string;
@@ -200,9 +212,9 @@ export const ROUTE_SEO_CONFIG: Record<string, RouteSeoConfig> = {
   '/': {
     path: '/',
     label: 'Home',
-    title: 'Ismail Sarder | AI UGC Video Ads Creator & Creative Studio',
+    title: 'AI UGC Video Ads Creator for E-commerce | Ismail Sarder',
     description:
-      'AI UGC Video Ads, CGI Product Ads & AI Spokesperson Videos for brands in the USA, UK, Canada, Australia & globally. First delivery within 24–48 hours.',
+      'Done-for-you AI UGC & CGI product video ads for skincare, fashion and tech brands. Packages from $25. First delivery in 24–48 hours.',
     keywords:
       'AI UGC Video Ads Creator, AI UGC Video Ads, AI Video Ad Creator, AI Spokesperson Videos, CGI Product Ads, AI Product Video Ads, E-commerce Video Ads Creator, CGI Product Commercials, AI Commercial Videos, AI Video Ads for Beauty Brands, AI Video Ads for Fashion Brands',
     changefreq: 'weekly',
@@ -701,14 +713,15 @@ export function buildRouteSeoHeadData(
       '@id': orgId,
       name: 'Ismail Sarder AI UGC Creative Studio',
       url: `${SITE_URL}/`,
+      // TODO: Upload square 512x512 studio logo to public/images/logo-512.png
       logo: {
         '@type': 'ImageObject',
-        url: ogImageUrl,
+        url: `${SITE_URL}/images/logo-512.png`,
       },
       founder: { '@id': personId },
       email: 'mailto:hossenmeismail@gmail.com',
       telephone: '+8801648861141',
-      sameAs: ['https://www.linkedin.com/in/ismail-sarder'],
+      sameAs: SAME_AS,
       areaServed: areaServedCountries,
       description:
         'Creative video production studio producing AI UGC Video Ads, CGI Product Ads, and AI Spokesperson Videos with first delivery within 24–48 hours after receiving project requirements and assets.',
@@ -722,9 +735,13 @@ export function buildRouteSeoHeadData(
       worksFor: { '@id': orgId },
       url: `${SITE_URL}/about`,
       image: `${SITE_URL}/images/about_ismail_creative_director.webp`,
+      address: {
+        '@type': 'PostalAddress',
+        addressCountry: 'BD',
+      },
       email: 'mailto:hossenmeismail@gmail.com',
       telephone: '+8801648861141',
-      sameAs: ['https://www.linkedin.com/in/ismail-sarder'],
+      sameAs: SAME_AS,
       knowsAbout: [
         'AI UGC Video Ads',
         'CGI Product Ads',

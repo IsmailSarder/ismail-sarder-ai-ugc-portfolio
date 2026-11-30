@@ -293,7 +293,7 @@ function MainApp({ initialPath, initialIntroVideo, initialProjects }: AppProps) 
       <Navbar
         currentPath={currentPath}
         onOpenInquiry={() => handleOpenInquiry()}
-        onOpenAdmin={handleOpenAdmin}
+        onOpenAdmin={isAdmin ? handleOpenAdmin : undefined}
         studioMode={isHome}
       />
 
@@ -359,7 +359,7 @@ function MainApp({ initialPath, initialIntroVideo, initialProjects }: AppProps) 
       <WhatsAppButton studioMode={isHome} />
 
       {/* Footer with Internal SEO Links & Admin Portal trigger */}
-      <Footer onOpenAdmin={handleOpenAdmin} studioMode={isHome} />
+      <Footer onOpenAdmin={isAdmin ? handleOpenAdmin : undefined} studioMode={isHome} />
     </div>
   );
 }
