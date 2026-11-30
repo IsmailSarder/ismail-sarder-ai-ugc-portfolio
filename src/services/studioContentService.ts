@@ -1,5 +1,5 @@
 import { supabase, isSupabaseConfigured, TABLE_PROFILE_SETTINGS } from '../lib/supabase.ts';
-import { isAuthorizedAdminUser } from '../context/AuthContext.tsx';
+import { verifyServerAdminSession } from '../context/AuthContext.tsx';
 import {
   heroUgcBeauty,
   portfolioTech,
@@ -68,18 +68,18 @@ export const DEFAULT_SERVICES_CONFIG: ServiceItemConfig[] = [
   {
     id: 'ai-spokesperson-ads',
     index: '02',
-    title: 'AI Spokesperson Ads',
-    inquiryKey: 'AI Spokesperson Ads',
+    title: 'AI Spokesperson Videos',
+    inquiryKey: 'AI Spokesperson Videos',
     route: '/ai-spokesperson-videos',
     shortTag: 'Founder & Creator Personas',
     description:
-      'Hyper-realistic AI spokesperson videos delivering crisp direct-to-camera product explanations tailored to US, UK, UAE, Canadian, Australian, and European audiences.',
+      'Hyper-realistic AI spokesperson videos delivering crisp direct-to-camera product explanations tailored to US, UK, Canadian, Australian, UAE, and European audiences.',
     ctaText: 'Start Your Project',
     deliverables: [
       'Custom AI Presenter & Wardrobe Framing',
       'Regional English Accent & Voice Calibration',
       'Scriptwriting & Talking-Point Structure',
-      'Multi-Ratio Paid Social Exports',
+      'Multi-Ratio Social Video Exports',
     ],
     platforms: 'Meta Ads · YouTube · Shopify PDPs · SaaS Onboarding',
   },
@@ -104,8 +104,8 @@ export const DEFAULT_SERVICES_CONFIG: ServiceItemConfig[] = [
   {
     id: 'cgi-product-commercials',
     index: '04',
-    title: 'CGI Product Commercials',
-    inquiryKey: 'CGI Product Commercials',
+    title: 'CGI Product Ads',
+    inquiryKey: 'CGI Product Ads',
     route: '/cgi-product-ads',
     shortTag: '3D Motion & Visual Storytelling',
     description:
@@ -151,7 +151,7 @@ export const DEFAULT_SERVICES_CONFIG: ServiceItemConfig[] = [
       '3-Way Styling & Fit Narrative',
       'Fast Motion Transition Editing',
       'Music-Synced Reels & TikTok Cuts',
-      'Lookbook & Paid Social Formats',
+      'Lookbook & Social Video Formats',
     ],
     platforms: 'Instagram Reels · TikTok · Meta Dynamic Campaigns',
   },
@@ -327,19 +327,20 @@ async function saveRowPayload<T>(
   payload: T
 ): Promise<{ success: boolean; syncedWithSupabase: boolean; error: string | null }> {
   if (!supabase || !isSupabaseConfigured()) {
-    return { success: true, syncedWithSupabase: false, error: null };
+    return {
+      success: false,
+      syncedWithSupabase: false,
+      error: 'Database configuration missing. Authenticated Supabase session required.',
+    };
   }
 
   try {
-    const {
-      data: { session },
-      error: sessionError,
-    } = await supabase.auth.getSession();
-    if (sessionError || !session || !isAuthorizedAdminUser(session.user)) {
+    const check = await verifyServerAdminSession();
+    if (!check.ok) {
       return {
         success: false,
         syncedWithSupabase: false,
-        error: 'Unauthorized: valid Admin UUID authentication is required to save studio content.',
+        error: check.error || 'Unauthorized: Studio owner authentication is required.',
       };
     }
 

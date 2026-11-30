@@ -155,7 +155,7 @@ export const CgiPortfolio: React.FC<CgiPortfolioProps> = ({
             {onSelectService && (
               <button
                 type="button"
-                onClick={() => onSelectService('CGI Product Commercials')}
+                onClick={() => onSelectService('CGI Product Ads')}
                 className={`px-5 py-3 text-xs font-bold font-heading uppercase tracking-wider rounded-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap min-h-[44px] ${
                   studioMode
                     ? 'text-white bg-gradient-to-r from-[#8B5CF6] to-[#38BDF8] hover:brightness-110 shadow-lg shadow-[#8B5CF6]/25'

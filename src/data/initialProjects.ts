@@ -18,7 +18,7 @@ export const initialProjects: PortfolioItem[] = [
     creativeObjective:
       'Capture attention immediately with natural creator framing and demonstrate effortless everyday serum application.',
     overview:
-      'Vertical AI UGC skincare review concept engineered for TikTok, Instagram Reels, and Meta paid social testing.',
+      'Vertical AI UGC skincare review concept engineered for TikTok, Instagram Reels, and Meta social video testing.',
     scriptBreakdown: {
       hook: 'Direct-to-camera opening calling out cluttered 10-step skincare routines.',
       agitation: 'Highlighting wasted spend and skin irritation from too many overlapping products.',

@@ -1,6 +1,11 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import {
+  isValidEmail,
+  sanitizeHttpUrl,
+  sanitizeText,
+} from './security.ts';
 
-// Resolve configuration from environment variables with fallback to project configuration
+// Resolve configuration strictly from environment variables / verified studio project config
 export const DEFAULT_SUPABASE_URL =
   import.meta.env.VITE_SUPABASE_URL || 'https://ogzrhiwvgahjnazeuxmg.supabase.co';
 
@@ -9,19 +14,21 @@ export const DEFAULT_SUPABASE_KEY =
   import.meta.env.VITE_SUPABASE_ANON_KEY ||
   'sb_publishable_EzrsAx5vS0gkTPXTNzW-NA_hFVil_pw';
 
-// Active credentials (can be overridden at runtime via admin settings)
-export let activeSupabaseUrl: string =
-  typeof window !== 'undefined' && localStorage.getItem('supabase_project_url')
-    ? localStorage.getItem('supabase_project_url')!
-    : DEFAULT_SUPABASE_URL;
-
-export let activeSupabaseAnonKey: string =
-  typeof window !== 'undefined' && localStorage.getItem('supabase_anon_key')
-    ? localStorage.getItem('supabase_anon_key')!
-    : DEFAULT_SUPABASE_KEY;
-
+export const activeSupabaseUrl: string = DEFAULT_SUPABASE_URL;
+export const activeSupabaseAnonKey: string = DEFAULT_SUPABASE_KEY;
 export const SUPABASE_URL = activeSupabaseUrl;
 export const SUPABASE_PUBLISHABLE_KEY = activeSupabaseAnonKey;
+
+// Purge any legacy client-side credential overrides or cached inquiry PII on browser boot
+if (typeof window !== 'undefined') {
+  try {
+    localStorage.removeItem('supabase_project_url');
+    localStorage.removeItem('supabase_anon_key');
+    localStorage.removeItem('local_project_inquiries');
+  } catch {
+    // Ignore storage access errors
+  }
+}
 
 export function isSupabaseConfigured(): boolean {
   return Boolean(
@@ -35,6 +42,7 @@ export function isSupabaseConfigured(): boolean {
 export function createSupabaseClient(url = activeSupabaseUrl, key = activeSupabaseAnonKey): SupabaseClient {
   return createClient(url, key, {
     auth: {
+      flowType: 'pkce',
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true,
@@ -42,27 +50,7 @@ export function createSupabaseClient(url = activeSupabaseUrl, key = activeSupaba
   });
 }
 
-export let supabase: SupabaseClient = createSupabaseClient();
-
-export function saveSupabaseCredentials(url: string, key: string) {
-  if (typeof window !== 'undefined') {
-    localStorage.setItem('supabase_project_url', url);
-    localStorage.setItem('supabase_anon_key', key);
-  }
-  activeSupabaseUrl = url;
-  activeSupabaseAnonKey = key;
-  supabase = createSupabaseClient(url, key);
-}
-
-export function clearSupabaseCredentials() {
-  if (typeof window !== 'undefined') {
-    localStorage.removeItem('supabase_project_url');
-    localStorage.removeItem('supabase_anon_key');
-  }
-  activeSupabaseUrl = DEFAULT_SUPABASE_URL;
-  activeSupabaseAnonKey = DEFAULT_SUPABASE_KEY;
-  supabase = createSupabaseClient();
-}
+export const supabase: SupabaseClient = createSupabaseClient();
 
 // Storage Buckets & Table Constants
 export const BUCKET_VIDEOS = 'portfolio-videos';
@@ -170,44 +158,68 @@ export async function submitProjectInquiry(inquiryData: {
   id?: string;
   errorMessage?: string;
 }> {
+  const cleanName = sanitizeText(inquiryData.name, 120);
+  const cleanEmail = sanitizeText(inquiryData.email, 254).toLowerCase();
+  const cleanBrand = sanitizeText(inquiryData.brandName, 140);
+  const cleanIndustry = sanitizeText(inquiryData.industry, 100);
+  const cleanBudget = sanitizeText(inquiryData.budget, 100);
+  const cleanPackage = sanitizeText(inquiryData.selectedPackage || '', 120);
+  const cleanVideoCount = sanitizeText(inquiryData.videoCount || '', 60);
+  const cleanTimeline = sanitizeText(inquiryData.timeline || '', 80);
+  const cleanMessage = sanitizeText(inquiryData.message, 4000);
+  const cleanServices = (Array.isArray(inquiryData.selectedServices) ? inquiryData.selectedServices : [])
+    .map((s) => sanitizeText(s, 100))
+    .filter(Boolean)
+    .slice(0, 12);
+
+  if (!cleanName || !cleanBrand || !cleanMessage) {
+    return {
+      success: false,
+      syncedWithSupabase: false,
+      errorMessage: 'Please provide your name, brand name, and project brief.',
+    };
+  }
+
+  if (!isValidEmail(cleanEmail)) {
+    return {
+      success: false,
+      syncedWithSupabase: false,
+      errorMessage: 'Please enter a valid business email address.',
+    };
+  }
+
+  const rawWebsite = sanitizeText(inquiryData.websiteUrl || '', 500);
+  let cleanWebsiteUrl = '';
+  if (rawWebsite) {
+    const candidate = /^https?:\/\//i.test(rawWebsite) ? rawWebsite : `https://${rawWebsite}`;
+    const safeSite = sanitizeHttpUrl(candidate);
+    if (!safeSite) {
+      return {
+        success: false,
+        syncedWithSupabase: false,
+        errorMessage: 'Please enter a valid http:// or https:// website URL.',
+      };
+    }
+    cleanWebsiteUrl = safeSite;
+  }
+
   const structuredPrefix = [
-    inquiryData.selectedPackage ? `Package: ${inquiryData.selectedPackage}` : '',
-    inquiryData.videoCount ? `Videos: ${inquiryData.videoCount}` : '',
-    inquiryData.timeline ? `Timeline: ${inquiryData.timeline}` : '',
-    inquiryData.budget ? `Budget: ${inquiryData.budget}` : '',
+    cleanPackage ? `Package: ${cleanPackage}` : '',
+    cleanVideoCount ? `Videos: ${cleanVideoCount}` : '',
+    cleanTimeline ? `Timeline: ${cleanTimeline}` : '',
+    cleanBudget ? `Budget: ${cleanBudget}` : '',
   ]
     .filter(Boolean)
     .join(' · ');
 
   const enrichedMessage = structuredPrefix
-    ? `[${structuredPrefix}]\n\n${inquiryData.message}`
-    : inquiryData.message;
+    ? `[${structuredPrefix}]\n\n${cleanMessage}`
+    : cleanMessage;
 
-  const newInquiry: StoredInquiry = {
-    id:
-      typeof crypto !== 'undefined' && crypto.randomUUID
-        ? crypto.randomUUID()
-        : `inq_${Date.now()}`,
-    name: inquiryData.name,
-    email: inquiryData.email,
-    brandName: inquiryData.brandName,
-    brand_name: inquiryData.brandName,
-    websiteUrl: inquiryData.websiteUrl,
-    website_url: inquiryData.websiteUrl,
-    industry: inquiryData.industry,
-    budget: inquiryData.budget,
-    selectedPackage: inquiryData.selectedPackage,
-    selected_package: inquiryData.selectedPackage,
-    videoCount: inquiryData.videoCount,
-    video_count: inquiryData.videoCount,
-    timeline: inquiryData.timeline,
-    selectedServices: inquiryData.selectedServices,
-    selected_services: inquiryData.selectedServices,
-    message: enrichedMessage,
-    created_at: new Date().toISOString(),
-    status: 'new',
-    is_read: false,
-  };
+  const inquiryId =
+    typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `inq_${Date.now()}`;
 
   if (!isSupabaseConfigured()) {
     return {
@@ -219,72 +231,61 @@ export async function submitProjectInquiry(inquiryData: {
   }
 
   try {
-    // Attempt 1: Full row in primary 'project_inquiries' table
     const fullRow = {
-      name: inquiryData.name,
-      email: inquiryData.email,
-      brand_name: inquiryData.brandName,
-      website_url: inquiryData.websiteUrl || '',
-      industry: inquiryData.industry,
-      budget: inquiryData.budget,
-      selected_package: inquiryData.selectedPackage || '',
-      video_count: inquiryData.videoCount || '',
-      timeline: inquiryData.timeline || '',
-      selected_services: inquiryData.selectedServices,
+      name: cleanName,
+      email: cleanEmail,
+      brand_name: cleanBrand,
+      website_url: cleanWebsiteUrl,
+      industry: cleanIndustry || 'Other / Brand',
+      budget: cleanBudget,
+      selected_package: cleanPackage,
+      video_count: cleanVideoCount,
+      timeline: cleanTimeline,
+      selected_services: cleanServices,
       message: enrichedMessage,
       status: 'new',
     };
 
     const primaryAttempt = await supabase.from(TABLE_INQUIRIES).insert([fullRow]);
     if (!primaryAttempt.error) {
-      try {
-        const raw = localStorage.getItem('local_project_inquiries');
-        const existing = raw ? JSON.parse(raw) : [];
-        existing.unshift(newInquiry);
-        localStorage.setItem('local_project_inquiries', JSON.stringify(existing.slice(0, 50)));
-      } catch {
-        // Ignore local cache errors after successful remote insert
-      }
-      return { success: true, syncedWithSupabase: true, id: newInquiry.id };
+      return { success: true, syncedWithSupabase: true, id: inquiryId };
     }
 
-    // Attempt 2: Core columns on 'project_inquiries' in case optional columns aren't migrated yet
     const msg = primaryAttempt.error.message || '';
     if (msg.includes('column') || msg.includes('schema cache') || primaryAttempt.error.code === 'PGRST204') {
       const coreAttempt = await supabase.from(TABLE_INQUIRIES).insert([
         {
-          name: inquiryData.name,
-          email: inquiryData.email,
-          brand_name: inquiryData.brandName,
-          website_url: inquiryData.websiteUrl || '',
-          industry: inquiryData.industry,
-          budget: inquiryData.budget,
-          selected_services: inquiryData.selectedServices,
+          name: cleanName,
+          email: cleanEmail,
+          brand_name: cleanBrand,
+          website_url: cleanWebsiteUrl,
+          industry: cleanIndustry || 'Other / Brand',
+          budget: cleanBudget,
+          selected_services: cleanServices,
           message: enrichedMessage,
           status: 'new',
         },
       ]);
       if (!coreAttempt.error) {
-        return { success: true, syncedWithSupabase: true, id: newInquiry.id };
+        return { success: true, syncedWithSupabase: true, id: inquiryId };
       }
     }
 
-    // Attempt 3: Legacy 'inquiries' table fallback (if project uses legacy schema)
     const legacyAttempt = await supabase.from(TABLE_INQUIRIES_LEGACY).insert([
       {
-        name: inquiryData.name,
-        email: inquiryData.email,
-        brand_name: inquiryData.brandName,
-        website_url: inquiryData.websiteUrl || '',
-        industry: inquiryData.industry,
-        budget: inquiryData.budget,
-        selected_services: inquiryData.selectedServices,
+        name: cleanName,
+        email: cleanEmail,
+        brand_name: cleanBrand,
+        website_url: cleanWebsiteUrl,
+        industry: cleanIndustry || 'Other / Brand',
+        budget: cleanBudget,
+        selected_services: cleanServices,
         message: enrichedMessage,
         is_read: false,
       },
     ]);
     if (!legacyAttempt.error) {
-      return { success: true, syncedWithSupabase: true, id: newInquiry.id };
+      return { success: true, syncedWithSupabase: true, id: inquiryId };
     }
 
     const detailedError =

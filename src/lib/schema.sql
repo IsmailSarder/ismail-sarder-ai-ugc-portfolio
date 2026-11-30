@@ -1,15 +1,27 @@
 -- ==============================================================================
--- ISMAIL SARDER — ADMIN UUID HARDENED DATABASE SCHEMA, RLS & STORAGE POLICIES
+-- ISMAIL SARDER — HARDENED DATABASE SCHEMA, RLS & STORAGE POLICIES
 -- Run this in your Supabase SQL Editor: https://supabase.com/dashboard/project/_/sql
 -- Non-destructive: preserves all existing rows, tables, and storage files.
 -- ==============================================================================
 
--- 0. Single-Admin UUID Verification Function
--- IMPORTANT: Replace '00000000-0000-0000-0000-000000000000' with your Supabase Auth User UUID
+-- 0. Studio Owner Verification Function
+-- Verifies server-side auth.uid(), confirmed email identity ('hossenmeismail@gmail.com'),
+-- and optional explicit Admin UUID when configured.
 CREATE OR REPLACE FUNCTION public.is_studio_admin()
 RETURNS BOOLEAN AS $$
-  SELECT auth.uid() = '00000000-0000-0000-0000-000000000000'::uuid;
-$$ LANGUAGE sql STABLE SECURITY DEFINER;
+  SELECT
+    auth.uid() IS NOT NULL
+    AND EXISTS (
+      SELECT 1
+      FROM auth.users u
+      WHERE u.id = auth.uid()
+        AND lower(u.email) = 'hossenmeismail@gmail.com'
+        AND u.email_confirmed_at IS NOT NULL
+    );
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, auth, pg_temp;
+
+REVOKE ALL ON FUNCTION public.is_studio_admin() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_studio_admin() TO authenticated, anon;
 
 -- 1. Portfolio Projects Table
 CREATE TABLE IF NOT EXISTS public.portfolio_projects (
@@ -59,7 +71,7 @@ BEGIN
     NEW.updated_at = now();
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 DROP TRIGGER IF EXISTS trigger_portfolio_projects_updated_at ON public.portfolio_projects;
 CREATE TRIGGER trigger_portfolio_projects_updated_at
@@ -142,10 +154,13 @@ CREATE POLICY "Public can submit inquiries"
     FOR INSERT
     TO anon, authenticated
     WITH CHECK (
-        length(trim(name)) > 0
-        AND length(trim(email)) > 0
-        AND length(trim(brand_name)) > 0
-        AND length(trim(message)) >= 10
+        length(trim(name)) BETWEEN 1 AND 120
+        AND length(trim(email)) BETWEEN 4 AND 254
+        AND trim(email) ~* '^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$'
+        AND length(trim(brand_name)) BETWEEN 1 AND 150
+        AND length(trim(message)) BETWEEN 10 AND 5000
+        AND (coalesce(trim(website_url), '') = '' OR trim(website_url) ~* '^https?://')
+        AND coalesce(status, 'new') = 'new'
     );
 
 DROP POLICY IF EXISTS "Admin email can manage inquiries" ON public.project_inquiries;
@@ -187,15 +202,18 @@ BEGIN
             EXECUTE format('DROP POLICY IF EXISTS %I ON public.inquiries', pol.policyname);
         END LOOP;
 
-        EXECUTE 'CREATE POLICY "Public can submit legacy inquiries"
-            ON public.inquiries
-            FOR INSERT
-            TO anon, authenticated
-            WITH CHECK (
-                length(trim(name)) > 0
-                AND length(trim(email)) > 0
-                AND length(trim(message)) >= 5
-            )';
+        EXECUTE $policy$
+            CREATE POLICY "Public can submit legacy inquiries"
+                ON public.inquiries
+                FOR INSERT
+                TO anon, authenticated
+                WITH CHECK (
+                    length(trim(name)) BETWEEN 1 AND 120
+                    AND length(trim(email)) BETWEEN 4 AND 254
+                    AND trim(email) ~* '^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$'
+                    AND length(trim(message)) BETWEEN 5 AND 5000
+                )
+        $policy$;
 
         EXECUTE 'CREATE POLICY "Admin UUID can read legacy inquiries"
             ON public.inquiries
@@ -289,18 +307,58 @@ CREATE POLICY "Admin UUID can delete profile settings"
     TO authenticated
     USING (public.is_studio_admin());
 
--- 4. Storage Buckets & Admin-UUID-Restricted Storage Policies
-INSERT INTO storage.buckets (id, name, public)
-VALUES ('portfolio-videos', 'portfolio-videos', true)
-ON CONFLICT (id) DO UPDATE SET public = true;
+-- 4. Storage Buckets & Owner-Restricted Storage Policies (with MIME & Size Limits)
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+    'portfolio-videos',
+    'portfolio-videos',
+    true,
+    157286400,
+    ARRAY['video/mp4', 'video/quicktime', 'video/webm']
+)
+ON CONFLICT (id) DO UPDATE SET
+    public = true,
+    file_size_limit = EXCLUDED.file_size_limit,
+    allowed_mime_types = EXCLUDED.allowed_mime_types;
 
-INSERT INTO storage.buckets (id, name, public)
-VALUES ('portfolio-thumbnails', 'portfolio-thumbnails', true)
-ON CONFLICT (id) DO UPDATE SET public = true;
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+    'portfolio-thumbnails',
+    'portfolio-thumbnails',
+    true,
+    15728640,
+    ARRAY['image/jpeg', 'image/png', 'image/webp']
+)
+ON CONFLICT (id) DO UPDATE SET
+    public = true,
+    file_size_limit = EXCLUDED.file_size_limit,
+    allowed_mime_types = EXCLUDED.allowed_mime_types;
 
-INSERT INTO storage.buckets (id, name, public)
-VALUES ('profile-images', 'profile-images', true)
-ON CONFLICT (id) DO UPDATE SET public = true;
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+    'profile-images',
+    'profile-images',
+    true,
+    10485760,
+    ARRAY['image/jpeg', 'image/png', 'image/webp']
+)
+ON CONFLICT (id) DO UPDATE SET
+    public = true,
+    file_size_limit = EXCLUDED.file_size_limit,
+    allowed_mime_types = EXCLUDED.allowed_mime_types;
+
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+    'portfolio-media',
+    'portfolio-media',
+    true,
+    157286400,
+    ARRAY['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/quicktime', 'video/webm']
+)
+ON CONFLICT (id) DO UPDATE SET
+    public = true,
+    file_size_limit = EXCLUDED.file_size_limit,
+    allowed_mime_types = EXCLUDED.allowed_mime_types;
 
 DROP POLICY IF EXISTS "Public can view portfolio videos" ON storage.objects;
 CREATE POLICY "Public can view portfolio videos"
@@ -316,6 +374,11 @@ DROP POLICY IF EXISTS "Public can view profile images" ON storage.objects;
 CREATE POLICY "Public can view profile images"
     ON storage.objects FOR SELECT
     USING (bucket_id = 'profile-images');
+
+DROP POLICY IF EXISTS "Public can view portfolio media" ON storage.objects;
+CREATE POLICY "Public can view portfolio media"
+    ON storage.objects FOR SELECT
+    USING (bucket_id = 'portfolio-media');
 
 DROP POLICY IF EXISTS "Admin email can manage portfolio videos" ON storage.objects;
 DROP POLICY IF EXISTS "Admin UUID can insert portfolio videos" ON storage.objects;
@@ -379,5 +442,25 @@ CREATE POLICY "Admin UUID can delete profile images"
     ON storage.objects FOR DELETE
     TO authenticated
     USING (bucket_id = 'profile-images' AND public.is_studio_admin());
+
+DROP POLICY IF EXISTS "Authenticated admin can upload media" ON storage.objects;
+DROP POLICY IF EXISTS "Authenticated admin can update media" ON storage.objects;
+DROP POLICY IF EXISTS "Authenticated admin can delete media" ON storage.objects;
+
+CREATE POLICY "Authenticated admin can upload media"
+    ON storage.objects FOR INSERT
+    TO authenticated
+    WITH CHECK (bucket_id = 'portfolio-media' AND public.is_studio_admin());
+
+CREATE POLICY "Authenticated admin can update media"
+    ON storage.objects FOR UPDATE
+    TO authenticated
+    USING (bucket_id = 'portfolio-media' AND public.is_studio_admin())
+    WITH CHECK (bucket_id = 'portfolio-media' AND public.is_studio_admin());
+
+CREATE POLICY "Authenticated admin can delete media"
+    ON storage.objects FOR DELETE
+    TO authenticated
+    USING (bucket_id = 'portfolio-media' AND public.is_studio_admin());
 
 NOTIFY pgrst, 'reload schema';

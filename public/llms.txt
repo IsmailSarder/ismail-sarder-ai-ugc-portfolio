@@ -9,57 +9,55 @@
 
 ## Overview
 
-Ismail Sarder operates an independent AI UGC & CGI Creative Studio producing conversion-focused short-form and widescreen video advertisements for e-commerce, beauty & skincare, fashion, footwear, consumer gadgets, Shopify, and SaaS brands.
+Ismail Sarder operates an independent AI UGC & CGI Creative Studio producing conversion-focused short-form and widescreen video advertisements for e-commerce, beauty & skincare, fashion, footwear, consumer gadgets, Shopify, and SaaS brands. The studio specializes strictly in video creative production (scripting, AI creator/spokesperson synthesis, 3D CGI product staging, editing, captions, and sound design)—not paid ad campaign management or media buying.
 
 Primary international client markets served:
 - United States (USA)
-- United Arab Emirates (UAE)
 - United Kingdom (UK)
 - Canada
 - Australia
+- United Arab Emirates (UAE)
 - Europe
 
-Projects are coordinated directly across EST, GMT, GST, AEST, and CET time zones with localized English voice cadence (American, British, Canadian, Australian, or neutral international English).
+Projects are coordinated directly across EST, GMT, AEST, GST, and CET time zones with localized English voice cadence (American, British, Canadian, Australian, or neutral international English).
 
 ## Core Services
 
 1. **AI UGC Video Ads** (`/ai-ugc-video-ads`)
    - Native creator-style vertical video ads scripted, voiced, captioned, and edited for TikTok, Instagram Reels, Meta Feeds, and YouTube Shorts.
-   - Typical turnaround: 1–4 days.
+   - First Delivery: Within 24–48 hours (starts after receiving project requirements and assets).
 
-2. **AI Spokesperson Videos** (`/ai-spokesperson-videos`)
-   - Direct-to-camera AI brand presenters delivering product explainers, founder-style narratives, and landing-page videos with synchronized lip movement and product B-roll cutaways.
-
-3. **CGI Product Commercials / 3D Product Ads** (`/cgi-product-ads`)
+2. **CGI Product Ads** (`/cgi-product-ads`)
    - Photorealistic 3D product staging, sculpted studio lighting, macro texture reveals, and custom sound design for fragrance, skincare, footwear, and consumer tech launches.
-   - Typical turnaround: 2–7 days.
+   - First Delivery: Within 24–48 hours (starts after receiving project requirements and assets).
 
-4. **AI Commercial Videos** (`/ai-commercial-videos`)
-   - Multi-scene brand commercials combining AI talent, lifestyle B-roll, and 3D CGI sequences in 16:9 widescreen alongside social cutdowns.
-   - Typical turnaround: 3–8 days.
+3. **AI Spokesperson Videos** (`/ai-spokesperson-videos`)
+   - Direct-to-camera AI brand presenters delivering product explainers, founder-style narratives, and landing-page videos with synchronized lip movement and product B-roll cutaways.
+   - First Delivery: Within 24–48 hours (starts after receiving project requirements and assets).
 
-5. **Industry Vertical Specializations**
-   - Beauty & Skincare Video Ads (`/beauty-video-ads`): routine framing, hydrating serum/cleanser demos, and botanical fragrance CGI.
-   - Fashion & Footwear Video Ads (`/fashion-video-ads`): apparel fit checks, styling reels, and sneaker CGI launch spots.
+4. **Specialized Commercial & Vertical Solutions**
+   - AI Commercial Videos (`/ai-commercial-videos`): Multi-scene brand commercials combining AI talent, lifestyle B-roll, and 3D CGI sequences in 16:9 widescreen alongside social cutdowns.
+   - Beauty & Skincare Video Ads (`/beauty-video-ads`): Routine framing, hydrating serum/cleanser demos, and botanical fragrance CGI.
+   - Fashion & Footwear Video Ads (`/fashion-video-ads`): Apparel fit checks, styling reels, and sneaker CGI launch spots.
 
 ## Introductory Launch Pricing (USD · First 3–5 Clients)
 
-Every package includes full commercial paid media rights across Meta, TikTok, Google/YouTube, and storefronts:
+Every package includes full commercial video usage rights across social feeds, storefronts, and video platforms, with **First Delivery Within 24–48 Hours** (timeline starts after receiving project requirements and brand assets):
 
 - **AI UGC Video Ads**
-  - Starter ($25): 1 AI UGC video (15–20s), script & voiceover, captions, 1 aspect ratio, 1 revision, 1–2 days delivery.
-  - Growth ($55): 2 AI UGC videos (20–30s each), 2 opening hook options per video, B-roll, captions + clean cut, 2 aspect ratios, 2 revisions/video, 2–3 days delivery.
-  - Pro ($99): 4 AI UGC videos (20–35s each), 4 creative angles + 2 hooks each, up to 3 aspect ratios, 2 revisions/video, 3–4 days delivery.
+  - Starter ($25): 1 AI UGC video (15–20s), script & voiceover, captions, 1 aspect ratio, 1 revision, first delivery within 24–48 hours.
+  - Growth ($55): 2 AI UGC videos (20–30s each), 2 opening hook options per video, B-roll, captions + clean cut, 2 aspect ratios, 2 revisions/video, first delivery within 24–48 hours.
+  - Pro ($99): 4 AI UGC videos (20–35s each), 4 creative angles + 2 hooks each, up to 3 aspect ratios, 2 revisions/video, first delivery within 24–48 hours.
 
 - **AI CGI Product Ads**
-  - Starter ($45): 1 CGI product spot (12–18s), studio lighting reveal, SFX & music, 1 aspect ratio, 1 revision, 2–3 days delivery.
-  - Growth ($95): 2 CGI product commercials (15–25s each), 2 visual environments, 2 aspect ratios, 2 revisions/video, 3–5 days delivery.
-  - Pro ($179): 4 CGI product variations / cutdowns (15–30s each), multi-scene 3D storytelling, 9:16 + 4:5 + 16:9 delivery, 2 revisions/video, 5–7 days delivery.
+  - Starter ($45): 1 CGI product spot (12–18s), studio lighting reveal, SFX & music, 1 aspect ratio, 1 revision, first delivery within 24–48 hours.
+  - Growth ($95): 2 CGI product commercials (15–25s each), 2 visual environments, 2 aspect ratios, 2 revisions/video, first delivery within 24–48 hours.
+  - Pro ($179): 4 CGI product variations / cutdowns (15–30s each), multi-scene 3D storytelling, 9:16 + 4:5 + 16:9 delivery, 2 revisions/video, first delivery within 24–48 hours.
 
 - **AI Commercial Videos**
-  - Starter ($79): 1 brand commercial (25–35s), concept & storyboard script, multi-scene voiceover & SFX, 16:9 or 9:16 master, 2 revisions, 3–4 days delivery.
-  - Growth ($149): 2 brand commercials (30–45s each), AI presenter + CGI/lifestyle blend, 16:9 + 9:16 + 4:5 exports, 2 revisions/video, 4–6 days delivery.
-  - Premium ($299): 4 campaign commercials (30–60s hero + 3 social cuts), full scripting & voice casting, integrated CGI sequences, all aspect ratios, 3 revisions, 5–8 days delivery.
+  - Starter ($79): 1 brand commercial (25–35s), concept & storyboard script, multi-scene voiceover & SFX, 16:9 or 9:16 master, 2 revisions, first delivery within 24–48 hours.
+  - Growth ($149): 2 brand commercials (30–45s each), AI presenter + CGI/lifestyle blend, 16:9 + 9:16 + 4:5 exports, 2 revisions/video, first delivery within 24–48 hours.
+  - Premium ($299): 4 campaign commercials (30–60s hero + 3 social cuts), full scripting & voice casting, integrated CGI sequences, all aspect ratios, 3 revisions, first delivery within 24–48 hours.
 
 Custom multi-video packages and price negotiation are available directly via the project brief form or WhatsApp.
 
@@ -81,10 +79,20 @@ Every showcase item displayed on `/portfolio` and `/` is explicitly labeled eith
 - Home: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/
 - Portfolio: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio
 - AI UGC Video Ads: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/ai-ugc-video-ads
-- AI Spokesperson Videos: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/ai-spokesperson-videos
 - CGI Product Ads: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/cgi-product-ads
+- AI Spokesperson Videos: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/ai-spokesperson-videos
 - AI Commercial Videos: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/ai-commercial-videos
 - Beauty Video Ads: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/beauty-video-ads
 - Fashion Video Ads: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/fashion-video-ads
 - About Ismail Sarder: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/about
 - Contact & Pricing Brief: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/contact
+
+## Frequently Asked Questions (Factual Studio Reference)
+
+- **Who is Ismail Sarder?** An independent AI UGC Video Ads Creator & Creative Strategist specializing in AI UGC video ads, 3D CGI product commercials, and AI spokesperson videos for e-commerce and DTC brands globally.
+- **Does the studio manage paid ad accounts or media buying?** No. Ismail Sarder focuses strictly on video creative production—scripting, AI UGC & spokesperson synthesis, 3D CGI animation, editing, captions, and sound design—so your team or media buyer receives ready-to-launch creative assets.
+- **Does a brand need to ship physical products?** No. Brands share their product URL, high-resolution product imagery, target region, and key selling points to start production immediately.
+- **How fast are video ads delivered?** First delivery is within 24–48 hours across AI UGC Video Ads, CGI Product Ads, and AI Spokesperson/Commercial briefs, starting immediately after receiving project requirements and product assets.
+- **Are commercial usage rights included?** Yes. Completed deliverables include 1 to 3 revision rounds depending on tier and full commercial usage rights across social video feeds, websites, and product pages.
+- **Are custom bundles or price negotiations supported?** Yes. Introductory launch rates start at $25 (AI UGC), $45 (AI CGI), and $79 (AI Commercials) for the first 3–5 clients, with custom quotes and negotiation available directly via `/contact` or WhatsApp.
+

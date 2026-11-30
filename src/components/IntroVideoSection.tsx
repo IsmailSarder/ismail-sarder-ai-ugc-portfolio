@@ -17,6 +17,7 @@ import {
 } from '../services/introVideoService.ts';
 import { useProfile } from '../context/ProfileContext.tsx';
 import { aboutIsmail } from '../assets/images.ts';
+import { sanitizeHttpUrl } from '../lib/security.ts';
 
 interface IntroVideoPlayerProps {
   videoUrl: string;
@@ -32,10 +33,12 @@ function formatTime(seconds: number): string {
 }
 
 export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
-  videoUrl,
-  thumbnailUrl,
+  videoUrl: rawVideoUrl,
+  thumbnailUrl: rawThumbnailUrl,
   title = 'Creator Introduction Video',
 }) => {
+  const videoUrl = sanitizeHttpUrl(rawVideoUrl, { allowRelative: true, allowBlob: true }) || '';
+  const thumbnailUrl = sanitizeHttpUrl(rawThumbnailUrl, { allowRelative: true, allowBlob: true }) || undefined;
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -204,6 +207,10 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
           <img
             src={thumbnailUrl}
             alt={title}
+            width={1280}
+            height={720}
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 w-full h-full object-cover opacity-25"
           />
         )}
@@ -211,23 +218,31 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(circle at 50% 45%, rgba(139,92,246,0.14) 0%, rgba(11,12,22,0.88) 55%, rgba(5,5,8,0.98) 100%)',
+              'radial-gradient(circle at 50% 45%, rgba(139,92,246,0.16) 0%, rgba(11,12,22,0.9) 55%, rgba(5,5,8,0.98) 100%)',
           }}
         />
         <div className="relative z-10 text-center px-6 py-8 max-w-md space-y-4">
           <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white/[0.04] border border-white/15 text-[#38BDF8] flex items-center justify-center mx-auto shadow-lg shadow-[#8B5CF6]/20">
             <Film className="w-7 h-7 sm:w-8 sm:h-8" />
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-mono uppercase tracking-widest text-[#C084FC]">
-              <Sparkles className="w-3 h-3" /> 16:9 Studio Presentation
+              <Sparkles className="w-3 h-3" /> 16:9 Studio Introduction Player
             </span>
             <p className="text-lg sm:text-xl font-bold font-heading text-[#F8FAFC]">
-              Introduction Video Coming Soon.
+              Upload-Ready Studio Video Player
             </p>
             <p className="text-xs sm:text-sm text-[#94A3B8]">
-              A closer look inside my AI UGC &amp; CGI product ad creative workflow is arriving shortly.
+              Upload a creator introduction MP4 inside Admin &rarr; Intro Video Manager, or preview live AI UGC and CGI product commercials below.
             </p>
+            <div className="pt-2">
+              <a
+                href="#portfolio"
+                className="inline-flex items-center justify-center px-4 py-2.5 text-xs font-bold font-heading uppercase tracking-wider text-white bg-gradient-to-r from-[#8B5CF6] to-[#38BDF8] rounded-lg hover:brightness-110 transition-all min-h-[44px]"
+              >
+                Watch Portfolio Showcase
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -312,7 +327,7 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
             <span className="relative flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#38BDF8] text-white shadow-[0_0_45px_rgba(139,92,246,0.55)] transition-all duration-300 group-hover/play:scale-110">
               <Play className="w-6 h-6 sm:w-8 sm:h-8 ml-1 fill-current" />
             </span>
-            <span className="px-4 py-1.5 rounded-full bg-black/75 border border-white/15 text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-[#F8FAFC]">
+            <span className="px-4 py-1.5 rounded-md bg-black/80 border border-white/15 text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-[#F8FAFC]">
               Watch Studio Introduction
             </span>
           </button>
@@ -331,7 +346,7 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
               setVideoError(false);
               videoRef.current?.load();
             }}
-            className="px-4 py-2 text-xs font-bold font-heading uppercase bg-gradient-to-r from-[#8B5CF6] to-[#38BDF8] text-white rounded-md cursor-pointer"
+            className="px-4 py-2 text-xs font-bold font-heading uppercase bg-gradient-to-r from-[#8B5CF6] to-[#38BDF8] text-white rounded-md cursor-pointer min-h-[44px]"
           >
             Retry Video
           </button>
@@ -360,7 +375,7 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
               value={currentTime}
               onChange={handleSeek}
               aria-label="Seek video position"
-              className="absolute inset-0 w-full h-4 opacity-0 cursor-pointer"
+              className="absolute inset-0 w-full h-6 opacity-0 cursor-pointer"
             />
           </div>
 
@@ -370,7 +385,7 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
                 type="button"
                 onClick={handleTogglePlay}
                 aria-label={isPlaying ? 'Pause video' : 'Play video'}
-                className="min-w-[36px] min-h-[36px] p-2 rounded-lg bg-white/10 hover:bg-[#8B5CF6] text-white transition-colors flex items-center justify-center cursor-pointer"
+                className="min-w-[44px] min-h-[44px] p-2 rounded-lg bg-white/10 hover:bg-[#8B5CF6] text-white transition-colors flex items-center justify-center cursor-pointer"
               >
                 {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
               </button>
@@ -380,7 +395,7 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
                   type="button"
                   onClick={handleToggleMute}
                   aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-                  className="min-w-[36px] min-h-[36px] p-2 rounded-lg hover:bg-white/10 transition-colors flex items-center justify-center cursor-pointer"
+                  className="min-w-[44px] min-h-[44px] p-2 rounded-lg hover:bg-white/10 transition-colors flex items-center justify-center cursor-pointer"
                 >
                   {isMuted || volume === 0 ? (
                     <VolumeX className="w-4 h-4 text-[#94A3B8]" />
@@ -409,7 +424,7 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
               type="button"
               onClick={handleToggleFullscreen}
               aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-              className="min-w-[36px] min-h-[36px] p-2 rounded-lg bg-white/10 hover:bg-[#38BDF8] hover:text-black transition-colors flex items-center justify-center cursor-pointer"
+              className="min-w-[44px] min-h-[44px] p-2 rounded-lg bg-white/10 hover:bg-[#38BDF8] hover:text-black transition-colors flex items-center justify-center cursor-pointer"
             >
               {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
             </button>
@@ -422,12 +437,18 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
 
 interface IntroVideoSectionProps {
   refreshTrigger?: number;
+  initialSettings?: IntroVideoSettings | null;
 }
 
-export const IntroVideoSection: React.FC<IntroVideoSectionProps> = ({ refreshTrigger = 0 }) => {
+export const IntroVideoSection: React.FC<IntroVideoSectionProps> = ({
+  refreshTrigger = 0,
+  initialSettings,
+}) => {
   const { effectiveProfileImage } = useProfile();
-  const [settings, setSettings] = useState<IntroVideoSettings>(DEFAULT_INTRO_VIDEO_SETTINGS);
-  const [loaded, setLoaded] = useState(false);
+  const [settings, setSettings] = useState<IntroVideoSettings>(
+    initialSettings || DEFAULT_INTRO_VIDEO_SETTINGS
+  );
+  const [loaded, setLoaded] = useState(Boolean(initialSettings));
 
   useEffect(() => {
     let active = true;

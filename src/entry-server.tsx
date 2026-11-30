@@ -13,7 +13,18 @@ import { HOMEPAGE_FAQS } from './components/FAQ.tsx';
 import { portfolioService } from './lib/portfolioService.ts';
 import { introVideoService } from './services/introVideoService.ts';
 
-export function renderRouteHtml(pathname: string): Promise<string> {
+import type { IntroVideoSettings } from './services/introVideoService.ts';
+import type { SupabaseProject } from './lib/supabase.ts';
+
+export interface SsrInitialData {
+  initialIntroVideo?: IntroVideoSettings | null;
+  initialProjects?: SupabaseProject[];
+}
+
+export function renderRouteHtml(
+  pathname: string,
+  ssrData: SsrInitialData = {}
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const stream = new PassThrough();
     const chunks: Buffer[] = [];
@@ -27,7 +38,13 @@ export function renderRouteHtml(pathname: string): Promise<string> {
     stream.on('error', reject);
 
     let didError = false;
-    const { pipe } = renderToPipeableStream(<App initialPath={pathname} />, {
+    const { pipe } = renderToPipeableStream(
+      <App
+        initialPath={pathname}
+        initialIntroVideo={ssrData.initialIntroVideo}
+        initialProjects={ssrData.initialProjects}
+      />,
+      {
       onAllReady() {
         if (!didError) {
           pipe(stream);

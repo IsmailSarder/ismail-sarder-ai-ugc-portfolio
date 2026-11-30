@@ -1,13 +1,15 @@
 import { supabase, PortfolioProject, Inquiry, STORAGE_BUCKETS } from './supabase.ts';
-import { isAuthorizedAdminUser } from '../context/AuthContext.tsx';
+import { verifyServerAdminSession } from '../context/AuthContext.tsx';
+import {
+  isValidStoragePath,
+  sanitizeUploadFilename,
+  validateMediaFile,
+} from './security.ts';
 
 async function requireAdminSession(): Promise<void> {
-  const {
-    data: { session },
-    error,
-  } = await supabase.auth.getSession();
-  if (error || !session || !isAuthorizedAdminUser(session.user)) {
-    throw new Error('Unauthorized: valid Admin UUID authentication is required.');
+  const check = await verifyServerAdminSession();
+  if (!check.ok) {
+    throw new Error(check.error || 'Unauthorized: valid studio owner authentication is required.');
   }
 }
 
@@ -204,7 +206,7 @@ export const portfolioService = {
     }
   },
 
-  // Storage: Upload MP4 video or thumbnail image with clean unique path
+  // Storage: Upload MP4 video or thumbnail image with magic-byte verification & sanitized unique path
   async uploadFile(
     bucket: string,
     file: File,
@@ -212,17 +214,30 @@ export const portfolioService = {
   ): Promise<{ path: string; publicUrl: string; error: Error | null }> {
     try {
       await requireAdminSession();
-      const fileExt = file.name.split('.').pop()?.toLowerCase() || 'bin';
-      const cleanName = file.name
-        .substring(0, file.name.lastIndexOf('.'))
-        .replace(/[^a-zA-Z0-9_-]/g, '_');
-      const filePath = `${folder}/${Date.now()}_${cleanName}.${fileExt}`;
+
+      const isVideoBucket = bucket === STORAGE_BUCKETS.VIDEOS;
+      const validation = await validateMediaFile(
+        file,
+        isVideoBucket ? 'video' : 'image',
+        isVideoBucket ? 150 * 1024 * 1024 : 15 * 1024 * 1024
+      );
+      if (!validation.valid) {
+        throw new Error(validation.error || 'Selected file failed security validation.');
+      }
+
+      const safeFolder = folder.replace(/[^a-zA-Z0-9_-]/g, '') || 'media';
+      const safeFilename = sanitizeUploadFilename(file.name, isVideoBucket ? 'mp4' : 'jpg');
+      const filePath = `${safeFolder}/${Date.now()}_${safeFilename}`;
+
+      if (!isValidStoragePath(filePath)) {
+        throw new Error('Invalid destination storage path.');
+      }
 
       const { data, error } = await supabase.storage
         .from(bucket)
         .upload(filePath, file, {
           cacheControl: '3600',
-          upsert: true,
+          upsert: false,
         });
 
       if (error) throw error;
@@ -237,9 +252,9 @@ export const portfolioService = {
     }
   },
 
-  // Storage: Remove file
+  // Storage: Remove file safely after validating path
   async deleteFile(bucket: string, path: string): Promise<void> {
-    if (!path) return;
+    if (!isValidStoragePath(path)) return;
     try {
       await requireAdminSession();
       await supabase.storage.from(bucket).remove([path]);
@@ -409,7 +424,7 @@ export const portfolioService = {
     return this.updateProject(id, { display_order: newOrder });
   },
 
-  // Inquiries (Admin-only read, synced with project_inquiries table + local fallback)
+  // Inquiries (Admin-only read, strictly synced with Supabase without storing client PII in localStorage)
   async getInquiries(): Promise<{ data: Inquiry[]; error: Error | null }> {
     try {
       await requireAdminSession();
@@ -446,15 +461,24 @@ export const portfolioService = {
         .order('created_at', { ascending: false });
 
       if (!legacy.error && legacy.data) {
-        return { data: legacy.data as Inquiry[], error: null };
-      }
-
-      // Fallback to localStorage cached inquiries
-      if (typeof window !== 'undefined') {
-        const raw = localStorage.getItem('local_project_inquiries');
-        if (raw) {
-          return { data: JSON.parse(raw) as Inquiry[], error: null };
-        }
+        const normalizedLegacy: Inquiry[] = legacy.data.map((d: any) => ({
+          id: d.id,
+          name: d.name || '',
+          email: d.email || '',
+          brandName: d.brand_name || d.brandName || '',
+          brand_name: d.brand_name || d.brandName || '',
+          websiteUrl: d.website_url || d.websiteUrl || '',
+          website_url: d.website_url || d.websiteUrl || '',
+          industry: d.industry || '',
+          budget: d.budget || '',
+          selectedServices: d.selected_services || d.selectedServices || [],
+          selected_services: d.selected_services || d.selectedServices || [],
+          message: d.message || '',
+          created_at: d.created_at || new Date().toISOString(),
+          status: d.is_read ? 'read' : 'new',
+          is_read: Boolean(d.is_read),
+        }));
+        return { data: normalizedLegacy, error: null };
       }
 
       return { data: [], error: primary.error ? new Error(primary.error.message) : null };
@@ -466,22 +490,6 @@ export const portfolioService = {
   async toggleInquiryRead(id: string, isRead: boolean): Promise<{ error: Error | null }> {
     try {
       await requireAdminSession();
-      // Update local fallback cache if present
-      if (typeof window !== 'undefined') {
-        try {
-          const raw = localStorage.getItem('local_project_inquiries');
-          if (raw) {
-            const parsed = JSON.parse(raw) as Inquiry[];
-            const updated = parsed.map((i) =>
-              i.id === id ? { ...i, is_read: isRead, status: isRead ? 'read' : 'new' } : i
-            );
-            localStorage.setItem('local_project_inquiries', JSON.stringify(updated));
-          }
-        } catch {
-          // Ignore local cache errors
-        }
-      }
-
       const { error } = await supabase
         .from('project_inquiries')
         .update({ status: isRead ? 'read' : 'new' })
@@ -503,21 +511,6 @@ export const portfolioService = {
   async deleteInquiry(id: string): Promise<{ error: Error | null }> {
     try {
       await requireAdminSession();
-      if (typeof window !== 'undefined') {
-        try {
-          const raw = localStorage.getItem('local_project_inquiries');
-          if (raw) {
-            const parsed = JSON.parse(raw) as Inquiry[];
-            localStorage.setItem(
-              'local_project_inquiries',
-              JSON.stringify(parsed.filter((i) => i.id !== id))
-            );
-          }
-        } catch {
-          // Ignore local cache errors
-        }
-      }
-
       const { error } = await supabase.from('project_inquiries').delete().eq('id', id);
       if (error) {
         const legacy = await supabase.from('inquiries').delete().eq('id', id);

@@ -1,11 +1,16 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { User, Session } from '@supabase/supabase-js';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { Factor, Session, User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase.ts';
+import {
+  checkRateLimit,
+  clearRateLimit,
+  recordRateLimitFailure,
+  validateStrongPassword,
+} from '../lib/security.ts';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ADMIN_IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes inactivity timeout
 
-// Configurable Admin UUID via environment variable (defense-in-depth route protection;
-// primary data & storage security is enforced server-side via Supabase RLS auth.uid()).
 const RAW_ADMIN_UUID = (
   import.meta.env.VITE_ADMIN_UUID ||
   import.meta.env.VITE_SUPABASE_ADMIN_UUID ||
@@ -17,7 +22,6 @@ const RAW_ADMIN_UUID = (
 export const CONFIGURED_ADMIN_UUID = UUID_REGEX.test(RAW_ADMIN_UUID) ? RAW_ADMIN_UUID : '';
 export const IS_ADMIN_UUID_CONFIGURED = Boolean(CONFIGURED_ADMIN_UUID);
 
-// Authorized studio admin email allowlist
 const RAW_ADMIN_EMAILS = [
   'hossenmeismail@gmail.com',
   import.meta.env.VITE_ADMIN_EMAIL || '',
@@ -30,14 +34,107 @@ export const AUTHORIZED_ADMIN_EMAILS = Array.from(new Set(RAW_ADMIN_EMAILS));
 export function isAuthorizedAdminUser(candidate: User | null | undefined): boolean {
   if (!candidate || !candidate.id) return false;
 
-  const userUuid = candidate.id.trim().toLowerCase();
+  // Require verified/confirmed email identity before granting studio owner privileges
+  const isConfirmed = Boolean(candidate.email_confirmed_at || candidate.confirmed_at);
+  if (!isConfirmed) return false;
+
+  // Always enforce the authorized owner email allowlist (even when UUID is configured)
+  const email = (candidate.email || '').trim().toLowerCase();
+  if (!email || !AUTHORIZED_ADMIN_EMAILS.includes(email)) {
+    return false;
+  }
+
   if (IS_ADMIN_UUID_CONFIGURED) {
+    const userUuid = candidate.id.trim().toLowerCase();
     return userUuid === CONFIGURED_ADMIN_UUID;
   }
 
-  // Fallback allowlist only when VITE_ADMIN_UUID is not yet configured in environment
-  const email = (candidate.email || '').trim().toLowerCase();
-  return Boolean(email) && AUTHORIZED_ADMIN_EMAILS.includes(email);
+  return true;
+}
+
+export interface VerifiedAdminSessionResult {
+  ok: boolean;
+  user: User | null;
+  mfaRequired: boolean;
+  mfaFactorId: string | null;
+  aal: 'aal1' | 'aal2' | null;
+  error: string | null;
+}
+
+/**
+ * Server-verified JWT + owner email/UUID + MFA AAL2 check.
+ * Used by both AuthContext and admin data/storage services.
+ */
+export async function verifyServerAdminSession(): Promise<VerifiedAdminSessionResult> {
+  try {
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    const verifiedUser = userData?.user ?? null;
+
+    if (userError || !verifiedUser) {
+      return {
+        ok: false,
+        user: null,
+        mfaRequired: false,
+        mfaFactorId: null,
+        aal: null,
+        error: 'Authentication required. Please sign in again.',
+      };
+    }
+
+    if (!isAuthorizedAdminUser(verifiedUser)) {
+      return {
+        ok: false,
+        user: null,
+        mfaRequired: false,
+        mfaFactorId: null,
+        aal: null,
+        error: 'Access denied: this account is not authorized to access the studio admin.',
+      };
+    }
+
+    const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    const currentAal = (aalData?.currentLevel as 'aal1' | 'aal2' | null) ?? null;
+    const nextAal = (aalData?.nextLevel as 'aal1' | 'aal2' | null) ?? null;
+
+    if (nextAal === 'aal2' && currentAal !== 'aal2') {
+      const { data: factorData } = await supabase.auth.mfa.listFactors();
+      const verifiedTotp = (factorData?.totp || []).find((f) => f.status === 'verified') || null;
+      return {
+        ok: false,
+        user: verifiedUser,
+        mfaRequired: true,
+        mfaFactorId: verifiedTotp?.id ?? null,
+        aal: currentAal,
+        error: 'Two-factor authentication code verification required.',
+      };
+    }
+
+    return {
+      ok: true,
+      user: verifiedUser,
+      mfaRequired: false,
+      mfaFactorId: null,
+      aal: currentAal,
+      error: null,
+    };
+  } catch {
+    return {
+      ok: false,
+      user: null,
+      mfaRequired: false,
+      mfaFactorId: null,
+      aal: null,
+      error: 'Unable to verify authentication session.',
+    };
+  }
+}
+
+interface TotpEnrollmentResult {
+  factorId: string;
+  qrCode: string;
+  secret: string;
+  uri: string;
+  error: Error | null;
 }
 
 interface AuthContextType {
@@ -45,12 +142,23 @@ interface AuthContextType {
   session: Session | null;
   loading: boolean;
   isAdmin: boolean;
+  mfaRequired: boolean;
+  mfaFactorId: string | null;
+  mfaFactors: Factor[];
+  aal: 'aal1' | 'aal2' | null;
+  isPasswordRecovery: boolean;
   authError: string | null;
   adminUuidConfigured: boolean;
   configuredAdminUuid: string | null;
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
+  signIn: (email: string, password: string) => Promise<{ error: Error | null; mfaRequired?: boolean }>;
+  verifyMfaCode: (code: string) => Promise<{ error: Error | null }>;
+  enrollTotpMfa: () => Promise<TotpEnrollmentResult>;
+  confirmTotpEnrollment: (factorId: string, code: string) => Promise<{ error: Error | null }>;
+  unenrollTotpMfa: (factorId: string) => Promise<{ error: Error | null }>;
+  refreshMfaFactors: () => Promise<void>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ error: Error | null }>;
+  completePasswordRecovery: (newPassword: string) => Promise<{ error: Error | null }>;
   clearAuthError: () => void;
 }
 
@@ -61,68 +169,83 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [mfaRequired, setMfaRequired] = useState(false);
+  const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
+  const [mfaFactors, setMfaFactors] = useState<Factor[]>([]);
+  const [aal, setAal] = useState<'aal1' | 'aal2' | null>(null);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 
-  useEffect(() => {
-    // Ensure legacy mock/localStorage auth keys are permanently removed
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('ismail_studio_admin_auth');
+  const loadMfaFactors = useCallback(async () => {
+    try {
+      const { data } = await supabase.auth.mfa.listFactors();
+      setMfaFactors(data?.totp || []);
+    } catch {
+      setMfaFactors([]);
     }
+  }, []);
 
-    let mounted = true;
-
-    const verifyAndApplySession = async (nextSession: Session | null) => {
-      if (!mounted) return;
+  const verifyAndApplySession = useCallback(
+    async (nextSession: Session | null, eventName?: string) => {
+      if (eventName === 'PASSWORD_RECOVERY') {
+        setIsPasswordRecovery(true);
+      }
 
       if (!nextSession || !nextSession.user) {
         setSession(null);
         setUser(null);
+        setMfaRequired(false);
+        setMfaFactorId(null);
+        setMfaFactors([]);
+        setAal(null);
         setLoading(false);
         return;
       }
 
-      // Server-side JWT verification via Supabase Auth before trusting session
-      try {
-        const { data: userData, error: userError } = await supabase.auth.getUser();
-        if (!mounted) return;
-
-        const verifiedUser = userData?.user ?? null;
-        if (userError || !verifiedUser) {
-          await supabase.auth.signOut().catch(() => {});
-          if (!mounted) return;
-          setSession(null);
-          setUser(null);
-          setLoading(false);
-          return;
+      const check = await verifyServerAdminSession();
+      if (!check.user) {
+        await supabase.auth.signOut().catch(() => {});
+        if (check.error && !check.error.startsWith('Authentication required')) {
+          setAuthError(check.error);
         }
-
-        if (!isAuthorizedAdminUser(verifiedUser)) {
-          await supabase.auth.signOut().catch(() => {});
-          if (!mounted) return;
-          setAuthError(
-            'Access denied: this Supabase user UUID is not authorized to access the Admin Dashboard.'
-          );
-          setSession(null);
-          setUser(null);
-          setLoading(false);
-          return;
-        }
-
-        setAuthError(null);
-        setSession(nextSession);
-        setUser(verifiedUser);
-        setLoading(false);
-      } catch {
-        if (!mounted) return;
         setSession(null);
         setUser(null);
+        setMfaRequired(false);
+        setMfaFactorId(null);
+        setMfaFactors([]);
+        setAal(null);
         setLoading(false);
+        return;
       }
-    };
+
+      setAuthError(null);
+      setSession(nextSession);
+      setUser(check.user);
+      setMfaRequired(check.mfaRequired);
+      setMfaFactorId(check.mfaFactorId);
+      setAal(check.aal);
+      await loadMfaFactors();
+      setLoading(false);
+    },
+    [loadMfaFactors]
+  );
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.removeItem('ismail_studio_admin_auth');
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    let mounted = true;
 
     supabase.auth
       .getSession()
       .then(({ data: { session: activeSession } }) => {
-        verifyAndApplySession(activeSession);
+        if (mounted) {
+          void verifyAndApplySession(activeSession);
+        }
       })
       .catch(() => {
         if (mounted) {
@@ -134,19 +257,74 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, activeSession) => {
-      verifyAndApplySession(activeSession);
+    } = supabase.auth.onAuthStateChange((event, activeSession) => {
+      if (mounted) {
+        void verifyAndApplySession(activeSession, event);
+      }
     });
 
     return () => {
       mounted = false;
       subscription.unsubscribe();
     };
+  }, [verifyAndApplySession]);
+
+  const signOut = useCallback(async () => {
+    try {
+      await supabase.auth.signOut();
+    } catch (e) {
+      console.warn('Signout error:', e);
+    }
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.removeItem('ismail_studio_admin_auth');
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    setUser(null);
+    setSession(null);
+    setMfaRequired(false);
+    setMfaFactorId(null);
+    setMfaFactors([]);
+    setAal(null);
+    setIsPasswordRecovery(false);
+    setAuthError(null);
   }, []);
+
+  // Inactivity timeout on authenticated admin sessions
+  useEffect(() => {
+    if (!user || !session || typeof window === 'undefined') return;
+
+    let timer: number | undefined;
+    const resetIdleTimer = () => {
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        setAuthError('Session signed out due to 30 minutes of inactivity.');
+        void signOut();
+      }, ADMIN_IDLE_TIMEOUT_MS);
+    };
+
+    const events = ['mousedown', 'keydown', 'touchstart', 'scroll'];
+    events.forEach((evt) => window.addEventListener(evt, resetIdleTimer, { passive: true }));
+    resetIdleTimer();
+
+    return () => {
+      if (timer) window.clearTimeout(timer);
+      events.forEach((evt) => window.removeEventListener(evt, resetIdleTimer));
+    };
+  }, [user, session, signOut]);
 
   const signIn = async (email: string, password: string) => {
     try {
       setAuthError(null);
+      const rateCheck = checkRateLimit('admin_login');
+      if (!rateCheck.allowed) {
+        const msg = `Too many failed sign-in attempts. Wait ${rateCheck.retryAfterSeconds}s before trying again.`;
+        setAuthError(msg);
+        return { error: new Error(msg) };
+      }
+
       const normalizedEmail = email.trim().toLowerCase();
       if (!normalizedEmail || !password) {
         return { error: new Error('Please enter both your admin email and password.') };
@@ -157,24 +335,36 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         password,
       });
 
-      if (error) {
-        return { error: new Error(error.message || 'Invalid email or password.') };
+      if (error || !data.user || !data.session) {
+        const penalty = recordRateLimitFailure('admin_login', 5, 15 * 60 * 1000, 30 * 1000);
+        const msg = penalty.locked
+          ? `Too many failed sign-in attempts. Locked for ${penalty.retryAfterSeconds}s.`
+          : 'Invalid email or password.';
+        setAuthError(msg);
+        return { error: new Error(msg) };
       }
 
-      if (!data.user || !data.session || !isAuthorizedAdminUser(data.user)) {
+      if (!isAuthorizedAdminUser(data.user)) {
         await supabase.auth.signOut().catch(() => {});
+        recordRateLimitFailure('admin_login', 5, 15 * 60 * 1000, 30 * 1000);
         const deniedMsg =
-          'Access denied. This account UUID is not authorized to access the studio admin dashboard.';
+          'Access denied. Only the verified studio owner account can access the Admin Dashboard.';
         setAuthError(deniedMsg);
         setUser(null);
         setSession(null);
         return { error: new Error(deniedMsg) };
       }
 
-      setUser(data.user);
+      clearRateLimit('admin_login');
+      const check = await verifyServerAdminSession();
+      setUser(check.user ?? data.user);
       setSession(data.session);
+      setMfaRequired(check.mfaRequired);
+      setMfaFactorId(check.mfaFactorId);
+      setAal(check.aal);
+      await loadMfaFactors();
       setAuthError(null);
-      return { error: null };
+      return { error: null, mfaRequired: check.mfaRequired };
     } catch (err) {
       return {
         error: err instanceof Error ? err : new Error('Authentication service error.'),
@@ -182,26 +372,148 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const signOut = async () => {
+  const verifyMfaCode = async (code: string) => {
     try {
-      await supabase.auth.signOut();
-    } catch (e) {
-      console.warn('Signout error:', e);
+      setAuthError(null);
+      const rateCheck = checkRateLimit('admin_mfa');
+      if (!rateCheck.allowed) {
+        const msg = `Too many invalid 2FA codes. Wait ${rateCheck.retryAfterSeconds}s before retrying.`;
+        setAuthError(msg);
+        return { error: new Error(msg) };
+      }
+
+      const cleanCode = code.replace(/\s+/g, '');
+      if (!/^\d{6}$/.test(cleanCode)) {
+        return { error: new Error('Enter the 6-digit verification code from your authenticator app.') };
+      }
+
+      let targetFactorId = mfaFactorId;
+      if (!targetFactorId) {
+        const { data: factors } = await supabase.auth.mfa.listFactors();
+        const verifiedTotp = (factors?.totp || []).find((f) => f.status === 'verified');
+        targetFactorId = verifiedTotp?.id ?? null;
+      }
+
+      if (!targetFactorId) {
+        return { error: new Error('No verified 2FA authenticator factor was found for this account.') };
+      }
+
+      const { error } = await supabase.auth.mfa.challengeAndVerify({
+        factorId: targetFactorId,
+        code: cleanCode,
+      });
+
+      if (error) {
+        const penalty = recordRateLimitFailure('admin_mfa', 5, 15 * 60 * 1000, 30 * 1000);
+        const msg = penalty.locked
+          ? `Too many invalid 2FA attempts. Locked for ${penalty.retryAfterSeconds}s.`
+          : error.message || 'Invalid verification code.';
+        setAuthError(msg);
+        return { error: new Error(msg) };
+      }
+
+      clearRateLimit('admin_mfa');
+      const {
+        data: { session: refreshedSession },
+      } = await supabase.auth.getSession();
+      await verifyAndApplySession(refreshedSession);
+      return { error: null };
+    } catch (err) {
+      return { error: err instanceof Error ? err : new Error('2FA verification failed.') };
     }
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('ismail_studio_admin_auth');
+  };
+
+  const enrollTotpMfa = async (): Promise<TotpEnrollmentResult> => {
+    try {
+      const { data, error } = await supabase.auth.mfa.enroll({
+        factorType: 'totp',
+        friendlyName: 'Studio Owner Authenticator',
+      });
+      if (error || !data) {
+        return {
+          factorId: '',
+          qrCode: '',
+          secret: '',
+          uri: '',
+          error: new Error(error?.message || 'Unable to start 2FA enrollment.'),
+        };
+      }
+      return {
+        factorId: data.id,
+        qrCode: data.totp.qr_code,
+        secret: data.totp.secret,
+        uri: data.totp.uri,
+        error: null,
+      };
+    } catch (err) {
+      return {
+        factorId: '',
+        qrCode: '',
+        secret: '',
+        uri: '',
+        error: err instanceof Error ? err : new Error('Failed to start 2FA setup.'),
+      };
     }
-    setUser(null);
-    setSession(null);
-    setAuthError(null);
+  };
+
+  const confirmTotpEnrollment = async (factorId: string, code: string) => {
+    try {
+      const cleanCode = code.replace(/\s+/g, '');
+      if (!/^\d{6}$/.test(cleanCode)) {
+        return { error: new Error('Please enter a valid 6-digit authenticator code.') };
+      }
+      const { error } = await supabase.auth.mfa.challengeAndVerify({
+        factorId,
+        code: cleanCode,
+      });
+      if (error) {
+        return { error: new Error(error.message || 'Failed to verify 2FA code.') };
+      }
+      const {
+        data: { session: refreshedSession },
+      } = await supabase.auth.getSession();
+      await verifyAndApplySession(refreshedSession);
+      return { error: null };
+    } catch (err) {
+      return { error: err instanceof Error ? err : new Error('Failed to confirm 2FA setup.') };
+    }
+  };
+
+  const unenrollTotpMfa = async (factorId: string) => {
+    try {
+      const { error } = await supabase.auth.mfa.unenroll({ factorId });
+      if (error) {
+        return { error: new Error(error.message) };
+      }
+      await loadMfaFactors();
+      const {
+        data: { session: refreshedSession },
+      } = await supabase.auth.getSession();
+      await verifyAndApplySession(refreshedSession);
+      return { error: null };
+    } catch (err) {
+      return { error: err instanceof Error ? err : new Error('Failed to remove 2FA factor.') };
+    }
   };
 
   const resetPassword = async (email: string) => {
     try {
+      const rateCheck = checkRateLimit('password_reset');
+      if (!rateCheck.allowed) {
+        return {
+          error: new Error(
+            `Password reset cooldown active. Please wait ${rateCheck.retryAfterSeconds}s.`
+          ),
+        };
+      }
+
       const normalizedEmail = email.trim().toLowerCase();
       if (!AUTHORIZED_ADMIN_EMAILS.includes(normalizedEmail)) {
-        return { error: new Error('Password recovery is restricted to the registered admin email.') };
+        recordRateLimitFailure('password_reset', 3, 15 * 60 * 1000, 60 * 1000);
+        return { error: new Error('Password recovery is restricted to the registered studio owner email.') };
       }
+
+      recordRateLimitFailure('password_reset', 3, 15 * 60 * 1000, 60 * 1000);
       const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
         redirectTo: `${window.location.origin}/#admin`,
       });
@@ -213,7 +525,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const isAdmin = Boolean(user && session && isAuthorizedAdminUser(user));
+  const completePasswordRecovery = async (newPassword: string) => {
+    try {
+      const check = validateStrongPassword(newPassword);
+      if (!check.valid) {
+        return { error: new Error(check.reason || 'Password does not meet complexity requirements.') };
+      }
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) {
+        return { error: new Error(error.message) };
+      }
+      setIsPasswordRecovery(false);
+      return { error: null };
+    } catch (err) {
+      return {
+        error: err instanceof Error ? err : new Error('Failed to update password.'),
+      };
+    }
+  };
+
+  const isAdmin = Boolean(
+    user &&
+      session &&
+      isAuthorizedAdminUser(user) &&
+      !mfaRequired &&
+      !isPasswordRecovery
+  );
 
   return (
     <AuthContext.Provider
@@ -222,12 +559,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         session,
         loading,
         isAdmin,
+        mfaRequired,
+        mfaFactorId,
+        mfaFactors,
+        aal,
+        isPasswordRecovery,
         authError,
         adminUuidConfigured: IS_ADMIN_UUID_CONFIGURED,
         configuredAdminUuid: IS_ADMIN_UUID_CONFIGURED ? CONFIGURED_ADMIN_UUID : null,
         signIn,
+        verifyMfaCode,
+        enrollTotpMfa,
+        confirmTotpEnrollment,
+        unenrollTotpMfa,
+        refreshMfaFactors: loadMfaFactors,
         signOut,
         resetPassword,
+        completePasswordRecovery,
         clearAuthError: () => setAuthError(null),
       }}
     >

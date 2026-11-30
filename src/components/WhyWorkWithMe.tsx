@@ -87,8 +87,8 @@ export const WhyWorkWithMe: React.FC<WhyWorkWithMeProps> = ({ studioMode = false
       title: 'Fast Production Without Studio Delays',
       icon: Cpu,
       description:
-        'Launch AI UGC video ads in 1–4 days and CGI or multi-scene brand commercials in 2–8 days—without waiting weeks for sample shipping or set bookings.',
-      benefit: '1–8 Day Turnaround',
+        'Receive your first video delivery within 24–48 hours after submitting project requirements and product assets—without waiting weeks for sample shipping or set bookings.',
+      benefit: 'First Delivery Within 24–48 Hours',
     },
     {
       title: 'Multiple Hook & Angle Options',
@@ -122,7 +122,7 @@ export const WhyWorkWithMe: React.FC<WhyWorkWithMeProps> = ({ studioMode = false
       title: 'Full Commercial Rights Included',
       icon: ShieldCheck,
       description:
-        'Once delivered, you own full commercial usage rights across paid social, organic channels, and product pages with no recurring creator licensing fees.',
+        'Once delivered, you own full commercial usage rights across social video campaigns, organic channels, and product pages with no recurring creator licensing fees.',
       benefit: 'Perpetual Ad Usage Rights',
     },
   ];
@@ -151,7 +151,7 @@ export const WhyWorkWithMe: React.FC<WhyWorkWithMeProps> = ({ studioMode = false
               studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'
             }`}
           >
-            DESIGNED FOR SPEED, CLARITY &amp; PAID SOCIAL PERFORMANCE.
+            DESIGNED FOR SPEED, CLARITY &amp; CREATIVE PERFORMANCE.
           </h2>
           <p className={`text-sm leading-relaxed ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>
             Practical advantages for international e-commerce brands that need consistent, high-standard video creative without traditional production overhead.

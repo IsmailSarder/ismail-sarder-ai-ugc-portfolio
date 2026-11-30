@@ -4,7 +4,15 @@ import {
   TABLE_PROFILE_SETTINGS,
   STORAGE_BUCKETS,
 } from '../lib/supabase.ts';
-import { isAuthorizedAdminUser } from '../context/AuthContext.tsx';
+import { verifyServerAdminSession } from '../context/AuthContext.tsx';
+import {
+  isSafeHttpUrl,
+  isValidStoragePath,
+  sanitizeHttpUrl,
+  sanitizeText,
+  sanitizeUploadFilename,
+  validateMediaFile,
+} from '../lib/security.ts';
 
 export interface IntroVideoSettings {
   heading: string;
@@ -18,15 +26,23 @@ export interface IntroVideoSettings {
   updated_at?: string;
 }
 
+const DEFAULT_INTRO_VIDEO_PUBLIC_URL =
+  'https://ogzrhiwvgahjnazeuxmg.supabase.co/storage/v1/object/public/portfolio-videos/intro/1795057240441_1117.mp4';
+const DEFAULT_INTRO_VIDEO_PATH = 'intro/1795057240441_1117.mp4';
+const DEFAULT_INTRO_THUMBNAIL_PUBLIC_URL =
+  'https://ogzrhiwvgahjnazeuxmg.supabase.co/storage/v1/object/public/portfolio-thumbnails/intro-thumbnails/1795057282183_Gemini_Generated_Image_f4lf90f4lf90f4lf.jpg';
+const DEFAULT_INTRO_THUMBNAIL_PATH =
+  'intro-thumbnails/1795057282183_Gemini_Generated_Image_f4lf90f4lf90f4lf.jpg';
+
 export const DEFAULT_INTRO_VIDEO_SETTINGS: IntroVideoSettings = {
   heading: 'MEET THE CREATOR',
   subheading: 'Creative Ideas. Powerful Visuals. Ads That Stand Out.',
   description:
-    'Discover how I transform product ideas into engaging AI-powered UGC videos and cinematic CGI advertisements. Watch my introduction to explore my creative approach, services, and video advertising style.',
-  video_url: '',
-  video_path: '',
-  thumbnail_url: '',
-  thumbnail_path: '',
+    'Discover how I transform product ideas into engaging AI-powered UGC videos and cinematic CGI product commercials—with first delivery within 24–48 hours after receiving project requirements and assets.',
+  video_url: DEFAULT_INTRO_VIDEO_PUBLIC_URL,
+  video_path: DEFAULT_INTRO_VIDEO_PATH,
+  thumbnail_url: DEFAULT_INTRO_THUMBNAIL_PUBLIC_URL,
+  thumbnail_path: DEFAULT_INTRO_THUMBNAIL_PATH,
   is_published: true,
 };
 
@@ -94,32 +110,17 @@ function isRlsOrAuthError(error: PostgrestLikeError | null | undefined): boolean
 
 async function verifyAuthenticatedAdmin(): Promise<{ ok: boolean; error: string | null }> {
   if (!supabase || !isSupabaseConfigured()) {
-    return { ok: true, error: null };
-  }
-
-  const {
-    data: { session },
-    error,
-  } = await supabase.auth.getSession();
-
-  if (error) {
     return {
       ok: false,
-      error: `Authentication check failed: ${error.message}. Please sign in again.`,
+      error: 'Database configuration missing. Authenticated Supabase session required.',
     };
   }
 
-  if (!session || !session.user) {
+  const check = await verifyServerAdminSession();
+  if (!check.ok) {
     return {
       ok: false,
-      error: 'Your admin session has expired. Please sign in again before saving or uploading.',
-    };
-  }
-
-  if (!isAuthorizedAdminUser(session.user)) {
-    return {
-      ok: false,
-      error: 'Access denied. Only the authorized studio admin account can update Intro Video settings.',
+      error: check.error || 'Access denied. Verified studio owner authentication is required.',
     };
   }
 
@@ -151,6 +152,8 @@ function writeLocalCache(settings: IntroVideoSettings): void {
 }
 
 function parseRowToSettings(row: Record<string, any>): IntroVideoSettings {
+  const safeUrl = (candidate: unknown) => sanitizeHttpUrl(candidate, { allowRelative: true }) ?? '';
+
   // 1. Check for compact legacy payload serialized inside profile_image_path (Tier 3 schema)
   if (typeof row.profile_image_path === 'string' && row.profile_image_path.trim().startsWith('{')) {
     try {
@@ -160,9 +163,9 @@ function parseRowToSettings(row: Record<string, any>): IntroVideoSettings {
           heading: parsed.heading || DEFAULT_INTRO_VIDEO_SETTINGS.heading,
           subheading: parsed.subheading ?? DEFAULT_INTRO_VIDEO_SETTINGS.subheading,
           description: parsed.description ?? DEFAULT_INTRO_VIDEO_SETTINGS.description,
-          video_url: parsed.video_url ?? '',
+          video_url: safeUrl(parsed.video_url),
           video_path: parsed.video_path ?? '',
-          thumbnail_url: parsed.thumbnail_url ?? row.profile_image_url ?? '',
+          thumbnail_url: safeUrl(parsed.thumbnail_url ?? row.profile_image_url),
           thumbnail_path: parsed.thumbnail_path ?? '',
           is_published:
             typeof parsed.is_published === 'boolean'
@@ -194,9 +197,9 @@ function parseRowToSettings(row: Record<string, any>): IntroVideoSettings {
       heading: row.intro_heading || row.full_name || DEFAULT_INTRO_VIDEO_SETTINGS.heading,
       subheading: row.intro_subheading ?? meta.subheading ?? DEFAULT_INTRO_VIDEO_SETTINGS.subheading,
       description: row.intro_description ?? meta.description ?? DEFAULT_INTRO_VIDEO_SETTINGS.description,
-      video_url: row.intro_video_url ?? meta.video_url ?? '',
+      video_url: safeUrl(row.intro_video_url ?? meta.video_url),
       video_path: row.intro_video_path ?? meta.video_path ?? '',
-      thumbnail_url: row.intro_thumbnail_url ?? row.profile_image_url ?? '',
+      thumbnail_url: safeUrl(row.intro_thumbnail_url ?? row.profile_image_url),
       thumbnail_path: row.intro_thumbnail_path ?? row.profile_image_path ?? '',
       is_published:
         typeof row.intro_is_published === 'boolean'
@@ -213,9 +216,9 @@ function parseRowToSettings(row: Record<string, any>): IntroVideoSettings {
     heading: row.full_name || row.intro_heading || DEFAULT_INTRO_VIDEO_SETTINGS.heading,
     subheading: meta.subheading ?? row.intro_subheading ?? DEFAULT_INTRO_VIDEO_SETTINGS.subheading,
     description: meta.description ?? row.intro_description ?? DEFAULT_INTRO_VIDEO_SETTINGS.description,
-    video_url: meta.video_url ?? row.intro_video_url ?? '',
+    video_url: safeUrl(meta.video_url ?? row.intro_video_url),
     video_path: meta.video_path ?? row.intro_video_path ?? '',
-    thumbnail_url: row.profile_image_url || row.intro_thumbnail_url || '',
+    thumbnail_url: safeUrl(row.profile_image_url || row.intro_thumbnail_url),
     thumbnail_path: row.profile_image_path || row.intro_thumbnail_path || '',
     is_published:
       typeof meta.is_published === 'boolean'
@@ -359,14 +362,31 @@ export const introVideoService = {
     error: string | null;
     settings?: IntroVideoSettings;
   }> {
+    const cleanVideoUrl = settings.video_url.trim();
+    const cleanThumbUrl = settings.thumbnail_url.trim();
+    if (cleanVideoUrl && !isSafeHttpUrl(cleanVideoUrl)) {
+      return {
+        success: false,
+        syncedWithSupabase: false,
+        error: 'Intro video URL must use a valid http:// or https:// address.',
+      };
+    }
+    if (cleanThumbUrl && !isSafeHttpUrl(cleanThumbUrl)) {
+      return {
+        success: false,
+        syncedWithSupabase: false,
+        error: 'Thumbnail image URL must use a valid http:// or https:// address.',
+      };
+    }
+
     const cleanSettings: IntroVideoSettings = {
-      heading: settings.heading.trim() || DEFAULT_INTRO_VIDEO_SETTINGS.heading,
-      subheading: settings.subheading.trim() || DEFAULT_INTRO_VIDEO_SETTINGS.subheading,
-      description: settings.description.trim() || DEFAULT_INTRO_VIDEO_SETTINGS.description,
-      video_url: settings.video_url.trim(),
-      video_path: settings.video_path.trim(),
-      thumbnail_url: settings.thumbnail_url.trim(),
-      thumbnail_path: settings.thumbnail_path.trim(),
+      heading: sanitizeText(settings.heading, 120) || DEFAULT_INTRO_VIDEO_SETTINGS.heading,
+      subheading: sanitizeText(settings.subheading, 200) || DEFAULT_INTRO_VIDEO_SETTINGS.subheading,
+      description: sanitizeText(settings.description, 1000) || DEFAULT_INTRO_VIDEO_SETTINGS.description,
+      video_url: cleanVideoUrl,
+      video_path: isValidStoragePath(settings.video_path.trim()) ? settings.video_path.trim() : '',
+      thumbnail_url: cleanThumbUrl,
+      thumbnail_path: isValidStoragePath(settings.thumbnail_path.trim()) ? settings.thumbnail_path.trim() : '',
       is_published: Boolean(settings.is_published),
       updated_at: new Date().toISOString(),
     };
@@ -519,17 +539,23 @@ export const introVideoService = {
         return { path: '', publicUrl: '', error: new Error(authCheck.error || 'Authentication required.') };
       }
 
-      const fileExt = file.name.split('.').pop()?.toLowerCase() || 'mp4';
-      const cleanName = file.name
-        .substring(0, Math.max(0, file.name.lastIndexOf('.')))
-        .replace(/[^a-zA-Z0-9_-]/g, '_');
-      const filePath = `intro/${Date.now()}_${cleanName || 'intro_video'}.${fileExt}`;
+      const validation = await validateMediaFile(file, 'video', 150 * 1024 * 1024);
+      if (!validation.valid) {
+        return {
+          path: '',
+          publicUrl: '',
+          error: new Error(validation.error || 'Invalid video file signature.'),
+        };
+      }
+
+      const safeFilename = sanitizeUploadFilename(file.name, 'mp4');
+      const filePath = `intro/${Date.now()}_${safeFilename}`;
 
       const { data, error } = await supabase.storage
         .from(STORAGE_BUCKETS.VIDEOS)
         .upload(filePath, file, {
           cacheControl: '3600',
-          upsert: true,
+          upsert: false,
         });
 
       if (error) throw error;
@@ -557,17 +583,23 @@ export const introVideoService = {
         return { path: '', publicUrl: '', error: new Error(authCheck.error || 'Authentication required.') };
       }
 
-      const fileExt = file.name.split('.').pop()?.toLowerCase() || 'jpg';
-      const cleanName = file.name
-        .substring(0, Math.max(0, file.name.lastIndexOf('.')))
-        .replace(/[^a-zA-Z0-9_-]/g, '_');
-      const filePath = `intro-thumbnails/${Date.now()}_${cleanName || 'intro_thumb'}.${fileExt}`;
+      const validation = await validateMediaFile(file, 'image', 15 * 1024 * 1024);
+      if (!validation.valid) {
+        return {
+          path: '',
+          publicUrl: '',
+          error: new Error(validation.error || 'Invalid thumbnail file signature.'),
+        };
+      }
+
+      const safeFilename = sanitizeUploadFilename(file.name, 'jpg');
+      const filePath = `intro-thumbnails/${Date.now()}_${safeFilename}`;
 
       const { data, error } = await supabase.storage
         .from(STORAGE_BUCKETS.THUMBNAILS)
         .upload(filePath, file, {
           cacheControl: '3600',
-          upsert: true,
+          upsert: false,
         });
 
       if (error) throw error;
@@ -587,8 +619,10 @@ export const introVideoService = {
   },
 
   async deleteStorageFile(bucket: string, path?: string): Promise<void> {
-    if (!path || path.trim().startsWith('{')) return;
+    if (!isValidStoragePath(path)) return;
     try {
+      const authCheck = await verifyAuthenticatedAdmin();
+      if (!authCheck.ok) return;
       await supabase.storage.from(bucket).remove([path]);
     } catch (err) {
       console.warn(`Failed to clean up storage asset in ${bucket}:`, err);

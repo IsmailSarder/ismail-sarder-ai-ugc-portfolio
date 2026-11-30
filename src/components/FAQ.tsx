@@ -10,7 +10,17 @@ export const HOMEPAGE_FAQS = [
   {
     question: 'What is an AI UGC video ad and how does it compare to traditional filming?',
     answer:
-      'AI UGC combines realistic AI-generated creators, natural speech delivery, and focused product visuals to produce relatable social media video ads. Instead of waiting 3–4 weeks to ship physical samples and book studio talent, brands can test new creative angles and spokesperson styles within 1 to 4 days.',
+      'AI UGC combines realistic AI-generated creators, natural speech delivery, and focused product visuals to produce relatable social media video ads. Instead of waiting 3–4 weeks to ship physical samples and book studio talent, brands receive first delivery within 24–48 hours after submitting project requirements and assets.',
+  },
+  {
+    question: 'How fast is delivery and when does the timeline start?',
+    answer:
+      'Every service tier features First Delivery Within 24–48 Hours. The 24–48 hour clock starts immediately after we receive your project requirements and brand assets (product URL, high-resolution product photos, and target audience notes), with subsequent variations or revision polish turning around rapidly across EST, GMT, AEST, GST, and CET timezones.',
+  },
+  {
+    question: 'Do you manage paid ad campaigns or ad accounts?',
+    answer:
+      'No—our studio focuses strictly on video creative production (AI UGC Video Ads, CGI Product Ads, and AI Spokesperson Videos) and conversion scriptwriting. We deliver clean, multi-ratio MP4 creative assets with full commercial usage rights so you or your media buyer can launch directly inside TikTok, Meta, Reels, or YouTube ad accounts.',
   },
   {
     question: 'What are your pricing tiers and introductory launch rates?',
@@ -20,27 +30,17 @@ export const HOMEPAGE_FAQS = [
   {
     question: 'Are the portfolio pieces Concept Projects or Client Projects?',
     answer:
-      'Every case study in the portfolio is explicitly labeled as either a Concept Project (spec demonstrations built to showcase creative strategy, hooks, and visual quality) or a Client Project. You can also filter directly between Concept Projects and Client Projects inside the portfolio section.',
+      'Every case study in the portfolio is explicitly labeled as either a Concept Project (spec demonstrations built to showcase creative strategy, hooks, and visual quality) or a Client Project. You can filter directly between Concept Projects and Client Projects inside the portfolio section.',
   },
   {
     question: 'What do I need to share to get started?',
     answer:
-      'All I need to start is your product or store URL, clear high-resolution product photos, your target country (such as USA, UK, UAE, Canada, Australia, or Europe), and any key benefits or customer pain points you want highlighted.',
-  },
-  {
-    question: 'How fast is delivery and do you work across international timezones?',
-    answer:
-      'Realistic delivery timelines match each service complexity: 1–4 days for AI UGC Video Ads, 2–7 days for AI CGI Product Ads, and 3–8 days for multi-scene AI Commercial Videos. I collaborate directly across EST, GMT, GST, AEST, and CET timezones via email and WhatsApp.',
+      'All I need to start is your product or store URL, high-resolution product photos, your target country (such as USA, UK, Canada, Australia, UAE, or Europe), and any key product benefits or customer objections you want highlighted.',
   },
   {
     question: 'Which video aspect ratios and file formats are delivered?',
     answer:
-      'Videos are exported in crisp HD / 4K MP4 tailored to your placements—9:16 vertical for TikTok, Instagram Reels, and YouTube Shorts, 4:5 or 1:1 for Meta Feed ads, and 16:9 widescreen for YouTube or hero web commercials.',
-  },
-  {
-    question: 'Do I get full commercial rights and revisions?',
-    answer:
-      'Yes. Every completed order includes 1 to 3 revision rounds matched to your selected tier along with full commercial usage rights so you can run ads across Meta, TikTok, Google, and your online store without ongoing licensing fees.',
+      'Videos are exported in crisp HD / 4K MP4 tailored to your placements—9:16 vertical for TikTok, Instagram Reels, and YouTube Shorts, 4:5 or 1:1 for Meta Feed ads, and 16:9 widescreen for YouTube or hero web commercials, with 1 to 3 revision rounds and full commercial rights included.',
   },
 ];
 
@@ -100,9 +100,9 @@ export const FAQ: React.FC<FAQProps> = ({ onOpenInquiry }) => {
                   aria-expanded={isOpen}
                   className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#38BDF8]"
                 >
-                  <span className="text-sm sm:text-base font-bold font-heading text-[#F8FAFC] pr-2">
+                  <h3 className="text-sm sm:text-base font-bold font-heading text-[#F8FAFC] pr-2">
                     {faq.question}
-                  </span>
+                  </h3>
                   <div
                     className={`p-1.5 rounded-lg border shrink-0 transition-all duration-200 ${
                       isOpen

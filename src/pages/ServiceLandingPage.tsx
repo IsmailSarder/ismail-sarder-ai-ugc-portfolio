@@ -182,6 +182,15 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                 <span>View All Case Studies</span>
                 <ArrowUpRight className="w-4 h-4" />
               </a>
+
+              <a
+                href="/about"
+                onClick={(e) => handleLinkClick(e, '/about')}
+                className="px-5 py-3.5 text-xs font-mono font-semibold text-[#A0A89F] hover:text-[#C7F36B] transition-colors inline-flex items-center justify-center gap-1.5"
+              >
+                <span>By Ismail Sarder</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
             </div>
           </div>
         </div>
@@ -280,6 +289,8 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                 item.video_height || item.videoHeight
               );
 
+              const statusLabel = item.brand_name || item.brandName ? 'Client Project' : 'Concept Project';
+
               return (
                 <article
                   key={item.id}
@@ -293,7 +304,7 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                     >
                       <img
                         src={item.thumbnail}
-                        alt={`${item.title} — ${item.category} video ad sample`}
+                        alt={`${item.title} — ${item.category} (${statusLabel}) video ad sample`}
                         width={item.video_width || 360}
                         height={item.video_height || 640}
                         loading="lazy"
@@ -301,6 +312,14 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                       />
+                    </div>
+                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between text-[10px] font-mono pointer-events-none z-10">
+                      <span className="px-2 py-0.5 rounded bg-[#090A0B]/85 border border-white/10 text-[#C7F36B] font-semibold uppercase tracking-wider">
+                        {statusLabel}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-[#090A0B]/85 border border-white/10 text-[#F5F5F0]">
+                        {item.duration || '0:30'}
+                      </span>
                     </div>
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                       <div className="w-12 h-12 rounded-full bg-[#C7F36B] text-[#090A0B] flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">

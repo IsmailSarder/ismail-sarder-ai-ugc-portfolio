@@ -8,6 +8,7 @@ import { Logo } from '../components/Logo.tsx';
 import { ProfilePictureManager } from './ProfilePictureManager.tsx';
 import { IntroVideoManager } from './IntroVideoManager.tsx';
 import { useProfile } from '../context/ProfileContext.tsx';
+import { sanitizeHttpUrl } from '../lib/security.ts';
 import {
   getModalContainerMaxWidthClass,
   getPresentationAspectRatio,
@@ -38,6 +39,8 @@ import {
   RefreshCw,
   Play,
   Camera,
+  ShieldCheck,
+  KeyRound,
 } from 'lucide-react';
 
 interface AdminDashboardProps {
@@ -62,6 +65,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     loading: authLoading,
     adminUuidConfigured,
     configuredAdminUuid,
+    mfaFactors,
+    aal,
+    enrollTotpMfa,
+    confirmTotpEnrollment,
+    unenrollTotpMfa,
     signOut,
   } = useAuth();
   const { effectiveProfileImage } = useProfile();
@@ -71,6 +79,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorNotice, setErrorNotice] = useState<string | null>(null);
+
+  // MFA enrollment state in Settings tab
+  const [mfaSetup, setMfaSetup] = useState<{
+    factorId: string;
+    qrCode: string;
+    secret: string;
+  } | null>(null);
+  const [mfaConfirmCode, setMfaConfirmCode] = useState('');
+  const [mfaBusy, setMfaBusy] = useState(false);
+  const [mfaFeedback, setMfaFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState('');
@@ -158,7 +176,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   // Project Actions
   const handleTogglePublish = async (project: PortfolioProject) => {
     const updatedStatus = !project.is_published;
-    await portfolioService.togglePublish(project.id, updatedStatus);
+    const { error } = await portfolioService.togglePublish(project.id, updatedStatus);
+    if (error) {
+      setErrorNotice(`Failed to update publish state: ${error.message}`);
+      return;
+    }
     setProjects((prev) =>
       prev.map((p) => (p.id === project.id ? { ...p, is_published: updatedStatus } : p))
     );
@@ -166,7 +188,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 
   const handleToggleFeatured = async (project: PortfolioProject) => {
     const updatedFeatured = !project.is_featured;
-    await portfolioService.toggleFeatured(project.id, updatedFeatured);
+    const { error } = await portfolioService.toggleFeatured(project.id, updatedFeatured);
+    if (error) {
+      setErrorNotice(`Failed to update featured state: ${error.message}`);
+      return;
+    }
     setProjects((prev) =>
       prev.map((p) => (p.id === project.id ? { ...p, is_featured: updatedFeatured } : p))
     );
@@ -175,7 +201,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const handleMoveOrder = async (project: PortfolioProject, direction: 'up' | 'down') => {
     const currentOrder = project.display_order ?? 0;
     const newOrder = direction === 'up' ? currentOrder - 1 : currentOrder + 1;
-    await portfolioService.updateDisplayOrder(project.id, newOrder);
+    const { error } = await portfolioService.updateDisplayOrder(project.id, newOrder);
+    if (error) {
+      setErrorNotice(`Failed to reorder project: ${error.message}`);
+      return;
+    }
     loadData();
   };
 
@@ -1303,8 +1333,181 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
               <div className="pt-4 border-t border-[#2A332B] space-y-3">
                 <h4 className="font-bold text-[#F5F5F0]">Security &amp; RLS Enforcement</h4>
                 <p className="text-[#A0A89F] leading-relaxed">
-                  Studio writes, storage uploads, and client inquiry reads are protected by Supabase <code className="text-[#F5F5F0]">signInWithPassword</code> JWT verification combined with PostgreSQL Row Level Security enforcing <code className="text-[#C7F36B]">auth.uid()</code> against your Admin UUID. Public visitors only have read-only access to published projects and insert-only access for valid inquiries.
+                  Studio writes, storage uploads, and client inquiry reads are protected by server-verified JWT authentication combined with PostgreSQL Row Level Security enforcing <code className="text-[#C7F36B]">auth.uid()</code> against your owner identity, plus a 30-minute inactivity auto-lock and login rate limiting.
                 </p>
+              </div>
+
+              {/* Two-Factor Authentication (TOTP MFA) Section */}
+              <div className="pt-4 border-t border-[#2A332B] space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-[#C7F36B]" />
+                      <h4 className="font-bold text-[#F5F5F0]">Two-Factor Authentication (Authenticator App)</h4>
+                    </div>
+                    <p className="text-[#A0A89F]">
+                      Session Assurance Level: <strong className="text-[#C7F36B] font-mono">{(aal || 'aal1').toUpperCase()}</strong>
+                    </p>
+                  </div>
+
+                  {!mfaSetup && (
+                    <button
+                      type="button"
+                      disabled={mfaBusy}
+                      onClick={async () => {
+                        setMfaFeedback(null);
+                        setMfaBusy(true);
+                        const res = await enrollTotpMfa();
+                        setMfaBusy(false);
+                        if (res.error || !res.factorId) {
+                          setMfaFeedback({
+                            type: 'err',
+                            text: res.error?.message || 'Unable to start 2FA enrollment.',
+                          });
+                        } else {
+                          const normalizedQr = res.qrCode.trim().startsWith('<svg')
+                            ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(res.qrCode)}`
+                            : res.qrCode;
+                          setMfaSetup({
+                            factorId: res.factorId,
+                            qrCode: normalizedQr,
+                            secret: res.secret,
+                          });
+                        }
+                      }}
+                      className="px-4 py-2 rounded-lg bg-[#C7F36B] hover:bg-[#d6ff7d] text-[#090A0B] font-bold font-heading uppercase tracking-wider flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    >
+                      <KeyRound className="w-3.5 h-3.5" />
+                      <span>{mfaBusy ? 'Generating QR...' : 'Enable / Add 2FA Authenticator'}</span>
+                    </button>
+                  )}
+                </div>
+
+                {mfaFeedback && (
+                  <div
+                    className={`p-3 rounded-lg border text-xs ${
+                      mfaFeedback.type === 'ok'
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                        : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+                    }`}
+                  >
+                    {mfaFeedback.text}
+                  </div>
+                )}
+
+                {mfaFactors.length > 0 && (
+                  <div className="space-y-2">
+                    <span className="text-[10px] font-mono uppercase text-[#A0A89F]">Registered 2FA Factors</span>
+                    <div className="space-y-2">
+                      {mfaFactors.map((factor) => (
+                        <div
+                          key={factor.id}
+                          className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-[#171C19] border border-[#2A332B]"
+                        >
+                          <div className="space-y-0.5">
+                            <span className="font-semibold text-[#F5F5F0] block">
+                              {factor.friendly_name || 'TOTP Authenticator'}
+                            </span>
+                            <span className="text-[10px] font-mono text-[#A0A89F]">
+                              Status: <strong className={factor.status === 'verified' ? 'text-[#C7F36B]' : 'text-amber-400'}>{factor.status}</strong> · ID: {factor.id.slice(0, 8)}...
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={mfaBusy}
+                            onClick={async () => {
+                              setMfaFeedback(null);
+                              setMfaBusy(true);
+                              const { error } = await unenrollTotpMfa(factor.id);
+                              setMfaBusy(false);
+                              if (error) {
+                                setMfaFeedback({ type: 'err', text: error.message });
+                              } else {
+                                setMfaFeedback({ type: 'ok', text: '2FA factor removed.' });
+                              }
+                            }}
+                            className="px-3 py-1.5 rounded bg-rose-500/10 border border-rose-500/30 text-rose-300 hover:bg-rose-500/20 text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+                          >
+                            Remove Factor
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {mfaSetup && (
+                  <div className="p-4 rounded-xl bg-[#171C19] border border-[#C7F36B]/40 space-y-4">
+                    <div className="flex flex-col sm:flex-row items-center gap-5">
+                      <div className="p-2 rounded-lg bg-white shrink-0">
+                        <img
+                          src={mfaSetup.qrCode}
+                          alt="2FA Authenticator QR Code"
+                          className="w-36 h-36 object-contain"
+                        />
+                      </div>
+                      <div className="space-y-2 text-xs">
+                        <p className="text-[#F5F5F0] font-semibold">
+                          1. Scan this QR code in Google Authenticator, 1Password, or Authy.
+                        </p>
+                        <p className="text-[#A0A89F]">
+                          Manual setup key:{' '}
+                          <code className="text-[#C7F36B] font-mono break-all select-all">
+                            {mfaSetup.secret}
+                          </code>
+                        </p>
+                        <p className="text-[#A0A89F]">
+                          2. Enter the 6-digit verification code below to activate 2FA protection.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={8}
+                        value={mfaConfirmCode}
+                        onChange={(e) => setMfaConfirmCode(e.target.value)}
+                        placeholder="6-digit code"
+                        className="px-3.5 py-2 rounded-lg bg-[#090A0B] border border-[#2A332B] text-xs font-mono tracking-widest text-[#F5F5F0] focus:outline-none focus:border-[#C7F36B]"
+                      />
+                      <button
+                        type="button"
+                        disabled={mfaBusy}
+                        onClick={async () => {
+                          setMfaFeedback(null);
+                          setMfaBusy(true);
+                          const { error } = await confirmTotpEnrollment(mfaSetup.factorId, mfaConfirmCode);
+                          setMfaBusy(false);
+                          if (error) {
+                            setMfaFeedback({ type: 'err', text: error.message });
+                          } else {
+                            setMfaSetup(null);
+                            setMfaConfirmCode('');
+                            setMfaFeedback({
+                              type: 'ok',
+                              text: 'Two-factor authentication verified and enabled (AAL2 active).',
+                            });
+                          }
+                        }}
+                        className="px-4 py-2 rounded-lg bg-[#C7F36B] text-[#090A0B] font-bold text-xs cursor-pointer disabled:opacity-50"
+                      >
+                        {mfaBusy ? 'Confirming...' : 'Verify & Activate'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMfaSetup(null);
+                          setMfaConfirmCode('');
+                        }}
+                        className="px-3 py-2 text-xs text-[#A0A89F] hover:text-[#F5F5F0] cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -1369,7 +1572,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
               className="relative w-full mx-auto bg-black rounded-xl overflow-hidden flex items-center justify-center"
             >
               <video
-                src={previewingVideoProject.video_url}
+                src={
+                  sanitizeHttpUrl(previewingVideoProject.video_url, {
+                    allowRelative: true,
+                  }) || undefined
+                }
                 controls
                 autoPlay
                 className="w-full h-full object-contain"

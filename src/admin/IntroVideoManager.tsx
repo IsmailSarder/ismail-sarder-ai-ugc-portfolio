@@ -5,6 +5,7 @@ import {
   DEFAULT_INTRO_VIDEO_SETTINGS,
 } from '../services/introVideoService.ts';
 import { STORAGE_BUCKETS, isSupabaseConfigured } from '../lib/supabase.ts';
+import { validateMediaFile, isSafeHttpUrl } from '../lib/security.ts';
 import { IntroVideoPlayer } from '../components/IntroVideoSection.tsx';
 import {
   Video,
@@ -59,14 +60,10 @@ export const IntroVideoManager: React.FC = () => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const validVideoTypes = ['video/mp4', 'video/webm', 'video/quicktime', 'video/mov'];
-    if (!validVideoTypes.includes(file.type) && !file.name.match(/\.(mp4|webm|mov)$/i)) {
-      setErrorMessage('Please select a valid MP4, WebM, or MOV video file.');
-      return;
-    }
-
-    if (file.size > 200 * 1024 * 1024) {
-      setErrorMessage('Video size exceeds 200MB limit.');
+    const validation = await validateMediaFile(file, 'video', 150 * 1024 * 1024);
+    if (!validation.valid) {
+      setErrorMessage(validation.error || 'Please select a valid MP4, WebM, or MOV video file.');
+      if (videoInputRef.current) videoInputRef.current.value = '';
       return;
     }
 
@@ -123,14 +120,10 @@ export const IntroVideoManager: React.FC = () => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const validImageTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
-    if (!validImageTypes.includes(file.type) && !file.name.match(/\.(jpg|jpeg|png|webp)$/i)) {
-      setErrorMessage('Please select a valid JPG, PNG, or WebP thumbnail image.');
-      return;
-    }
-
-    if (file.size > 15 * 1024 * 1024) {
-      setErrorMessage('Thumbnail size exceeds 15MB limit.');
+    const validation = await validateMediaFile(file, 'image', 15 * 1024 * 1024);
+    if (!validation.valid) {
+      setErrorMessage(validation.error || 'Please select a valid JPG, PNG, or WebP thumbnail image.');
+      if (thumbInputRef.current) thumbInputRef.current.value = '';
       return;
     }
 
@@ -273,9 +266,19 @@ export const IntroVideoManager: React.FC = () => {
 
   const handleSave = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    setIsSaving(true);
     setErrorMessage(null);
     setSuccessMessage(null);
+
+    if (settings.video_url.trim() && !isSafeHttpUrl(settings.video_url, { allowRelative: true })) {
+      setErrorMessage('Video URL must use a valid http:// or https:// protocol.');
+      return;
+    }
+    if (settings.thumbnail_url.trim() && !isSafeHttpUrl(settings.thumbnail_url, { allowRelative: true })) {
+      setErrorMessage('Thumbnail URL must use a valid http:// or https:// protocol.');
+      return;
+    }
+
+    setIsSaving(true);
 
     try {
       // Preserves existing video_url/video_path/thumbnail_url/thumbnail_path without re-uploading

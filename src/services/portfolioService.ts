@@ -1,6 +1,11 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase.ts';
-import { isAuthorizedAdminUser } from '../context/AuthContext.tsx';
+import { verifyServerAdminSession } from '../context/AuthContext.tsx';
 import { PortfolioItem } from '../components/VideoModal.tsx';
+import {
+  sanitizeHttpUrl,
+  sanitizeUploadFilename,
+  validateMediaFile,
+} from '../lib/security.ts';
 import {
   heroUgcBeauty,
   portfolioSkincare,
@@ -9,11 +14,9 @@ import {
 } from '../assets/images.ts';
 
 async function requireAdminSession() {
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  if (!session?.user || !isAuthorizedAdminUser(session.user)) {
-    throw new Error('Unauthorized: Admin authentication is required for this operation.');
+  const check = await verifyServerAdminSession();
+  if (!check.ok) {
+    throw new Error(check.error || 'Unauthorized: Studio owner authentication is required for this operation.');
   }
 }
 
@@ -176,63 +179,46 @@ export const INITIAL_SEED_PROJECTS: PortfolioItem[] = [
   },
 ];
 
-const LOCAL_STORAGE_KEY = 'ismail_custom_portfolio_projects';
-
-const getLocalCustomProjects = (): PortfolioItem[] => {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-};
-
-const saveLocalCustomProjects = (projects: PortfolioItem[]) => {
-  if (typeof window === 'undefined') return;
-  localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(projects));
-};
-
-// Storage Upload Helper (Step 3)
+// Storage Upload Helper with magic-byte verification
 export const uploadPortfolioMedia = async (
   file: File,
   folder: 'thumbnails' | 'videos' = 'thumbnails'
 ): Promise<string> => {
   await requireAdminSession();
-  if (supabase && isSupabaseConfigured()) {
-    try {
-      const fileExt = file.name.split('.').pop() || 'jpg';
-      const cleanFileName = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
-      const filePath = `${folder}/${cleanFileName}`;
 
-      const { error: uploadError } = await supabase.storage
-        .from('portfolio-media')
-        .upload(filePath, file, {
-          cacheControl: '3600',
-          upsert: true,
-        });
-
-      if (uploadError) {
-        console.warn('Supabase storage upload error:', uploadError);
-        throw uploadError;
-      }
-
-      const { data } = supabase.storage
-        .from('portfolio-media')
-        .getPublicUrl(filePath);
-
-      return data.publicUrl;
-    } catch (err) {
-      console.error('Failed to upload to Supabase storage, falling back to local object URL:', err);
-    }
+  if (!supabase || !isSupabaseConfigured()) {
+    throw new Error('Supabase Storage is not configured.');
   }
 
-  // Graceful fallback: return a FileReader Data URL so uploads work immediately even offline or without configured bucket!
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result as string);
-    reader.readAsDataURL(file);
-  });
+  const isVideo = folder === 'videos';
+  const validation = await validateMediaFile(
+    file,
+    isVideo ? 'video' : 'image',
+    isVideo ? 150 * 1024 * 1024 : 15 * 1024 * 1024
+  );
+  if (!validation.valid) {
+    throw new Error(validation.error || 'Uploaded media failed security validation.');
+  }
+
+  const safeFilename = sanitizeUploadFilename(file.name, isVideo ? 'mp4' : 'jpg');
+  const filePath = `${folder}/${Date.now()}-${safeFilename}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from('portfolio-media')
+    .upload(filePath, file, {
+      cacheControl: '3600',
+      upsert: false,
+    });
+
+  if (uploadError) {
+    throw uploadError;
+  }
+
+  const { data } = supabase.storage
+    .from('portfolio-media')
+    .getPublicUrl(filePath);
+
+  return sanitizeHttpUrl(data.publicUrl) || '';
 };
 
 // Map DB row to PortfolioItem
@@ -244,8 +230,8 @@ const mapRowToProject = (row: any): PortfolioItem => {
     category: row.category,
     duration: row.duration || '0:30',
     format: row.format || '9:16 Vertical Video',
-    thumbnail: row.thumbnail_url,
-    video_url: row.video_url || '',
+    thumbnail: sanitizeHttpUrl(row.thumbnail_url, { allowRelative: true }) || '',
+    video_url: sanitizeHttpUrl(row.video_url, { allowRelative: true }) || '',
     hook: row.hook || '',
     angle: row.angle || '',
     overview: row.overview || '',
@@ -261,7 +247,7 @@ const mapRowToProject = (row: any): PortfolioItem => {
   };
 };
 
-// Fetch all projects (Supabase + Seeds)
+// Fetch all projects (Supabase + Seeds, without untrusted localStorage overrides)
 export const fetchAllProjects = async (): Promise<PortfolioItem[]> => {
   if (supabase && isSupabaseConfigured()) {
     try {
@@ -272,71 +258,56 @@ export const fetchAllProjects = async (): Promise<PortfolioItem[]> => {
 
       if (!error && data && data.length > 0) {
         const remoteProjects = data.map(mapRowToProject);
-        // Combine remote projects with seeds not in remote
         const remoteIds = new Set(remoteProjects.map((p) => p.id));
         const filteredSeeds = INITIAL_SEED_PROJECTS.filter((p) => !remoteIds.has(p.id));
         return [...remoteProjects, ...filteredSeeds];
       }
     } catch (err) {
-      console.warn('Could not fetch from Supabase, loading local custom + seed projects:', err);
+      console.warn('Could not fetch from Supabase, using curated seed showcase:', err);
     }
   }
 
-  // Fallback to local storage custom projects merged with seeds
-  const localCustom = getLocalCustomProjects();
-  const localIds = new Set(localCustom.map((p) => p.id));
-  const filteredSeeds = INITIAL_SEED_PROJECTS.filter((p) => !localIds.has(p.id));
-  return [...localCustom, ...filteredSeeds];
+  return [...INITIAL_SEED_PROJECTS];
 };
 
-// Add new project
+// Add new project (strictly requires verified server-side Supabase write)
 export const createPortfolioProject = async (
   project: Omit<PortfolioItem, 'id'>
 ): Promise<PortfolioItem> => {
   await requireAdminSession();
-  const newId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `proj-${Date.now()}`;
-  const completeProject: PortfolioItem = {
-    ...project,
-    id: newId,
-  };
 
-  if (supabase && isSupabaseConfigured()) {
-    try {
-      const { data, error } = await supabase
-        .from('portfolio_projects')
-        .insert({
-          title: project.title,
-          category: project.category,
-          duration: project.duration,
-          format: project.format,
-          thumbnail_url: project.thumbnail,
-          video_url: project.video_url || project.videoUrl || '',
-          hook: project.hook,
-          angle: project.angle,
-          overview: project.overview,
-          is_concept: project.isConcept,
-          target_market: project.targetMarket,
-          script_hook: project.scriptBreakdown?.hook || '',
-          script_agitation: project.scriptBreakdown?.agitation || '',
-          script_demonstration: project.scriptBreakdown?.demonstration || '',
-          script_cta: project.scriptBreakdown?.cta || '',
-          key_features: project.keyFeatures,
-        })
-        .select()
-        .single();
-
-      if (!error && data) {
-        return mapRowToProject(data);
-      }
-    } catch (err) {
-      console.warn('Error inserting project to Supabase, saving to local custom storage:', err);
-    }
+  if (!supabase || !isSupabaseConfigured()) {
+    throw new Error('Database connection is not configured.');
   }
 
-  // Local storage save
-  const current = getLocalCustomProjects();
-  saveLocalCustomProjects([completeProject, ...current]);
-  return completeProject;
+  const { data, error } = await supabase
+    .from('portfolio_projects')
+    .insert({
+      title: project.title,
+      category: project.category,
+      duration: project.duration,
+      format: project.format,
+      thumbnail_url: project.thumbnail,
+      video_url: project.video_url || project.videoUrl || '',
+      hook: project.hook,
+      angle: project.angle,
+      overview: project.overview,
+      is_concept: project.isConcept,
+      target_market: project.targetMarket,
+      script_hook: project.scriptBreakdown?.hook || '',
+      script_agitation: project.scriptBreakdown?.agitation || '',
+      script_demonstration: project.scriptBreakdown?.demonstration || '',
+      script_cta: project.scriptBreakdown?.cta || '',
+      key_features: project.keyFeatures,
+    })
+    .select()
+    .single();
+
+  if (error || !data) {
+    throw new Error(error?.message || 'Failed to save portfolio project to database.');
+  }
+
+  return mapRowToProject(data);
 };
 
 // Update project
@@ -345,54 +316,47 @@ export const updatePortfolioProject = async (
   updates: Partial<PortfolioItem>
 ): Promise<void> => {
   await requireAdminSession();
-  if (supabase && isSupabaseConfigured()) {
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const dbUpdates: any = {};
-      if (updates.title !== undefined) dbUpdates.title = updates.title;
-      if (updates.category !== undefined) dbUpdates.category = updates.category;
-      if (updates.duration !== undefined) dbUpdates.duration = updates.duration;
-      if (updates.format !== undefined) dbUpdates.format = updates.format;
-      if (updates.thumbnail !== undefined) dbUpdates.thumbnail_url = updates.thumbnail;
-      if (updates.video_url !== undefined || updates.videoUrl !== undefined) {
-        dbUpdates.video_url = updates.video_url || updates.videoUrl;
-      }
-      if (updates.hook !== undefined) dbUpdates.hook = updates.hook;
-      if (updates.angle !== undefined) dbUpdates.angle = updates.angle;
-      if (updates.overview !== undefined) dbUpdates.overview = updates.overview;
-      if (updates.isConcept !== undefined) dbUpdates.is_concept = updates.isConcept;
-      if (updates.targetMarket !== undefined) dbUpdates.target_market = updates.targetMarket;
-      if (updates.scriptBreakdown) {
-        dbUpdates.script_hook = updates.scriptBreakdown.hook;
-        dbUpdates.script_agitation = updates.scriptBreakdown.agitation;
-        dbUpdates.script_demonstration = updates.scriptBreakdown.demonstration;
-        dbUpdates.script_cta = updates.scriptBreakdown.cta;
-      }
-      if (updates.keyFeatures !== undefined) dbUpdates.key_features = updates.keyFeatures;
-
-      await supabase.from('portfolio_projects').update(dbUpdates).eq('id', id);
-    } catch (err) {
-      console.warn('Supabase update failed, updating local storage:', err);
-    }
+  if (!supabase || !isSupabaseConfigured()) {
+    throw new Error('Database connection is not configured.');
   }
 
-  // Update in local custom storage
-  const current = getLocalCustomProjects();
-  const updated = current.map((p) => (p.id === id ? { ...p, ...updates } : p));
-  saveLocalCustomProjects(updated);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const dbUpdates: any = {};
+  if (updates.title !== undefined) dbUpdates.title = updates.title;
+  if (updates.category !== undefined) dbUpdates.category = updates.category;
+  if (updates.duration !== undefined) dbUpdates.duration = updates.duration;
+  if (updates.format !== undefined) dbUpdates.format = updates.format;
+  if (updates.thumbnail !== undefined) dbUpdates.thumbnail_url = updates.thumbnail;
+  if (updates.video_url !== undefined || updates.videoUrl !== undefined) {
+    dbUpdates.video_url = updates.video_url || updates.videoUrl;
+  }
+  if (updates.hook !== undefined) dbUpdates.hook = updates.hook;
+  if (updates.angle !== undefined) dbUpdates.angle = updates.angle;
+  if (updates.overview !== undefined) dbUpdates.overview = updates.overview;
+  if (updates.isConcept !== undefined) dbUpdates.is_concept = updates.isConcept;
+  if (updates.targetMarket !== undefined) dbUpdates.target_market = updates.targetMarket;
+  if (updates.scriptBreakdown) {
+    dbUpdates.script_hook = updates.scriptBreakdown.hook;
+    dbUpdates.script_agitation = updates.scriptBreakdown.agitation;
+    dbUpdates.script_demonstration = updates.scriptBreakdown.demonstration;
+    dbUpdates.script_cta = updates.scriptBreakdown.cta;
+  }
+  if (updates.keyFeatures !== undefined) dbUpdates.key_features = updates.keyFeatures;
+
+  const { error } = await supabase.from('portfolio_projects').update(dbUpdates).eq('id', id);
+  if (error) {
+    throw new Error(error.message || 'Failed to update portfolio project.');
+  }
 };
 
 // Delete project
 export const deletePortfolioProject = async (id: string): Promise<void> => {
   await requireAdminSession();
-  if (supabase && isSupabaseConfigured()) {
-    try {
-      await supabase.from('portfolio_projects').delete().eq('id', id);
-    } catch (err) {
-      console.warn('Supabase delete failed, deleting from local storage:', err);
-    }
+  if (!supabase || !isSupabaseConfigured()) {
+    throw new Error('Database connection is not configured.');
   }
-
-  const current = getLocalCustomProjects();
-  saveLocalCustomProjects(current.filter((p) => p.id !== id));
+  const { error } = await supabase.from('portfolio_projects').delete().eq('id', id);
+  if (error) {
+    throw new Error(error.message || 'Failed to delete portfolio project.');
+  }
 };

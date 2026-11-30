@@ -142,7 +142,7 @@ export const PORTFOLIO_VIDEO_SCHEMA_ITEMS: VideoSchemaSource[] = [
     id: 'video-noire-perfume-cgi',
     name: 'NOIRÉ – Luxury Perfume CGI Commercial',
     description:
-      'Photorealistic 9:16 CGI fragrance commercial crafted with moody studio reflections and luxury pacing for paid social.',
+      'Photorealistic 9:16 CGI fragrance commercial crafted with moody studio reflections and luxury pacing for social video campaigns.',
     category: 'CGI Product Ads',
     thumbnailUrl:
       'https://ogzrhiwvgahjnazeuxmg.supabase.co/storage/v1/object/public/portfolio-thumbnails/thumbnails/1794738306514_Perfume_thumbnail_9x16.jpg',
@@ -164,7 +164,7 @@ export const STUDIO_OFFER_CATALOG = {
       '@type': 'AggregateOffer',
       name: 'AI UGC Video Ads (Starter $25 · Growth $55 · Pro $99)',
       description:
-        '1 to 4 AI UGC video ads with direct-response scripts, AI voiceover, hook options, captions, and 1–4 day delivery.',
+        '1 to 4 AI UGC video ads with direct-response scripts, AI voiceover, hook options, captions, and first delivery within 24–48 hours after receiving requirements and assets.',
       priceCurrency: 'USD',
       lowPrice: '25',
       highPrice: '99',
@@ -175,7 +175,7 @@ export const STUDIO_OFFER_CATALOG = {
       '@type': 'AggregateOffer',
       name: 'AI CGI Product Ads (Starter $45 · Growth $95 · Pro $179)',
       description:
-        '1 to 4 photorealistic 3D CGI product spots with studio lighting, camera motion, custom SFX, and 2–7 day delivery.',
+        '1 to 4 photorealistic 3D CGI product spots with studio lighting, camera motion, custom SFX, and first delivery within 24–48 hours after receiving requirements and assets.',
       priceCurrency: 'USD',
       lowPrice: '45',
       highPrice: '179',
@@ -186,7 +186,7 @@ export const STUDIO_OFFER_CATALOG = {
       '@type': 'AggregateOffer',
       name: 'AI Commercial Videos (Starter $79 · Growth $149 · Premium $299)',
       description:
-        'Multi-scene brand storytelling commercials combining AI talent, B-roll, and CGI polish delivered in 3–8 days.',
+        'Multi-scene brand storytelling commercials combining AI talent, B-roll, and CGI polish with first delivery within 24–48 hours after receiving requirements and assets.',
       priceCurrency: 'USD',
       lowPrice: '79',
       highPrice: '299',
@@ -202,9 +202,9 @@ export const ROUTE_SEO_CONFIG: Record<string, RouteSeoConfig> = {
     label: 'Home',
     title: 'Ismail Sarder | AI UGC Video Ads Creator & Creative Studio',
     description:
-      'AI UGC Video Ads Creator helping beauty, fashion & e-commerce brands in the USA, UK, UAE, Canada, Australia & Europe launch AI UGC and CGI video ads.',
+      'AI UGC Video Ads, CGI Product Ads & AI Spokesperson Videos for brands in the USA, UK, Canada, Australia & globally. First delivery within 24–48 hours.',
     keywords:
-      'AI UGC Video Ads Creator, AI UGC Video Ads, AI Video Ad Creator, AI Spokesperson Video Ads, AI Product Video Ads, E-commerce Video Ads Creator, CGI Product Commercials, AI Commercial Videos, AI Video Ads for Beauty Brands, AI Video Ads for Fashion Brands',
+      'AI UGC Video Ads Creator, AI UGC Video Ads, AI Video Ad Creator, AI Spokesperson Videos, CGI Product Ads, AI Product Video Ads, E-commerce Video Ads Creator, CGI Product Commercials, AI Commercial Videos, AI Video Ads for Beauty Brands, AI Video Ads for Fashion Brands',
     changefreq: 'weekly',
     priority: '1.0',
     breadcrumbs: [{ name: 'Home', path: '/' }],
@@ -277,7 +277,7 @@ export const ROUTE_SEO_CONFIG: Record<string, RouteSeoConfig> = {
     label: 'AI Commercial Videos',
     title: 'AI Commercial Videos & Brand Launch Films | Ismail Sarder',
     description:
-      'Multi-scene AI Commercial Videos starting at $79 blending AI spokespersons, lifestyle product scenes, and CGI visuals in 3–8 days.',
+      'Multi-scene AI Commercial Videos starting at $79 blending AI spokespersons, lifestyle product scenes, and CGI visuals. First delivery within 24–48 hours.',
     keywords:
       'AI Commercial Videos, AI Brand Commercials, Multi-Scene AI Video Ads, E-commerce Hero Commercial Video',
     changefreq: 'weekly',
@@ -613,6 +613,7 @@ export function buildRouteSeoHeadData(
     seo.robots || 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
   const personId = `${SITE_URL}/#ismail-sarder`;
+  const orgId = `${SITE_URL}/#organization`;
   const websiteId = `${SITE_URL}/#website`;
 
   // Keep minimal clean WebSite schema on noindex/404 pages without duplicate/irrelevant schemas
@@ -637,24 +638,32 @@ export function buildRouteSeoHeadData(
 
   const areaServedCountries = [
     { '@type': 'Country', name: 'United States' },
-    { '@type': 'Country', name: 'United Arab Emirates' },
     { '@type': 'Country', name: 'United Kingdom' },
     { '@type': 'Country', name: 'Canada' },
     { '@type': 'Country', name: 'Australia' },
+    { '@type': 'Country', name: 'United Arab Emirates' },
     'Europe',
   ];
 
   const allVideos = projectsToVideoSchemas(options.projects, options.introVideo);
-  const matchingVideos =
-    seo.path === '/portfolio'
-      ? allVideos
-      : seo.path === '/'
-      ? allVideos.filter((v) => v.routeMatch.includes('/')).slice(0, 6)
-      : seo.path === '/about'
-      ? allVideos.filter((v) => v.id === 'video-creator-intro')
-      : seo.path === '/contact'
-      ? []
-      : allVideos.filter((v) => v.routeMatch.includes(seo.path)).slice(0, 6);
+  const introVideos = allVideos.filter((v) => v.id === 'video-creator-intro');
+  const projectVideos = allVideos.filter((v) => v.id !== 'video-creator-intro');
+
+  let matchingVideos: VideoSchemaSource[] = [];
+  if (seo.path === '/portfolio') {
+    matchingVideos = allVideos;
+  } else if (seo.path === '/') {
+    const featuredProjectVideos = projectVideos.filter((v) => v.routeMatch.includes('/'));
+    const showcaseVideos =
+      featuredProjectVideos.length > 0 ? featuredProjectVideos : projectVideos.slice(0, 5);
+    matchingVideos = [...introVideos, ...showcaseVideos].slice(0, 6);
+  } else if (seo.path === '/about') {
+    matchingVideos = introVideos;
+  } else if (seo.path === '/contact') {
+    matchingVideos = [];
+  } else {
+    matchingVideos = projectVideos.filter((v) => v.routeMatch.includes(seo.path)).slice(0, 6);
+  }
 
   const videoNodes: Record<string, unknown>[] = matchingVideos.map((vid) => ({
     '@type': 'VideoObject',
@@ -665,10 +674,16 @@ export function buildRouteSeoHeadData(
     contentUrl: vid.contentUrl,
     uploadDate: vid.uploadDate,
     duration: vid.durationIso,
+    encodingFormat: 'video/mp4',
+    isFamilyFriendly: true,
     inLanguage: 'en',
     creator: { '@id': personId },
     genre: vid.category,
   }));
+
+  const breadcrumbId = `${canonicalUrl}#breadcrumb`;
+  const webPageId = `${canonicalUrl}#webpage`;
+  const buildDateIso = new Date().toISOString().slice(0, 10);
 
   const graph: Record<string, unknown>[] = [
     {
@@ -677,9 +692,26 @@ export function buildRouteSeoHeadData(
       url: `${SITE_URL}/`,
       name: 'Ismail Sarder — AI UGC Video Ads Creator & Creative Studio',
       inLanguage: 'en',
-      publisher: { '@id': personId },
+      publisher: { '@id': orgId },
       description:
-        'AI UGC Video Ads Creator & Creative Strategist serving e-commerce, beauty, fashion, tech, and SaaS brands across the USA, UK, UAE, Canada, Australia, and Europe.',
+        'AI UGC Video Ads, CGI Product Ads, and AI Spokesperson Videos studio serving e-commerce, beauty, fashion, tech, and SaaS brands across the USA, UK, Canada, Australia, UAE, and Europe.',
+    },
+    {
+      '@type': 'Organization',
+      '@id': orgId,
+      name: 'Ismail Sarder AI UGC Creative Studio',
+      url: `${SITE_URL}/`,
+      logo: {
+        '@type': 'ImageObject',
+        url: ogImageUrl,
+      },
+      founder: { '@id': personId },
+      email: 'mailto:hossenmeismail@gmail.com',
+      telephone: '+8801648861141',
+      sameAs: ['https://www.linkedin.com/in/ismail-sarder'],
+      areaServed: areaServedCountries,
+      description:
+        'Creative video production studio producing AI UGC Video Ads, CGI Product Ads, and AI Spokesperson Videos with first delivery within 24–48 hours after receiving project requirements and assets.',
     },
     {
       '@type': 'Person',
@@ -687,6 +719,7 @@ export function buildRouteSeoHeadData(
       name: 'Ismail Sarder',
       alternateName: 'Ismail Sarder AI UGC Studio',
       jobTitle: 'AI UGC Video Ads Creator & Creative Strategist',
+      worksFor: { '@id': orgId },
       url: `${SITE_URL}/about`,
       image: `${SITE_URL}/images/about_ismail_creative_director.webp`,
       email: 'mailto:hossenmeismail@gmail.com',
@@ -694,17 +727,18 @@ export function buildRouteSeoHeadData(
       sameAs: ['https://www.linkedin.com/in/ismail-sarder'],
       knowsAbout: [
         'AI UGC Video Ads',
-        'AI CGI Product Ads',
+        'CGI Product Ads',
+        'AI Spokesperson Videos',
         'AI Commercial Videos',
-        'AI Spokesperson Video Ads',
         'CGI Product Commercials',
-        'E-Commerce Performance Creative Strategy',
+        'E-Commerce Video Creative Production',
       ],
       description:
-        'Independent AI UGC Video Ads Creator & Creative Strategist producing AI UGC ads, AI spokesperson explainers, and 3D CGI commercials for DTC brands worldwide.',
+        'Independent AI UGC Video Ads Creator & Creative Strategist producing AI UGC video ads, 3D CGI product commercials, and AI spokesperson videos for DTC brands in the USA, UK, Canada, Australia, and worldwide.',
     },
     {
       '@type': 'BreadcrumbList',
+      '@id': breadcrumbId,
       itemListElement: seo.breadcrumbs.map((crumb, idx) => ({
         '@type': 'ListItem',
         position: idx + 1,
@@ -722,9 +756,15 @@ export function buildRouteSeoHeadData(
       url: `${SITE_URL}/about`,
       name: seo.title,
       description: seo.description,
+      inLanguage: 'en',
       isPartOf: { '@id': websiteId },
+      breadcrumb: { '@id': breadcrumbId },
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        url: `${SITE_URL}/images/about_ismail_creative_director.webp`,
+      },
       mainEntity: { '@id': personId },
-      dateModified: '2026-11-22',
+      dateModified: buildDateIso,
     });
   } else if (seo.path === '/portfolio') {
     graph.push({
@@ -733,7 +773,13 @@ export function buildRouteSeoHeadData(
       url: `${SITE_URL}/portfolio`,
       name: seo.title,
       description: seo.description,
+      inLanguage: 'en',
       isPartOf: { '@id': websiteId },
+      breadcrumb: { '@id': breadcrumbId },
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        url: ogImageUrl,
+      },
       about: { '@id': personId },
       mainEntity: {
         '@type': 'ItemList',
@@ -753,7 +799,9 @@ export function buildRouteSeoHeadData(
       url: `${SITE_URL}/contact`,
       name: seo.title,
       description: seo.description,
+      inLanguage: 'en',
       isPartOf: { '@id': websiteId },
+      breadcrumb: { '@id': breadcrumbId },
       mainEntity: { '@id': personId },
     });
     graph.push({
@@ -764,31 +812,78 @@ export function buildRouteSeoHeadData(
       image: ogImageUrl,
       description: seo.description,
       priceRange: '$25 - $299',
+      brand: { '@id': orgId },
       provider: { '@id': personId },
       areaServed: areaServedCountries,
       hasOfferCatalog: STUDIO_OFFER_CATALOG,
     });
   } else if (seo.serviceSchema) {
+    const serviceNodeId = `${canonicalUrl}#service`;
+    const matchedOffer = STUDIO_OFFER_CATALOG.itemListElement.find(
+      (offer) => offer.url === canonicalUrl
+    );
+
+    graph.push({
+      '@type': 'WebPage',
+      '@id': webPageId,
+      url: canonicalUrl,
+      name: seo.title,
+      description: seo.description,
+      inLanguage: 'en',
+      isPartOf: { '@id': websiteId },
+      breadcrumb: { '@id': breadcrumbId },
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        url: ogImageUrl,
+      },
+      mainEntity: { '@id': serviceNodeId },
+    });
+
     graph.push({
       '@type': 'Service',
-      '@id': `${canonicalUrl}#service`,
+      '@id': serviceNodeId,
       name: seo.serviceSchema.name,
       serviceType: seo.serviceSchema.serviceType,
       description: seo.serviceSchema.description,
       url: canonicalUrl,
+      brand: { '@id': orgId },
       provider: { '@id': personId },
       areaServed: areaServedCountries,
-      hasOfferCatalog: STUDIO_OFFER_CATALOG,
+      audience: {
+        '@type': 'BusinessAudience',
+        audienceType: 'E-commerce, Beauty, Fashion, SaaS Brands & Digital Marketing Agencies',
+      },
+      ...(matchedOffer
+        ? { offers: matchedOffer }
+        : { hasOfferCatalog: STUDIO_OFFER_CATALOG }),
     });
   } else {
+    const studioServiceId = `${SITE_URL}/#studio-service`;
+    graph.push({
+      '@type': 'WebPage',
+      '@id': webPageId,
+      url: canonicalUrl,
+      name: seo.title,
+      description: seo.description,
+      inLanguage: 'en',
+      isPartOf: { '@id': websiteId },
+      breadcrumb: { '@id': breadcrumbId },
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        url: ogImageUrl,
+      },
+      about: { '@id': personId },
+      mainEntity: { '@id': studioServiceId },
+    });
     graph.push({
       '@type': 'ProfessionalService',
-      '@id': `${SITE_URL}/#studio-service`,
+      '@id': studioServiceId,
       name: 'Ismail Sarder — AI UGC Video Ads Creative Studio',
       url: `${SITE_URL}/`,
       image: ogImageUrl,
       description: seo.description,
       priceRange: '$25 - $299',
+      brand: { '@id': orgId },
       provider: { '@id': personId },
       areaServed: areaServedCountries,
       hasOfferCatalog: STUDIO_OFFER_CATALOG,
@@ -802,6 +897,7 @@ export function buildRouteSeoHeadData(
   if (options.faqs && options.faqs.length > 0) {
     graph.push({
       '@type': 'FAQPage',
+      '@id': `${canonicalUrl}#faq`,
       mainEntity: options.faqs.map((f) => ({
         '@type': 'Question',
         name: f.question,

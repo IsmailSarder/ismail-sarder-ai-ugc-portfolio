@@ -201,6 +201,8 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
                 <img
                   src={currentProject.thumbnail}
                   alt={`${currentProject.title} — ${currentProject.category} featured case study thumbnail`}
+                  width={currentProject.video_width || 360}
+                  height={currentProject.video_height || 640}
                   loading="eager"
                   decoding="async"
                   referrerPolicy="no-referrer"

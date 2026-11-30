@@ -7,14 +7,12 @@ import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { Navbar } from './components/Navbar.tsx';
 import { Hero } from './components/Hero.tsx';
 import { IntroVideoSection } from './components/IntroVideoSection.tsx';
-import { CombinedServiceSection } from './components/CombinedServiceSection.tsx';
 import { Portfolio, PortfolioRef } from './components/Portfolio.tsx';
 import { CgiPortfolio } from './components/CgiPortfolio.tsx';
 import { Services } from './components/Services.tsx';
 import { Pricing } from './components/Pricing.tsx';
 import { About } from './components/About.tsx';
 import { Process } from './components/Process.tsx';
-import { WhyWorkWithMe } from './components/WhyWorkWithMe.tsx';
 import { WhatClientsReceive } from './components/WhatClientsReceive.tsx';
 import { FAQ, HOMEPAGE_FAQS } from './components/FAQ.tsx';
 import { SpecializedPagesHub } from './components/SpecializedPagesHub.tsx';
@@ -57,17 +55,21 @@ function RouteLoadingFallback() {
 
 interface AppProps {
   initialPath?: string;
+  initialIntroVideo?: IntroVideoSettings | null;
+  initialProjects?: SupabaseProject[];
 }
 
-function MainApp({ initialPath }: AppProps) {
+function MainApp({ initialPath, initialIntroVideo, initialProjects }: AppProps) {
   const contactRef = useRef<ContactRef>(null);
   const portfolioRef = useRef<PortfolioRef>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const { user, isAdmin, loading: authLoading } = useAuth();
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [pendingService, setPendingService] = useState<string | undefined>(undefined);
-  const [seoProjects, setSeoProjects] = useState<SupabaseProject[] | undefined>(undefined);
-  const [seoIntroVideo, setSeoIntroVideo] = useState<IntroVideoSettings | null>(null);
+  const [seoProjects, setSeoProjects] = useState<SupabaseProject[] | undefined>(initialProjects);
+  const [seoIntroVideo, setSeoIntroVideo] = useState<IntroVideoSettings | null>(
+    initialIntroVideo ?? null
+  );
   const [currentPath, setCurrentPath] = useState<string>(() =>
     initialPath
       ? normalizePathname(initialPath)
@@ -299,19 +301,15 @@ function MainApp({ initialPath }: AppProps) {
       <main id="main-content" className="flex-1">
         {isHome ? (
           <>
-            <Hero onOpenInquiry={() => handleOpenInquiry()} />
-            <IntroVideoSection refreshTrigger={refreshTrigger} />
-            <CombinedServiceSection
-              onExploreCategory={(cat) => {
-                if (cat === 'CGI Product Ads') {
-                  document
-                    .getElementById('cgi-portfolio')
-                    ?.scrollIntoView({ behavior: 'smooth' });
-                } else {
-                  portfolioRef.current?.setCategory(cat);
-                }
-              }}
+            <Hero
+              onOpenInquiry={() => handleOpenInquiry()}
+              initialProjects={seoProjects}
             />
+            <IntroVideoSection
+              refreshTrigger={refreshTrigger}
+              initialSettings={seoIntroVideo}
+            />
+            <Services onSelectService={(srv) => handleOpenInquiry(srv)} />
             <Portfolio
               ref={portfolioRef}
               onOpenInquiryWithProject={handleOpenInquiryWithProject}
@@ -324,11 +322,9 @@ function MainApp({ initialPath }: AppProps) {
               refreshTrigger={refreshTrigger}
               studioMode={true}
             />
-            <Services onSelectService={(srv) => handleOpenInquiry(srv)} />
             <Pricing onSelectPackage={handleOpenInquiryWithPackage} studioMode={true} />
             <About onOpenInquiry={() => handleOpenInquiry()} studioMode={true} />
             <Process />
-            <WhyWorkWithMe studioMode={true} />
             <WhatClientsReceive onOpenInquiry={() => handleOpenInquiry()} studioMode={true} />
             <FAQ onOpenInquiry={() => handleOpenInquiry()} />
             <SpecializedPagesHub />
@@ -368,11 +364,19 @@ function MainApp({ initialPath }: AppProps) {
   );
 }
 
-export default function App({ initialPath }: AppProps = {}) {
+export default function App({
+  initialPath,
+  initialIntroVideo,
+  initialProjects,
+}: AppProps = {}) {
   return (
     <AuthProvider>
       <ProfileProvider>
-        <MainApp initialPath={initialPath} />
+        <MainApp
+          initialPath={initialPath}
+          initialIntroVideo={initialIntroVideo}
+          initialProjects={initialProjects}
+        />
       </ProfileProvider>
     </AuthProvider>
   );

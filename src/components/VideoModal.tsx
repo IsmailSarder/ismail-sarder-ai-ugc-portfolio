@@ -20,6 +20,7 @@ import {
   getModalContainerMaxWidthClass,
 } from '../lib/videoAspectRatios.ts';
 import { deriveCaseStudyDetails } from '../lib/caseStudyEnrichment.ts';
+import { sanitizeHttpUrl } from '../lib/security.ts';
 
 export interface PortfolioItem {
   id: string;
@@ -100,7 +101,14 @@ export const VideoModal: React.FC<VideoModalProps> = ({
   const playerContainerRef = useRef<HTMLDivElement>(null);
   const controlsTimeoutRef = useRef<number | null>(null);
 
-  const videoSrc = item?.video_url || item?.videoUrl;
+  const videoSrc = sanitizeHttpUrl(item?.video_url || item?.videoUrl, {
+    allowRelative: true,
+    allowBlob: true,
+  });
+  const posterSrc = sanitizeHttpUrl(item?.thumbnail, {
+    allowRelative: true,
+    allowBlob: true,
+  }) || undefined;
   const videoWidth = item?.video_width || item?.videoWidth;
   const videoHeight = item?.video_height || item?.videoHeight;
   const effectiveAspectRatio = normalizeAspectRatio(
@@ -382,7 +390,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({
                   <video
                     ref={videoRef}
                     src={videoSrc}
-                    poster={item.thumbnail}
+                    poster={posterSrc}
                     playsInline
                     muted={isMuted}
                     preload="metadata"
@@ -538,8 +546,10 @@ export const VideoModal: React.FC<VideoModalProps> = ({
                 /* Error or Fallback Poster Frame */
                 <div className="relative w-full h-full flex flex-col items-center justify-center bg-black p-4 text-center">
                   <img
-                    src={item.thumbnail}
-                    alt={item.title}
+                    src={posterSrc}
+                    alt={`${item.title} — ${item.category} poster frame`}
+                    width={item.video_width || item.videoWidth || 360}
+                    height={item.video_height || item.videoHeight || 640}
                     className="absolute inset-0 w-full h-full object-contain opacity-40 blur-xs"
                   />
                   <div className="relative z-10 space-y-2 p-4 bg-black/80 rounded-xl border border-[#2A332B] max-w-xs">
@@ -645,9 +655,9 @@ export const VideoModal: React.FC<VideoModalProps> = ({
 
               {/* Deliverables */}
               <div className="mt-5 pt-4 border-t border-[#2A332B]">
-                <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#A0A89F] mb-2.5">
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#A0A89F] mb-2.5">
                   Deliverables
-                </h4>
+                </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#F5F5F0]">
                   {deliverablesList.map((feat) => (
                     <div key={feat} className="flex items-center gap-2">

@@ -122,14 +122,14 @@ function injectRouteDocument({
   return html;
 }
 
-function generateSitemapXml({ siteUrl, routeConfig, indexablePaths, latestProjectDate }) {
+function generateSitemapXml({ siteUrl, routeConfig, indexablePaths, latestProjectDate, buildDate }) {
   const urls = indexablePaths.map((routePath) => {
     const cfg = routeConfig[routePath];
     const loc = routePath === '/' ? `${siteUrl}/` : `${siteUrl}${routePath}`;
     const lastmod =
       routePath === '/' || routePath === '/portfolio'
         ? latestProjectDate
-        : '2026-11-22';
+        : buildDate;
 
     return [
       '  <url>',
@@ -197,6 +197,8 @@ async function runPrerender() {
     console.warn('[prerender] Live Supabase fetch fallback:', err?.message || err);
   }
 
+  const buildDate = new Date().toISOString().slice(0, 10);
+
   // Compute accurate latest date from live Supabase rows or current ISO date
   const latestTimestamp = liveProjects.reduce((maxTs, p) => {
     const t = Date.parse(p.updated_at || p.created_at || '');
@@ -205,7 +207,7 @@ async function runPrerender() {
   const latestProjectDate =
     latestTimestamp > 0
       ? new Date(latestTimestamp).toISOString().slice(0, 10)
-      : new Date().toISOString().slice(0, 10);
+      : buildDate;
 
   // 3. Render every indexable public route + 404 + admin
   const allTargets = [
@@ -213,6 +215,9 @@ async function runPrerender() {
     { routePath: '/404', kind: '404' },
     { routePath: '/admin', kind: 'admin' },
   ];
+
+  const seenTitles = new Map();
+  const seenDescriptions = new Map();
 
   for (const target of allTargets) {
     const { routePath, kind } = target;
@@ -229,19 +234,40 @@ async function runPrerender() {
       introVideo: liveIntroVideo,
     });
 
-    const renderedAppHtml = await ssr.renderRouteHtml(routePath);
+    const renderedAppHtml = await ssr.renderRouteHtml(routePath, {
+      initialIntroVideo: liveIntroVideo,
+      initialProjects: liveProjects,
+    });
     const fullHtml = injectRouteDocument({
       baseHtml,
       renderedAppHtml,
       headData,
     });
 
-    // Basic self-verification assertions per generated page
-    if (kind !== 'admin' && !fullHtml.includes('<h1')) {
+    // Strict self-verification assertions per generated page
+    const h1Count = (renderedAppHtml.match(/<h1[\s>]/gi) || []).length;
+    if (kind === 'public' && h1Count !== 1) {
+      throw new Error(`[prerender] Expected exactly 1 <h1> on ${routePath}, found ${h1Count}`);
+    }
+    if (kind === '404' && h1Count < 1) {
       throw new Error(`[prerender] Missing <h1> in prerendered HTML for route ${routePath}`);
     }
-    if (kind === '404' && fullHtml.includes('rel="canonical"')) {
-      throw new Error(`[prerender] 404.html must not contain a canonical link tag`);
+    if (kind === 'public') {
+      if (!headData.canonicalUrl || !fullHtml.includes(`<link rel="canonical" href="${escapeHtmlAttr(headData.canonicalUrl)}"`)) {
+        throw new Error(`[prerender] Missing self-referencing canonical URL on ${routePath}`);
+      }
+      if (seenTitles.has(headData.seo.title)) {
+        throw new Error(`[prerender] Duplicate <title> on ${routePath} and ${seenTitles.get(headData.seo.title)}`);
+      }
+      seenTitles.set(headData.seo.title, routePath);
+
+      if (seenDescriptions.has(headData.seo.description)) {
+        throw new Error(`[prerender] Duplicate meta description on ${routePath} and ${seenDescriptions.get(headData.seo.description)}`);
+      }
+      seenDescriptions.set(headData.seo.description, routePath);
+    }
+    if ((kind === '404' || kind === 'admin') && fullHtml.includes('rel="canonical"')) {
+      throw new Error(`[prerender] ${routePath} must not contain a canonical link tag`);
     }
     if ((kind === '404' || kind === 'admin') && !fullHtml.includes('noindex')) {
       throw new Error(`[prerender] ${routePath} must include noindex robots directive`);
@@ -259,7 +285,7 @@ async function runPrerender() {
     }
 
     fs.writeFileSync(outputFile, fullHtml, 'utf-8');
-    console.log(`[prerender] Wrote ${path.relative(ROOT_DIR, outputFile)} (${headData.jsonLdGraph.length} schema nodes)`);
+    console.log(`[prerender] Wrote ${path.relative(ROOT_DIR, outputFile)} (${headData.jsonLdGraph.length} schema nodes, h1=${h1Count})`);
   }
 
   // 4. Generate dynamic XML sitemap from indexable routes
@@ -268,6 +294,7 @@ async function runPrerender() {
     routeConfig: ssr.ROUTE_SEO_CONFIG,
     indexablePaths: ssr.INDEXABLE_PATHS,
     latestProjectDate,
+    buildDate,
   });
 
   fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf-8');

@@ -5,19 +5,19 @@ import {
   BUCKET_THUMBNAILS,
   TABLE_PROFILE_SETTINGS,
 } from '../lib/supabase.ts';
-import { isAuthorizedAdminUser } from '../context/AuthContext.tsx';
+import { verifyServerAdminSession } from '../context/AuthContext.tsx';
+import { isValidStoragePath, sanitizeHttpUrl } from '../lib/security.ts';
 
 const PRIMARY_PROFILE_ROW_ID = 'primary_profile';
 const PRIMARY_PROFILE_UUID = '00000000-0000-4000-8000-000000000001';
 
 async function requireAdminSession(): Promise<Error | null> {
-  if (!supabase || !isSupabaseConfigured()) return null;
-  const {
-    data: { session },
-    error,
-  } = await supabase.auth.getSession();
-  if (error || !session || !isAuthorizedAdminUser(session.user)) {
-    return new Error('Unauthorized: Admin UUID authentication is required to modify profile media.');
+  if (!supabase || !isSupabaseConfigured()) {
+    return new Error('Database configuration is missing.');
+  }
+  const check = await verifyServerAdminSession();
+  if (!check.ok) {
+    return new Error(check.error || 'Unauthorized: Studio owner authentication is required.');
   }
   return null;
 }
@@ -133,7 +133,8 @@ export const profileService = {
    * Fetch current profile picture configuration from Supabase with Storage & local fallback
    */
   async getProfileSettings(): Promise<ProfileSettings> {
-    const fallbackUrl = typeof window !== 'undefined' ? localStorage.getItem(LOCAL_STORAGE_URL_KEY) : null;
+    const rawFallbackUrl = typeof window !== 'undefined' ? localStorage.getItem(LOCAL_STORAGE_URL_KEY) : null;
+    const fallbackUrl = sanitizeHttpUrl(rawFallbackUrl, { allowRelative: true });
     const fallbackPath = typeof window !== 'undefined' ? localStorage.getItem(LOCAL_STORAGE_PATH_KEY) : null;
 
     if (supabase && isSupabaseConfigured()) {
@@ -147,8 +148,8 @@ export const profileService = {
         if (!error && Array.isArray(data)) {
           const row = data.find((r) => isPrimaryProfileRow(r as Record<string, any>));
           if (row) {
-            const url = row.profile_image_url || null;
-            const path = row.profile_image_path || null;
+            const url = sanitizeHttpUrl(row.profile_image_url, { allowRelative: true });
+            const path = isValidStoragePath(row.profile_image_path) ? row.profile_image_path : null;
             if (typeof window !== 'undefined') {
               if (url) {
                 localStorage.setItem(LOCAL_STORAGE_URL_KEY, url);
@@ -213,10 +214,19 @@ export const profileService = {
     const fileName = `ismail_profile_${Date.now()}.jpg`;
     const filePath = `avatars/${fileName}`;
 
+    if (file.size <= 0 || file.size > 10 * 1024 * 1024) {
+      return {
+        publicUrl: '',
+        path: '',
+        error: new Error('Profile image must be a valid JPEG/PNG/WebP under 10 MB.'),
+      };
+    }
+
     if (onProgress) onProgress(20);
 
     let uploadedUrl: string | null = null;
     let uploadedPath = filePath;
+    let lastUploadError: string | null = null;
 
     if (supabase && isSupabaseConfigured()) {
       const authError = await requireAdminSession();
@@ -233,7 +243,7 @@ export const profileService = {
             .upload(filePath, file, {
               contentType: 'image/jpeg',
               cacheControl: '3600',
-              upsert: true,
+              upsert: false,
             });
 
           if (!uploadError) {
@@ -241,13 +251,13 @@ export const profileService = {
             const { data: publicUrlData } = supabase.storage
               .from(bucket)
               .getPublicUrl(uploadData?.path || filePath);
-            uploadedUrl = publicUrlData.publicUrl;
+            uploadedUrl = sanitizeHttpUrl(publicUrlData.publicUrl);
             uploadedPath = uploadData?.path || filePath;
             break;
           }
-          console.warn(`Supabase storage upload note (${bucket}):`, uploadError.message);
+          lastUploadError = uploadError.message;
         } catch (err) {
-          console.warn(`Supabase storage upload exception (${bucket}):`, err);
+          lastUploadError = err instanceof Error ? err.message : 'Storage upload failed.';
         }
       }
 
@@ -260,18 +270,18 @@ export const profileService = {
       }
     }
 
-    // Last-resort Data URL fallback if no remote bucket succeeded
     if (!uploadedUrl) {
-      if (onProgress) onProgress(80);
-      uploadedUrl = await new Promise<string>((resolve) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result as string);
-        reader.readAsDataURL(file);
-      });
-      if (onProgress) onProgress(100);
+      return {
+        publicUrl: '',
+        path: '',
+        error: new Error(
+          lastUploadError ||
+            'Profile picture upload to Supabase Storage failed. Verify admin session and storage policies.'
+        ),
+      };
     }
 
-    if (typeof window !== 'undefined' && uploadedUrl) {
+    if (typeof window !== 'undefined') {
       localStorage.setItem(LOCAL_STORAGE_URL_KEY, uploadedUrl);
       localStorage.setItem(LOCAL_STORAGE_PATH_KEY, uploadedPath);
     }
@@ -293,7 +303,7 @@ export const profileService = {
         return { success: false, error: authError };
       }
       try {
-        if (currentPath) {
+        if (isValidStoragePath(currentPath)) {
           await supabase.storage.from(BUCKET_PROFILE_IMAGES).remove([currentPath]).catch(() => {});
           await supabase.storage.from(BUCKET_THUMBNAILS).remove([currentPath]).catch(() => {});
         }

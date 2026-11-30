@@ -17,11 +17,14 @@ const VideoModal = lazy(() =>
   import('./VideoModal.tsx').then((m) => ({ default: m.VideoModal }))
 );
 
+import type { SupabaseProject } from '../lib/supabase.ts';
+
 interface HeroProps {
   onOpenInquiry: () => void;
+  initialProjects?: SupabaseProject[];
 }
 
-export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
+export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) => {
   const { effectiveProfileImage } = useProfile();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -32,25 +35,43 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
   const [webglFallback, setWebglFallback] = useState(false);
   const [focusMode, setFocusMode] = useState<StudioFocusMode>('all');
 
+  const sourceSeed =
+    initialProjects && initialProjects.length > 0
+      ? initialProjects.find((p) => p.video_url && (p.aspect_ratio === '9:16' || p.is_featured)) ||
+        initialProjects[0]
+      : DEFAULT_INITIAL_PROJECTS[0];
+
   const defaultFeatured: PortfolioItem = enrichPortfolioItem({
-    id: DEFAULT_INITIAL_PROJECTS[0].id,
-    title: DEFAULT_INITIAL_PROJECTS[0].title,
-    category: DEFAULT_INITIAL_PROJECTS[0].category,
+    id: sourceSeed.id,
+    title: sourceSeed.title,
+    category: sourceSeed.category,
     serviceType: 'AI UGC Ads',
-    duration: DEFAULT_INITIAL_PROJECTS[0].duration || '0:28',
-    format: '9:16 Vertical Video',
-    thumbnail: DEFAULT_INITIAL_PROJECTS[0].thumbnail_url,
-    videoUrl: DEFAULT_INITIAL_PROJECTS[0].video_url,
-    video_url: DEFAULT_INITIAL_PROJECTS[0].video_url,
-    aspect_ratio: '9:16',
-    aspectRatio: '9:16',
-    video_width: DEFAULT_INITIAL_PROJECTS[0].video_width,
-    video_height: DEFAULT_INITIAL_PROJECTS[0].video_height,
-    hook: 'Candid daily skincare opener contrasting complicated routines with one simple hydrating serum step.',
-    angle: 'Honest Routine Review',
-    isConcept: true,
-    overview: DEFAULT_INITIAL_PROJECTS[0].description,
-    targetMarket: 'USA, UK, UAE, Canada & Europe',
+    duration: sourceSeed.duration || '0:28',
+    format: sourceSeed.format || '9:16 Vertical Video',
+    thumbnail: sourceSeed.thumbnail_url,
+    videoUrl: sourceSeed.video_url,
+    video_url: sourceSeed.video_url,
+    aspect_ratio: normalizeAspectRatio(
+      sourceSeed.aspect_ratio,
+      sourceSeed.video_width,
+      sourceSeed.video_height
+    ),
+    aspectRatio: normalizeAspectRatio(
+      sourceSeed.aspect_ratio,
+      sourceSeed.video_width,
+      sourceSeed.video_height
+    ),
+    video_width: sourceSeed.video_width,
+    video_height: sourceSeed.video_height,
+    brand_name: sourceSeed.brand_name,
+    brandName: sourceSeed.brand_name,
+    hook:
+      sourceSeed.hook ||
+      'Candid daily skincare opener contrasting complicated routines with one simple hydrating serum step.',
+    angle: sourceSeed.angle || sourceSeed.category || 'Honest Routine Review',
+    isConcept: !sourceSeed.brand_name,
+    overview: sourceSeed.description,
+    targetMarket: 'USA, UK, Canada, Australia, UAE & Europe',
   });
 
   const [featuredItem, setFeaturedItem] = useState<PortfolioItem>(defaultFeatured);
@@ -206,27 +227,27 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
     }
   };
 
-  const targetMarkets = ['USA', 'UK', 'UAE', 'Canada', 'Australia', 'Europe'];
+  const targetMarkets = ['USA', 'UK', 'Canada', 'Australia', 'UAE', 'Europe'];
   const coreCapabilities = [
     {
-      label: 'Core Specialties',
+      label: '3 Core Services',
       value: 'AI UGC · CGI · Spokesperson',
-      detail: 'Direct-response creator reels, 3D spots & explainers',
+      detail: 'Direct-response creator reels, 3D product spots & explainers',
     },
     {
       label: 'Introductory Launch',
       value: 'From $25',
-      detail: 'Special launch pricing for first 3–5 partner brands',
+      detail: 'Launch pricing reserved for first 3–5 partner brands',
     },
     {
-      label: 'Production Delivery',
-      value: '1 – 8 Days',
-      detail: '1–4 days for AI UGC · 2–8 days for CGI & commercials',
+      label: 'First Delivery',
+      value: 'Within 24–48 Hours',
+      detail: 'Starts after receiving project requirements & brand assets',
     },
     {
       label: 'Ad Ratio Mastery',
       value: '9:16 · 4:5 · 1:1 · 16:9',
-      detail: 'Native TikTok, Instagram Reels, Meta Feed & YouTube ready',
+      detail: 'Ready for TikTok, Instagram Reels, Meta & YouTube campaigns',
     },
   ];
 
@@ -235,7 +256,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
       ? 'Client Project'
       : 'Concept Project';
 
-  const MobileOrStaticHeroFallback = (
+  const studioFeaturedReelCard = (
     <div className="relative w-full max-w-[310px] sm:max-w-[340px] mx-auto">
       {/* Purple & Electric Blue Volumetric Glow */}
       <div className="absolute -inset-3 bg-gradient-to-tr from-[#8B5CF6]/30 via-[#38BDF8]/20 to-transparent rounded-[32px] blur-xl -z-10 pointer-events-none" />
@@ -331,10 +352,10 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
         <button
           type="button"
           onClick={() => setIsPreviewModalOpen(true)}
-          className="mt-2.5 w-full flex items-center justify-between text-[11px] font-mono text-[#94A3B8] hover:text-[#38BDF8] px-1 py-0.5 transition-colors cursor-pointer"
+          className="mt-2.5 w-full flex items-center justify-between gap-2 text-[10px] xl:text-[11px] font-mono text-[#94A3B8] hover:text-[#38BDF8] px-1 py-0.5 transition-colors cursor-pointer"
         >
           <span>OPEN FULL CASE STUDY</span>
-          <span className="text-[#38BDF8] font-bold">WATCH REEL &rarr;</span>
+          <span className="text-[#38BDF8] font-bold shrink-0">WATCH REEL &rarr;</span>
         </button>
       </div>
     </div>
@@ -372,7 +393,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
           {/* Left Column: Futuristic Studio Positioning & CTAs */}
-          <div className="lg:col-span-6 flex flex-col justify-center text-left">
+          <div className={`${showLive3D ? 'lg:col-span-5' : 'lg:col-span-6'} flex flex-col justify-center text-left`}>
             {/* Creator Attribution Line (No pill box, no pulsing dots) */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
@@ -422,7 +443,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
               transition={{ duration: 0.5, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
               className="text-base sm:text-lg text-[#CBD5E1] leading-relaxed max-w-xl mb-3 font-sans"
             >
-              Futuristic AI UGC Video Ads, CGI Product Commercials, and AI Spokesperson Videos crafted for e-commerce brands scaling across Meta, TikTok, and YouTube.
+              Conversion-focused AI UGC Video Ads, CGI Product Ads, and AI Spokesperson Videos crafted for brands launching on TikTok, Instagram Reels, Meta, and YouTube.
             </motion.p>
 
             <motion.p
@@ -431,7 +452,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
               transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
               className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed max-w-lg mb-8"
             >
-              Serving beauty, skincare, fashion, and tech brands across the USA, UK, UAE, Canada, Australia, and Europe—with introductory launch packages starting from $25.
+              Built for beauty, skincare, fashion, and tech brands across the USA, UK, Canada, and Australia—with{' '}
+              <strong className="text-[#F8FAFC]">first delivery within 24–48 hours</strong> after receiving requirements &amp; assets.
             </motion.p>
 
             {/* Primary Two Action Buttons + Quick Reel Link */}
@@ -455,7 +477,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
                 onClick={onOpenInquiry}
                 className="px-7 py-3.5 text-xs sm:text-sm font-bold font-heading uppercase tracking-wider text-[#F8FAFC] hover:text-[#38BDF8] bg-[#0B0C14] hover:bg-[#121426] border border-white/15 hover:border-[#38BDF8]/60 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer min-h-[48px] whitespace-nowrap shrink-0"
               >
-                <span>Let&apos;s Work Together</span>
+                <span>Hire Me — Let&apos;s Work Together</span>
               </button>
             </motion.div>
 
@@ -498,29 +520,35 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
             </motion.div>
           </div>
 
-          {/* Right Column: Live Three.js 3D CGI Stage (Desktop) or Mobile-Friendly Video Showcase */}
-          <div className="lg:col-span-6 relative">
+          {/* Right Column: Live Three.js 3D CGI Stage + Studio Featured Reel (Desktop) or Mobile Showcase */}
+          <div className={`${showLive3D ? 'lg:col-span-7' : 'lg:col-span-6'} relative`}>
             {showLive3D ? (
-              <div className="relative w-full h-[480px] sm:h-[520px] lg:h-[580px] rounded-3xl border border-white/10 bg-[#070811] overflow-hidden shadow-[0_24px_80px_rgba(0,0,0,0.9)]">
-                {/* Subtle inner volumetric radial glow behind WebGL scene */}
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background:
-                      'radial-gradient(circle at 30% 35%, rgba(139,92,246,0.18), transparent 55%), radial-gradient(circle at 75% 65%, rgba(56,189,248,0.16), transparent 55%)',
-                  }}
-                />
-                <Suspense fallback={MobileOrStaticHeroFallback}>
-                  <HeroStudio3DCanvas
-                    focusMode={focusMode}
-                    onFocusChange={setFocusMode}
-                    onContextLostFallback={() => setWebglFallback(true)}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-6 items-center">
+                <div className="md:col-span-7 relative w-full h-[460px] sm:h-[500px] lg:h-[560px] rounded-3xl border border-white/10 bg-[#070811] overflow-hidden shadow-[0_24px_80px_rgba(0,0,0,0.9)]">
+                  {/* Subtle inner volumetric radial glow behind WebGL scene */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                      background:
+                        'radial-gradient(circle at 30% 35%, rgba(139,92,246,0.18), transparent 55%), radial-gradient(circle at 75% 65%, rgba(56,189,248,0.16), transparent 55%)',
+                    }}
                   />
-                </Suspense>
+                  <Suspense fallback={null}>
+                    <HeroStudio3DCanvas
+                      focusMode={focusMode}
+                      onFocusChange={setFocusMode}
+                      onContextLostFallback={() => setWebglFallback(true)}
+                    />
+                  </Suspense>
+                </div>
+
+                <div className="md:col-span-5 flex justify-center">
+                  {studioFeaturedReelCard}
+                </div>
               </div>
             ) : (
-              MobileOrStaticHeroFallback
+              studioFeaturedReelCard
             )}
           </div>
         </div>

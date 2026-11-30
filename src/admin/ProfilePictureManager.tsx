@@ -18,6 +18,7 @@ import {
   Move,
 } from 'lucide-react';
 import { isSupabaseConfigured, BUCKET_PROFILE_IMAGES } from '../lib/supabase.ts';
+import { validateMediaFile } from '../lib/security.ts';
 
 export const ProfilePictureManager: React.FC = () => {
   const {
@@ -65,21 +66,15 @@ export const ProfilePictureManager: React.FC = () => {
     }
   }, [successMessage]);
 
-  // Handle file selection
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Handle file selection with magic-byte verification
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validate type
-    const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
-    if (!validTypes.includes(file.type) && !file.name.match(/\.(jpg|jpeg|png|webp)$/i)) {
-      setErrorMessage('Please select a valid image file (JPG, PNG, or WebP).');
-      return;
-    }
-
-    // Validate size (max 10MB)
-    if (file.size > 10 * 1024 * 1024) {
-      setErrorMessage('Image size exceeds 10MB. Please choose a smaller image.');
+    const validation = await validateMediaFile(file, 'image', 10 * 1024 * 1024);
+    if (!validation.valid) {
+      setErrorMessage(validation.error || 'Please select a valid image file (JPG, PNG, or WebP).');
+      if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
 

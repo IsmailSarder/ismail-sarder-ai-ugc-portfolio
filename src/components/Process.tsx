@@ -19,7 +19,7 @@ export const Process: React.FC = () => {
       icon: MessageSquare,
       timeframe: 'Step 1',
       description:
-        'You share your product link, high-resolution product photos, target country (USA, UK, UAE, Canada, or Europe), and preferred ad format or package.',
+        'You share your product link, high-resolution product photos, target country (USA, UK, Canada, Australia, UAE, or Europe), and preferred ad format. The 24–48 hour delivery clock starts once requirements and assets are confirmed.',
       deliverables: [
         'Product & Offer Alignment',
         'Platform & Aspect Ratio Plan',
@@ -114,7 +114,7 @@ export const Process: React.FC = () => {
           </div>
 
           <p className="text-sm text-[#94A3B8] max-w-md leading-relaxed">
-            A clear, collaborative six-stage workflow moving smoothly from product brief to launch-ready video ads in days.
+            A clear, collaborative six-stage workflow moving smoothly from asset intake to first delivery within 24–48 hours.
           </p>
         </div>
 
@@ -180,11 +180,11 @@ export const Process: React.FC = () => {
               <Clock className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-sm font-bold font-heading text-[#F8FAFC]">
-                Realistic Delivery: 1–4 Days (AI UGC) · 2–8 Days (CGI &amp; Commercials)
-              </h4>
+              <h3 className="text-sm font-bold font-heading text-[#F8FAFC]">
+                First Delivery Within 24–48 Hours
+              </h3>
               <p className="text-xs text-[#94A3B8]">
-                Launch creative tests quickly without physical product shipping delays.
+                Production timeline starts right after receiving your project requirements and product assets—zero physical shipping delays.
               </p>
             </div>
           </div>

@@ -728,7 +728,7 @@ export const HeroStudio3DCanvas: React.FC<HeroStudio3DCanvasProps> = ({
 
       {/* Unified bottom-center compact scene selector dock (no backdrop-blur over WebGL) */}
       {!contextLost && onFocusChange && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 p-1.5 rounded-full bg-[#090A12]/90 border border-white/15 shadow-2xl max-w-[95%]">
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-1 p-1.5 rounded-2xl xl:rounded-full bg-[#090A12]/90 border border-white/15 shadow-2xl w-max max-w-[95%]">
           {modes.map((m) => {
             const active = focusMode === m.id;
             return (

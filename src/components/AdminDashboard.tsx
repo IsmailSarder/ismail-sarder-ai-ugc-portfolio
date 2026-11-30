@@ -7,7 +7,14 @@ import {
   BUCKET_THUMBNAILS,
 } from '../lib/supabase.ts';
 import { getSupabaseSetupSql } from '../lib/schemaSql.ts';
-import { isAuthorizedAdminUser } from '../context/AuthContext.tsx';
+import { verifyServerAdminSession } from '../context/AuthContext.tsx';
+import {
+  checkRateLimit,
+  clearRateLimit,
+  recordRateLimitFailure,
+  sanitizeHttpUrl,
+  validateMediaFile,
+} from '../lib/security.ts';
 import {
   getAllAdminProjects,
   uploadMediaFile,
@@ -56,7 +63,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Auth state
   const [session, setSession] = useState<any>(null);
   const [authLoading, setAuthLoading] = useState(true);
-  const [authEmail, setAuthEmail] = useState('hossenmeismail@gmail.com');
+  const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [authSuccessMsg, setAuthSuccessMsg] = useState<string | null>(null);
@@ -105,7 +112,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const videoInputRef = useRef<HTMLInputElement>(null);
   const thumbInputRef = useRef<HTMLInputElement>(null);
 
-  // Listen to Supabase Auth state and verify authorized Admin UUID
+  // Listen to Supabase Auth state and verify server-side admin + MFA status
   useEffect(() => {
     let mounted = true;
     const verifySession = async (nextSession: any) => {
@@ -115,12 +122,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         setAuthLoading(false);
         return;
       }
-      const { data: userData, error: userErr } = await supabase.auth.getUser();
+      const check = await verifyServerAdminSession();
       if (!mounted) return;
-      if (userErr || !userData?.user || !isAuthorizedAdminUser(userData.user)) {
-        await supabase.auth.signOut().catch(() => {});
+      if (!check.ok) {
+        if (!check.mfaRequired) {
+          await supabase.auth.signOut().catch(() => {});
+        }
         if (!mounted) return;
-        setAuthError('Access denied: this Supabase user UUID is not authorized for admin access.');
+        setAuthError(
+          check.mfaRequired
+            ? 'Two-factor verification required. Please sign in through /#admin to complete 2FA.'
+            : check.error || 'Access denied: unauthorized account.'
+        );
         setSession(null);
         setAuthLoading(false);
         return;
@@ -172,6 +185,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setAuthError(null);
     setAuthSuccessMsg(null);
 
+    const rateCheck = checkRateLimit('admin_login');
+    if (!rateCheck.allowed) {
+      setAuthError(`Too many failed attempts. Wait ${rateCheck.retryAfterSeconds}s before retrying.`);
+      return;
+    }
+
     if (!authEmail || !authPassword) {
       setAuthError('Please enter both email and password.');
       return;
@@ -182,11 +201,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         email: authEmail.trim().toLowerCase(),
         password: authPassword,
       });
-      if (error) throw error;
-      if (!data.user || !data.session || !isAuthorizedAdminUser(data.user)) {
-        await supabase.auth.signOut().catch(() => {});
-        throw new Error('Access denied: your account UUID is not authorized to access the studio admin dashboard.');
+      if (error || !data.session) {
+        const penalty = recordRateLimitFailure('admin_login', 5, 15 * 60 * 1000, 30 * 1000);
+        throw new Error(
+          penalty.locked
+            ? `Too many failed sign-in attempts. Locked for ${penalty.retryAfterSeconds}s.`
+            : 'Invalid email or password.'
+        );
       }
+
+      const check = await verifyServerAdminSession();
+      if (!check.ok) {
+        if (!check.mfaRequired) {
+          await supabase.auth.signOut().catch(() => {});
+          recordRateLimitFailure('admin_login', 5, 15 * 60 * 1000, 30 * 1000);
+        }
+        throw new Error(
+          check.mfaRequired
+            ? 'Two-factor verification required. Please unlock your session via the full /#admin portal.'
+            : check.error || 'Access denied: unauthorized account.'
+        );
+      }
+      clearRateLimit('admin_login');
       setSession(data.session);
     } catch (err: any) {
       setAuthError(err.message || 'Authentication failed. Please verify credentials.');
@@ -198,13 +234,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setSession(null);
   };
 
-  // Video file selection with automatic dimension and ratio detection
+  // Video file selection with magic-byte validation and dimension detection
   const handleVideoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('video/')) {
-      setFormError('Please select a valid video file (.mp4, .mov, .webm, etc).');
+    const validation = await validateMediaFile(file, 'video', 150 * 1024 * 1024);
+    if (!validation.valid) {
+      setFormError(validation.error || 'Please select a valid video file (.mp4, .mov, .webm).');
+      if (videoInputRef.current) videoInputRef.current.value = '';
       return;
     }
 
@@ -241,13 +279,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
-  // Thumbnail file selection
-  const handleThumbnailSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Thumbnail file selection with magic-byte validation
+  const handleThumbnailSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      setFormError('Please select a valid image file for the thumbnail.');
+    const validation = await validateMediaFile(file, 'image', 15 * 1024 * 1024);
+    if (!validation.valid) {
+      setFormError(validation.error || 'Please select a valid JPG, PNG, or WebP thumbnail image.');
+      if (thumbInputRef.current) thumbInputRef.current.value = '';
       return;
     }
 
@@ -523,9 +563,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <input
                     type="email"
                     required
+                    autoComplete="username"
                     value={authEmail}
                     onChange={(e) => setAuthEmail(e.target.value)}
-                    placeholder="hossenmeismail@gmail.com"
+                    placeholder="owner@studio-domain.com"
                     className="w-full px-3.5 py-2.5 rounded-lg bg-[#111514] border border-[#2A332B] text-xs sm:text-sm text-[#F5F5F0] focus:outline-none focus:border-[#C7F36B]"
                   />
                 </div>
@@ -1241,7 +1282,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
             <div className="relative w-full max-h-[75vh] flex items-center justify-center bg-black rounded-xl overflow-hidden">
               <video
-                src={previewingVideoUrl}
+                src={
+                  sanitizeHttpUrl(previewingVideoUrl, {
+                    allowRelative: true,
+                    allowBlob: true,
+                  }) || undefined
+                }
                 controls
                 autoPlay
                 playsInline

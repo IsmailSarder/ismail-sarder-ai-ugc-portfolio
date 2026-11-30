@@ -106,7 +106,7 @@ export const REAL_SUPABASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     creativeConcept:
       'Authentic creator-led demonstration reel pairing natural conversational delivery with close-up visual proof designed for TikTok, Reels, and Meta.',
     targetMarket: 'USA, UK, Canada & Australia',
-    targetAudience: 'Direct-to-consumer e-commerce shoppers evaluating product credibility on paid social',
+    targetAudience: 'Direct-to-consumer e-commerce shoppers evaluating product credibility on social video feeds',
     isConcept: true,
     overview:
       'UGC-style video ad built around relatable product demonstrations and a clear problem-to-solution narrative engineered to earn attention and present real product value.',
@@ -154,7 +154,7 @@ export const REAL_SUPABASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
       hook: 'Crisp studio splash and glowing bottle silhouette capture immediate visual contrast.',
       agitation: 'Communicates sensorial richness static skincare photos cannot convey.',
       demonstration: 'Close-up viscosity and surface sheen shots highlighting formulation smoothness.',
-      cta: 'Clean product lockup ready for Paid Social and Shopify landing pages.',
+      cta: 'Clean product lockup ready for Reels, TikTok, and Shopify landing pages.',
     },
     keyFeatures: [
       '3D Liquid & Macro Texture Visuals',
@@ -280,7 +280,7 @@ export const REAL_SUPABASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
       'Gadget Close-Up Demonstration',
       'Creator Voice & Lifestyle Cuts',
       'Clean UI-Safe Captions',
-      'Paid Social Aspect Ratio Ready',
+      'Social Video Aspect Ratio Ready',
     ],
   },
   {
@@ -397,7 +397,7 @@ export function mapSupabaseProjectToPortfolioItem(p: PortfolioProject): Portfoli
     targetMarket: preset?.targetMarket || 'USA, UK, UAE, Canada & Europe',
     targetAudience:
       preset?.targetAudience ||
-      `E-commerce & paid social buyers in ${rawCat || 'consumer'} markets`,
+      `E-commerce & DTC video shoppers in ${rawCat || 'consumer'} markets`,
     scriptBreakdown: preset?.scriptBreakdown,
     keyFeatures: preset?.keyFeatures || [
       `${resolvedRatio} Master Video File`,

@@ -5,15 +5,17 @@ import {
   BUCKET_THUMBNAILS,
   SupabaseProject,
 } from './supabase.ts';
-import { isAuthorizedAdminUser } from '../context/AuthContext.tsx';
+import { verifyServerAdminSession } from '../context/AuthContext.tsx';
+import {
+  isValidStoragePath,
+  sanitizeUploadFilename,
+  validateMediaFile,
+} from './security.ts';
 
 async function requireAdminSession(): Promise<void> {
-  const {
-    data: { session },
-    error,
-  } = await supabase.auth.getSession();
-  if (error || !session || !isAuthorizedAdminUser(session.user)) {
-    throw new Error('Unauthorized: Admin UUID authentication required.');
+  const check = await verifyServerAdminSession();
+  if (!check.ok) {
+    throw new Error(check.error || 'Unauthorized: Studio owner authentication required.');
   }
 }
 
@@ -83,8 +85,18 @@ export async function uploadMediaFile(
   bucket: typeof BUCKET_VIDEOS | typeof BUCKET_THUMBNAILS
 ): Promise<{ url: string; path: string }> {
   await requireAdminSession();
-  // Sanitize filename
-  const cleanName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
+
+  const isVideo = bucket === BUCKET_VIDEOS;
+  const validation = await validateMediaFile(
+    file,
+    isVideo ? 'video' : 'image',
+    isVideo ? 150 * 1024 * 1024 : 15 * 1024 * 1024
+  );
+  if (!validation.valid) {
+    throw new Error(validation.error || 'File failed security verification.');
+  }
+
+  const cleanName = sanitizeUploadFilename(file.name, isVideo ? 'mp4' : 'jpg');
   const filePath = `${Date.now()}_${cleanName}`;
 
   const { data, error } = await supabase.storage
@@ -173,11 +185,11 @@ export async function deleteProject(
       return { success: false, error: dbError.message };
     }
 
-    // 2. Clean up storage files asynchronously (non-blocking)
-    if (videoPath) {
+    // 2. Clean up storage files safely after path traversal validation
+    if (isValidStoragePath(videoPath)) {
       supabase.storage.from(BUCKET_VIDEOS).remove([videoPath]).catch(console.error);
     }
-    if (thumbnailPath) {
+    if (isValidStoragePath(thumbnailPath)) {
       supabase.storage.from(BUCKET_THUMBNAILS).remove([thumbnailPath]).catch(console.error);
     }
 

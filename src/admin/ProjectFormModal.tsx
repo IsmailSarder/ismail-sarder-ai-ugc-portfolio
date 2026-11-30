@@ -8,6 +8,7 @@ import {
   extractVideoDimensions,
   normalizeAspectRatio,
 } from '../lib/videoAspectRatios.ts';
+import { validateMediaFile, sanitizeHttpUrl } from '../lib/security.ts';
 import { X, Upload, Video, Image as ImageIcon, AlertCircle, Check } from 'lucide-react';
 
 interface ProjectFormModalProps {
@@ -91,15 +92,10 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validation
-    const validVideoTypes = ['video/mp4', 'video/webm', 'video/quicktime', 'video/mov'];
-    if (!validVideoTypes.includes(file.type) && !file.name.match(/\.(mp4|webm|mov)$/i)) {
-      setErrorMessage('Please select a valid MP4, WebM, or MOV video file.');
-      return;
-    }
-
-    if (file.size > 150 * 1024 * 1024) {
-      setErrorMessage('Video size exceeds 150MB limit.');
+    const validation = await validateMediaFile(file, 'video', 150 * 1024 * 1024);
+    if (!validation.valid) {
+      setErrorMessage(validation.error || 'Please select a valid MP4, WebM, or MOV video file.');
+      if (videoInputRef.current) videoInputRef.current.value = '';
       return;
     }
 
@@ -127,19 +123,14 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
     }
   };
 
-  const handleThumbnailSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleThumbnailSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validation
-    const validImageTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
-    if (!validImageTypes.includes(file.type) && !file.name.match(/\.(jpg|jpeg|png|webp)$/i)) {
-      setErrorMessage('Please select a JPG, PNG, or WebP image file.');
-      return;
-    }
-
-    if (file.size > 15 * 1024 * 1024) {
-      setErrorMessage('Thumbnail size exceeds 15MB limit.');
+    const validation = await validateMediaFile(file, 'image', 15 * 1024 * 1024);
+    if (!validation.valid) {
+      setErrorMessage(validation.error || 'Please select a valid JPG, PNG, or WebP image file.');
+      if (thumbnailInputRef.current) thumbnailInputRef.current.value = '';
       return;
     }
 
@@ -525,7 +516,12 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
                       className="relative max-h-[210px] max-w-full mx-auto rounded-lg overflow-hidden bg-black border border-[#2A332B] flex items-center justify-center"
                     >
                       <video
-                        src={videoPreviewUrl || existingVideoUrl}
+                        src={
+                          sanitizeHttpUrl(videoPreviewUrl || existingVideoUrl, {
+                            allowRelative: true,
+                            allowBlob: true,
+                          }) || undefined
+                        }
                         controls
                         className="w-full h-full object-contain"
                       />
@@ -570,7 +566,12 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
                   <div className="space-y-2">
                     <div className="relative aspect-[4/3] max-w-[200px] mx-auto rounded-lg overflow-hidden bg-black border border-[#2A332B]">
                       <img
-                        src={thumbnailPreviewUrl || existingThumbnailUrl}
+                        src={
+                          sanitizeHttpUrl(thumbnailPreviewUrl || existingThumbnailUrl, {
+                            allowRelative: true,
+                            allowBlob: true,
+                          }) || undefined
+                        }
                         alt="Thumbnail preview"
                         className="w-full h-full object-cover"
                       />

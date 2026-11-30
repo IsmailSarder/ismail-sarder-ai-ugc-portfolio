@@ -43,11 +43,11 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
     h1: 'AI UGC Video Ads Creator for E-Commerce & DTC Brands',
     lead: 'Scroll-stopping AI UGC video ads scripted, produced, and formatted for TikTok, Instagram Reels, and Meta Ads without shipping inventory or waiting weeks for traditional creator turnarounds.',
     internationalNote:
-      'Built for e-commerce and DTC marketing teams operating in the United States, United Kingdom, United Arab Emirates, Canada, Australia, and Europe.',
+      'Built for e-commerce and DTC marketing teams operating in the United States, United Kingdom, Canada, Australia, UAE, and Europe.',
     overviewTitle: 'Native Social Creative Built to Hold Attention in the First 3 Seconds',
     overviewParagraphs: [
-      'Paid social performance lives or dies on creative velocity. As an AI UGC Video Ads Creator, I produce relatable, direct-response video advertisements featuring realistic AI presenters, structured opening hooks, natural product demonstrations, and clear calls to action.',
-      'Instead of waiting three to four weeks for physical shipping, studio scheduling, and creator reshoots, your brand receives ready-to-launch 9:16, 4:5, and 1:1 ad variations in 24 to 72 hours—allowing media buyers to test multiple hooks and problem-solution angles efficiently.',
+      'Short-form video ad performance lives or dies on creative velocity. As an AI UGC Video Ads Creator, I produce relatable, direct-response video advertisements featuring realistic AI presenters, structured opening hooks, natural product demonstrations, and clear calls to action.',
+      'Instead of waiting three to four weeks for physical shipping, studio scheduling, and creator reshoots, your brand receives first delivery within 24–48 hours after submitting project requirements and product assets—allowing your team to test multiple hooks and problem-solution angles efficiently.',
     ],
     featuresTitle: 'What Every AI UGC Ad Package Includes',
     features: [
@@ -83,12 +83,12 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
       {
         question: 'How fast can you deliver AI UGC video ads?',
         answer:
-          'Single-video starter concepts can be delivered within 24 hours, while multi-angle Growth and Pro batches typically deliver within 24 to 72 hours depending on revisions and script complexity.',
+          'First delivery within 24–48 hours—the timeline begins right after receiving your project requirements and product assets (product link, product photos, and target audience notes).',
       },
       {
         question: 'Can you test multiple hooks for the same product video?',
         answer:
-          'Yes. Growth and Pro packages include alternative opening hooks so your media buying team can split-test different first-3-second angles against the same core product demonstration.',
+          'Yes. Growth and Pro packages include alternative opening hooks so your creative team can split-test different first-3-second angles against the same core product demonstration.',
       },
       {
         question: 'Do I need to ship physical products to start?',
@@ -98,7 +98,7 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
       {
         question: 'Which markets and English accents do you support?',
         answer:
-          'Creatives are produced in natural international English tailored to buyers in the USA, UK, UAE, Canada, Australia, and European English-speaking markets.',
+          'Creatives are produced in natural international English tailored to buyers in the USA, UK, Canada, Australia, UAE, and European English-speaking markets.',
       },
     ],
     ctaHeadline: 'Need High-Converting AI UGC Video Ads for Your Store?',
@@ -129,11 +129,11 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
     h1: 'AI Spokesperson Video Ads for E-Commerce, SaaS & Agencies',
     lead: 'Articulate AI brand spokespersons delivering natural direct-to-camera product explainers, founder-style stories, and multi-market ad creatives with clean lip-sync and tailored personas.',
     internationalNote:
-      'Calibrated for international audiences across the USA, United Kingdom, United Arab Emirates, Canada, Australia, and Europe.',
+      'Calibrated for international audiences across the USA, United Kingdom, Canada, Australia, UAE, and Europe.',
     overviewTitle: 'Human-Style Brand Communication Without Studio Scheduling Delays',
     overviewParagraphs: [
       'Direct-to-camera spokesperson videos remain one of the most reliable creative structures for explaining complex offers, SaaS platforms, skincare routines, and consumer gadgets. When a presenter looks directly at the viewer and clearly articulates why a product solves a real problem, trust forms immediately.',
-      'As an AI Video Ad Creator, I pair realistic AI presenters with structured direct-response scripts, clean background staging, product B-roll cutaways, and crisp audio so your brand can launch spokesperson ads in days instead of months.',
+      'As an AI Video Ad Creator, I pair realistic AI presenters with structured direct-response scripts, clean background staging, product B-roll cutaways, and crisp audio so your brand gets first delivery within 24–48 hours after receiving project requirements and assets.',
     ],
     featuresTitle: 'Key Capabilities in AI Spokesperson Production',
     features: [
@@ -155,7 +155,7 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
       {
         title: 'Scriptwriting & CTA Optimization',
         description:
-          'Structured Hook -> Problem -> Solution -> Social Proof -> CTA messaging tailored to cold paid social traffic or landing page conversion.',
+          'Structured Hook -> Problem -> Solution -> Social Proof -> CTA messaging tailored to social video campaigns or landing page conversion.',
       },
     ],
     formats: [
@@ -179,7 +179,7 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
       {
         question: 'Are AI spokesperson videos suitable for Shopify stores and SaaS landing pages?',
         answer:
-          'Yes. Beyond paid social in 9:16 and 4:5, we can export crisp 16:9 widescreen versions designed specifically for hero website banners and product pages.',
+          'Yes. Beyond vertical 9:16 and 4:5 social video formats, we can export crisp 16:9 widescreen versions designed specifically for hero website banners and product pages.',
       },
       {
         question: 'Do you provide both captioned and clean versions?',
@@ -190,7 +190,7 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
     ctaHeadline: 'Launch Realistic AI Spokesperson Videos for Your Brand',
     ctaDescription:
       'Share your script talking points or let me write the full direct-response script tailored to your target audience.',
-    inquiryServiceKey: 'AI Spokesperson Ads',
+    inquiryServiceKey: 'AI Spokesperson Videos',
     relatedPages: [
       {
         label: 'AI UGC Video Ads',
@@ -215,11 +215,11 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
     h1: 'CGI Product Commercials & 3D Video Ads for Modern Brands',
     lead: 'High-impact cinematic CGI product commercials crafted with sculptural studio lighting, photorealistic materials, and dynamic camera choreography for product launches and luxury e-commerce.',
     internationalNote:
-      'Designed for ambitious beauty, fragrance, footwear, watch, and consumer tech brands across the USA, UK, UAE, Canada, Australia, and Europe.',
+      'Designed for ambitious beauty, fragrance, footwear, watch, and consumer tech brands across the USA, UK, Canada, Australia, UAE, and Europe.',
     overviewTitle: 'Studio-Grade Product Cinema Without Physical Set Construction',
     overviewParagraphs: [
       'When your product deserves elevated visual positioning—whether a luxury perfume bottle emerging from golden desert dunes, wireless audio pulsing in dark obsidian contrast, or performance footwear suspended mid-motion—CGI product commercials deliver immediate visual authority.',
-      'I craft 16:9 widescreen hero commercials and 9:16 vertical social cutdowns combining clean composition, bespoke sound design, and crisp 3D motion direction built for product launches, homepage banners, and Meta/YouTube campaigns.',
+      'I craft 16:9 widescreen hero commercials and 9:16 vertical social cutdowns combining clean composition, bespoke sound design, and crisp 3D motion direction—with first delivery within 24–48 hours after receiving project requirements and assets.',
     ],
     featuresTitle: 'What Sets Our CGI Product Ads Apart',
     features: [
@@ -268,15 +268,15 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
           'High-resolution product images from multiple angles, packaging label artwork, brand color guidelines, and any mood-board inspiration you want matched.',
       },
       {
-        question: 'How is CGI commercial pricing structured?',
+        question: 'How is CGI commercial pricing and delivery structured?',
         answer:
-          'Because CGI complexity varies by product geometry and scene environment, custom quotes can be discussed and negotiated directly based on duration, scenes, and deliverables.',
+          'Introductory CGI product packages start at $45 (Starter), $95 (Growth), and $179 (Pro), with first delivery within 24–48 hours after receiving project requirements and product photos. Custom multi-scene quotes can also be discussed directly.',
       },
     ],
     ctaHeadline: 'Commission a Cinematic CGI Product Commercial',
     ctaDescription:
       'Share your product photos and launch vision to receive a tailored production plan and flexible custom quote.',
-    inquiryServiceKey: 'CGI Product Commercials',
+    inquiryServiceKey: 'CGI Product Ads',
     relatedPages: [
       {
         label: 'AI UGC Video Ads',
@@ -301,7 +301,7 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
     h1: 'AI Video Ads for Beauty, Skincare & Fragrance Brands',
     lead: 'Sensory AI UGC testimonials, serum application demonstrations, and botanical CGI fragrance spots engineered for modern skincare, cosmetics, and personal care brands.',
     internationalNote:
-      'Tailored for high-growth beauty and skincare e-commerce brands in the United States, United Kingdom, UAE, Canada, Australia, and Europe.',
+      'Tailored for high-growth beauty and skincare e-commerce brands in the United States, United Kingdom, Canada, Australia, UAE, and Europe.',
     overviewTitle: 'Visual Proof, Texture & Relatable Routines That Sell Skincare Online',
     overviewParagraphs: [
       'Beauty shoppers buy with their eyes—they want to see texture absorption, realistic skin finish, effortless morning routines, and trustworthy creator explanations before adding a new serum or cleanser to cart.',
@@ -387,7 +387,7 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
     h1: 'AI Video Ads for Fashion, Footwear & Lifestyle Brands',
     lead: 'Dynamic apparel lookbooks, everyday fit-check UGC videos, and kinetic CGI footwear commercials built to showcase drape, styling versatility, and modern brand identity.',
     internationalNote:
-      'Crafted for apparel, streetwear, footwear, and lifestyle labels selling across the USA, UK, UAE, Canada, Australia, and Europe.',
+      'Crafted for apparel, streetwear, footwear, and lifestyle labels selling across the USA, UK, Canada, Australia, UAE, and Europe.',
     overviewTitle: 'Show Fit, Fabric & Motion Across Vertical Feeds',
     overviewParagraphs: [
       'Online fashion buyers hesitate when they cannot feel fabric weight or visualize how a garment drapes in real movement. Static product photography rarely conveys silhouette, versatility, or lifestyle context on its own.',
@@ -471,13 +471,13 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
     path: '/ai-commercial-videos',
     eyebrow: 'Service · AI Commercial Videos',
     h1: 'AI Commercial Videos & Multi-Scene Brand Films for E-Commerce',
-    lead: 'Polished multi-scene brand commercials combining AI presenters, lifestyle product storytelling, and 3D CGI visuals for Shopify product launches, YouTube pre-roll, and paid social campaigns.',
+    lead: 'Polished multi-scene brand commercials combining AI presenters, lifestyle product storytelling, and 3D CGI visuals for Shopify product launches, YouTube pre-roll, and social video campaigns.',
     internationalNote:
-      'Produced for growing e-commerce brands and agencies across the United States, United Kingdom, United Arab Emirates, Canada, Australia, and Europe with aligned time-zone collaboration.',
+      'Produced for growing e-commerce brands and agencies across the United States, United Kingdom, Canada, Australia, UAE, and Europe with aligned time-zone collaboration.',
     overviewTitle: 'Full-Story Brand Commercials Without Six-Figure Production Overhead',
     overviewParagraphs: [
       'When single-clip UGC tests are no longer enough for a flagship launch or homepage hero banner, brands need cohesive multi-scene storytelling that explains product value, demonstrates real usage, and elevates brand authority.',
-      'As an AI Video Ad Creator, I combine direct-to-camera AI talent, dynamic lifestyle scenes, voiceover narration, sound design, and CGI product reveals into structured 25 to 60 second brand commercials delivered in 3 to 8 days.',
+      'As an AI Video Ad Creator, I combine direct-to-camera AI talent, dynamic lifestyle scenes, voiceover narration, sound design, and CGI product reveals into structured 25 to 60 second brand commercials with first delivery within 24–48 hours after receiving project requirements and assets.',
     ],
     featuresTitle: 'Included in AI Commercial Video Production',
     features: [
@@ -494,12 +494,12 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
       {
         title: 'Widescreen Hero + Social Cutdowns',
         description:
-          'Exported across 16:9 widescreen (YouTube, Landing Pages, Pitch Decks) alongside native 9:16, 4:5, and 1:1 paid social cutdowns.',
+          'Exported across 16:9 widescreen (YouTube, Landing Pages, Pitch Decks) alongside native 9:16, 4:5, and 1:1 social video cutdowns.',
       },
       {
         title: 'Introductory Launch Packages ($79–$299)',
         description:
-          'Transparent launch tiers starting at $79 (Starter), $149 (Growth), and $299 (Premium) with 2–3 revisions and commercial usage rights.',
+          'Transparent launch tiers starting at $79 (Starter), $149 (Growth), and $299 (Premium) with 2–3 revisions, first delivery within 24–48 hours, and commercial usage rights.',
       },
     ],
     formats: [
@@ -513,7 +513,7 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
       {
         question: 'How does an AI Commercial Video differ from a standard AI UGC Video Ad?',
         answer:
-          'AI UGC ads focus on authentic single-creator social testimonials ($25–$99, 1–4 days), whereas AI Commercial Videos ($79–$299, 3–8 days) weave multiple scenes, storyboards, voiceover, lifestyle B-roll, and optional CGI product shots into a complete brand film.',
+          'AI UGC ads focus on authentic single-creator social testimonials ($25–$99), whereas AI Commercial Videos ($79–$299) weave multiple scenes, storyboards, voiceover, lifestyle B-roll, and optional CGI product shots into a complete brand film—both with first delivery within 24–48 hours after receiving requirements and assets.',
       },
       {
         question: 'Can I receive a 16:9 homepage commercial plus vertical Reels cutdowns together?',
@@ -523,12 +523,12 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
       {
         question: 'How long does production take for an AI Commercial Video?',
         answer:
-          'Realistic turnaround ranges from 3–4 days for Starter ($79), 4–6 days for Growth ($149), and 5–8 days for multi-cut Premium campaigns ($299), including 2–3 revision rounds.',
+          'First delivery is within 24–48 hours after receiving your project requirements and brand assets. Final turnaround accommodates any requested revision rounds (2–3 revisions included).',
       },
       {
-        question: 'Do you serve brands outside North America such as the UAE, UK, and Australia?',
+        question: 'Do you serve brands in the USA, UK, Canada, and Australia?',
         answer:
-          'Yes. Projects are coordinated directly across EST, GMT, GST, AEST, and CET timezones with localized voice accents for the United States, United Kingdom, UAE, Canada, Australia, and Europe.',
+          'Yes. Projects are coordinated directly across EST, GMT, AEST, GST, and CET timezones with localized voice accents for the United States, United Kingdom, Canada, Australia, UAE, and Europe.',
       },
     ],
     ctaHeadline: 'Launch a Multi-Scene AI Brand Commercial in Days',

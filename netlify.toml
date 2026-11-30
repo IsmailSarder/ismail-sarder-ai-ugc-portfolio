@@ -20,6 +20,9 @@
       Referrer-Policy = "strict-origin-when-cross-origin"
       Permissions-Policy = "camera=(), microphone=(), geolocation=()"
       Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
+      Cross-Origin-Opener-Policy = "same-origin"
+      X-Permitted-Cross-Domain-Policies = "none"
+      Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co; media-src 'self' blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
 
 [[headers]]
   for = "/assets/*"
@@ -48,3 +51,21 @@
     [headers.values]
       Content-Type = "text/plain; charset=utf-8"
       Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/admin"
+    [headers.values]
+      X-Robots-Tag = "noindex, nofollow"
+      Cache-Control = "no-store"
+
+[[headers]]
+  for = "/admin/*"
+    [headers.values]
+      X-Robots-Tag = "noindex, nofollow"
+      Cache-Control = "no-store"
+
+[[headers]]
+  for = "/404.html"
+    [headers.values]
+      X-Robots-Tag = "noindex, follow"
+

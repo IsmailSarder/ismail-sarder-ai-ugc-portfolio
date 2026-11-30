@@ -16,6 +16,12 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { submitProjectInquiry } from '../lib/supabase.ts';
+import {
+  checkRateLimit,
+  isSafeHttpUrl,
+  isValidEmail,
+  recordRateLimitFailure,
+} from '../lib/security.ts';
 
 export interface ContactRef {
   setService: (serviceName: string) => void;
@@ -36,6 +42,7 @@ interface FormErrors {
   name?: string;
   email?: string;
   brandName?: string;
+  websiteUrl?: string;
   message?: string;
 }
 
@@ -58,20 +65,20 @@ const PACKAGE_OPTIONS: PackageOption[] = [
     id: 'AI UGC Video Ads — Starter ($25)',
     category: 'AI UGC Video Ads',
     name: 'AI UGC Video Ads — Starter ($25)',
-    videos: '1 Video (15–20s) · 1–2 Days',
+    videos: '1 Video (15–20s) · 24–48h First Delivery',
     defaultBudget: '$25 (AI UGC Starter)',
     defaultCount: '1 Video',
-    defaultTimeline: '1–2 Days (AI UGC Express)',
+    defaultTimeline: 'First Delivery Within 24–48 Hours',
     defaultService: 'AI UGC Video Ads',
   },
   {
     id: 'AI UGC Video Ads — Growth ($55)',
     category: 'AI UGC Video Ads',
     name: 'AI UGC Video Ads — Growth ($55)',
-    videos: '2 Videos (20–30s) · 2–3 Days',
+    videos: '2 Videos (20–30s) · 24–48h First Delivery',
     defaultBudget: '$55 (AI UGC Growth)',
     defaultCount: '2 Videos',
-    defaultTimeline: '2–3 Days',
+    defaultTimeline: 'First Delivery Within 24–48 Hours',
     defaultService: 'AI UGC Video Ads',
     isPopular: true,
   },
@@ -79,10 +86,10 @@ const PACKAGE_OPTIONS: PackageOption[] = [
     id: 'AI UGC Video Ads — Pro ($99)',
     category: 'AI UGC Video Ads',
     name: 'AI UGC Video Ads — Pro ($99)',
-    videos: '4 Videos (4 Angles) · 3–4 Days',
+    videos: '4 Videos (4 Angles) · 24–48h First Delivery',
     defaultBudget: '$99 (AI UGC Pro)',
     defaultCount: '4 Videos',
-    defaultTimeline: '3–5 Days',
+    defaultTimeline: 'First Delivery Within 24–48 Hours',
     defaultService: 'AI UGC Video Ads',
   },
   // AI CGI Product Ads
@@ -90,52 +97,52 @@ const PACKAGE_OPTIONS: PackageOption[] = [
     id: 'AI CGI Product Ads — Starter ($45)',
     category: 'AI CGI Product Ads',
     name: 'AI CGI Product Ads — Starter ($45)',
-    videos: '1 CGI Ad (12–18s) · 2–3 Days',
+    videos: '1 CGI Ad (12–18s) · 24–48h First Delivery',
     defaultBudget: '$45 (CGI Starter)',
     defaultCount: '1 Video',
-    defaultTimeline: '2–3 Days',
-    defaultService: 'CGI Product Commercials',
+    defaultTimeline: 'First Delivery Within 24–48 Hours',
+    defaultService: 'CGI Product Ads',
   },
   {
     id: 'AI CGI Product Ads — Growth ($95)',
     category: 'AI CGI Product Ads',
     name: 'AI CGI Product Ads — Growth ($95)',
-    videos: '2 CGI Spots (15–25s) · 3–5 Days',
+    videos: '2 CGI Spots (15–25s) · 24–48h First Delivery',
     defaultBudget: '$95 (CGI Growth)',
     defaultCount: '2 Videos',
-    defaultTimeline: '3–5 Days',
-    defaultService: 'CGI Product Commercials',
+    defaultTimeline: 'First Delivery Within 24–48 Hours',
+    defaultService: 'CGI Product Ads',
     isPopular: true,
   },
   {
     id: 'AI CGI Product Ads — Pro ($179)',
     category: 'AI CGI Product Ads',
     name: 'AI CGI Product Ads — Pro ($179)',
-    videos: '4 CGI Variations · 5–7 Days',
+    videos: '4 CGI Variations · 24–48h First Delivery',
     defaultBudget: '$179 (CGI Pro)',
     defaultCount: '4 Videos',
-    defaultTimeline: '5–7 Days',
-    defaultService: 'CGI Product Commercials',
+    defaultTimeline: 'First Delivery Within 24–48 Hours',
+    defaultService: 'CGI Product Ads',
   },
   // AI Commercial Videos
   {
     id: 'AI Commercial Videos — Starter ($79)',
     category: 'AI Commercial Videos',
     name: 'AI Commercial Videos — Starter ($79)',
-    videos: '1 Commercial (25–35s) · 3–4 Days',
+    videos: '1 Commercial (25–35s) · 24–48h First Delivery',
     defaultBudget: '$79 (Commercial Starter)',
     defaultCount: '1 Video',
-    defaultTimeline: '3–5 Days',
+    defaultTimeline: 'First Delivery Within 24–48 Hours',
     defaultService: 'AI Commercial Videos',
   },
   {
     id: 'AI Commercial Videos — Growth ($149)',
     category: 'AI Commercial Videos',
     name: 'AI Commercial Videos — Growth ($149)',
-    videos: '2 Commercials (30–45s) · 4–6 Days',
+    videos: '2 Commercials (30–45s) · 24–48h First Delivery',
     defaultBudget: '$149 (Commercial Growth)',
     defaultCount: '2 Videos',
-    defaultTimeline: '4–6 Days',
+    defaultTimeline: 'First Delivery Within 24–48 Hours',
     defaultService: 'AI Commercial Videos',
     isPopular: true,
   },
@@ -143,10 +150,10 @@ const PACKAGE_OPTIONS: PackageOption[] = [
     id: 'AI Commercial Videos — Premium ($299)',
     category: 'AI Commercial Videos',
     name: 'AI Commercial Videos — Premium ($299)',
-    videos: '4 Campaign Commercials · 5–8 Days',
+    videos: '4 Campaign Commercials · 24–48h First Delivery',
     defaultBudget: '$299 (Commercial Premium)',
     defaultCount: '4 Videos',
-    defaultTimeline: '5–8 Days',
+    defaultTimeline: 'First Delivery Within 24–48 Hours',
     defaultService: 'AI Commercial Videos',
   },
   // Custom Package
@@ -157,7 +164,7 @@ const PACKAGE_OPTIONS: PackageOption[] = [
     videos: 'Tailored Quantity, Scope & Budget',
     defaultBudget: 'Custom / Open to Negotiation',
     defaultCount: 'Custom Batch',
-    defaultTimeline: 'Flexible Timeline',
+    defaultTimeline: 'First Delivery Within 24–48 Hours',
     defaultService: 'AI UGC Video Ads',
     isNegotiation: true,
   },
@@ -172,7 +179,7 @@ export const Contact = forwardRef<ContactRef, ContactProps>(
       websiteUrl: '',
       selectedPackage: 'AI UGC Video Ads — Growth ($55)',
       videoCount: '2 Videos',
-      timeline: '2–3 Days',
+      timeline: 'First Delivery Within 24–48 Hours',
       budget: '$55 (AI UGC Growth)',
       customBudget: '',
       isNegotiation: false,
@@ -187,6 +194,7 @@ export const Contact = forwardRef<ContactRef, ContactProps>(
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [submissionError, setSubmissionError] = useState<string | null>(null);
+    const [botTrap, setBotTrap] = useState('');
 
     useImperativeHandle(ref, () => ({
       setService: (serviceName: string) => {
@@ -271,12 +279,9 @@ export const Contact = forwardRef<ContactRef, ContactProps>(
     ];
 
     const timelineOptions = [
-      '1–2 Days (AI UGC Express)',
-      '2–3 Days',
-      '3–5 Days',
-      '4–6 Days',
-      '5–8 Days',
-      'Flexible Timeline',
+      'First Delivery Within 24–48 Hours',
+      'Standard Batch Schedule (Starts After Assets)',
+      'Flexible / Monthly Retainer',
     ];
 
     const budgetOptions = [
@@ -303,12 +308,12 @@ export const Contact = forwardRef<ContactRef, ContactProps>(
 
     const availableServices = [
       'AI UGC Video Ads',
-      'CGI Product Commercials',
-      'AI Commercial Videos',
+      'CGI Product Ads',
       'AI Spokesperson Videos',
-      'AI Product Demonstration Videos',
+      'AI Commercial Videos',
       'Beauty & Skincare Ads',
       'Fashion & Gadget Ads',
+      'Product Demo Videos',
       'Ad Hooks & Scriptwriting',
     ];
 
@@ -362,15 +367,18 @@ export const Contact = forwardRef<ContactRef, ContactProps>(
         newErrors.name = 'Please provide your name';
       }
 
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!formData.email.trim()) {
         newErrors.email = 'Please provide your work email';
-      } else if (!emailRegex.test(formData.email.trim())) {
+      } else if (!isValidEmail(formData.email)) {
         newErrors.email = 'Please enter a valid email address';
       }
 
       if (!formData.brandName.trim()) {
         newErrors.brandName = 'Please provide your brand or company name';
+      }
+
+      if (formData.websiteUrl.trim() && !isSafeHttpUrl(formData.websiteUrl.trim())) {
+        newErrors.websiteUrl = 'Please enter a valid URL starting with http:// or https://';
       }
 
       if (!formData.message.trim() || formData.message.trim().length < 10) {
@@ -395,12 +403,28 @@ export const Contact = forwardRef<ContactRef, ContactProps>(
     const handleSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
       setSubmissionError(null);
+
+      // Silently discard automated honeypot submissions
+      if (botTrap.trim().length > 0) {
+        setIsSubmitted(true);
+        return;
+      }
+
+      const rateCheck = checkRateLimit('contact_inquiry', 5 * 60 * 1000);
+      if (!rateCheck.allowed) {
+        setSubmissionError(
+          `Please wait ${rateCheck.retryAfterSeconds}s before submitting another project brief.`
+        );
+        return;
+      }
+
       if (!validateForm()) return;
 
       setIsSubmitting(true);
       const effectiveBudget = getEffectiveBudget();
 
       try {
+        recordRateLimitFailure('contact_inquiry', 5, 5 * 60 * 1000, 60 * 1000);
         const result = await submitProjectInquiry({
           name: formData.name.trim(),
           email: formData.email.trim(),
@@ -447,7 +471,7 @@ export const Contact = forwardRef<ContactRef, ContactProps>(
         websiteUrl: '',
         selectedPackage: 'AI UGC Video Ads — Growth ($55)',
         videoCount: '2 Videos',
-        timeline: '2–3 Days',
+        timeline: 'First Delivery Within 24–48 Hours',
         budget: '$55 (AI UGC Growth)',
         customBudget: '',
         isNegotiation: false,
@@ -526,7 +550,9 @@ export const Contact = forwardRef<ContactRef, ContactProps>(
               Ready to launch AI UGC, CGI or commercial video ads?
             </h2>
             <p className={`text-xs sm:text-base leading-relaxed mb-5 ${mutedText}`}>
-              Select your service package below or request a tailored custom quote, and receive a response directly within 6 hours.
+              Select your video ad package below or request a tailored custom quote.{' '}
+              <strong className={headingText}>First delivery within 24–48 hours</strong>{' '}
+              once your project requirements and product assets are received.
             </p>
             <a
               href="#contact-form-panel"
@@ -758,6 +784,19 @@ export const Contact = forwardRef<ContactRef, ContactProps>(
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} noValidate className="space-y-6">
+                    {/* Invisible anti-bot honeypot field */}
+                    <div aria-hidden="true" className="hidden">
+                      <label htmlFor="contact-company-ext">Leave blank</label>
+                      <input
+                        id="contact-company-ext"
+                        type="text"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={botTrap}
+                        onChange={(e) => setBotTrap(e.target.value)}
+                      />
+                    </div>
+
                     {/* Form Header */}
                     <div className={`border-b ${dividerBorder} pb-4`}>
                       <h3 className={`text-lg sm:text-xl font-bold font-heading ${headingText}`}>
@@ -951,6 +990,9 @@ export const Contact = forwardRef<ContactRef, ContactProps>(
                             </option>
                           ))}
                         </select>
+                        <p className={`text-[10px] mt-1 ${mutedText}`}>
+                          Clock starts after receiving project requirements &amp; brand assets.
+                        </p>
                       </div>
                     </div>
 
@@ -1102,10 +1144,24 @@ export const Contact = forwardRef<ContactRef, ContactProps>(
                           id="contact-website"
                           type="url"
                           value={formData.websiteUrl}
-                          onChange={(e) => setFormData({ ...formData, websiteUrl: e.target.value })}
+                          onChange={(e) => {
+                            setFormData({ ...formData, websiteUrl: e.target.value });
+                            if (errors.websiteUrl) setErrors({ ...errors, websiteUrl: undefined });
+                          }}
                           placeholder="https://yourbrand.com"
-                          className={`w-full px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm focus:outline-none transition-colors ${inputBorderClass}`}
+                          className={`w-full px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm focus:outline-none transition-colors ${
+                            errors.websiteUrl
+                              ? studioMode
+                                ? 'bg-[#050508]/80 text-[#F8FAFC] border-rose-500 focus:border-rose-500'
+                                : 'bg-[#111514] text-[#F5F5F0] border-rose-500 focus:border-rose-500'
+                              : inputBorderClass
+                          }`}
                         />
+                        {errors.websiteUrl && (
+                          <p className="text-[11px] text-rose-400 mt-1 flex items-center gap-1">
+                            <AlertCircle className="w-3 h-3" /> {errors.websiteUrl}
+                          </p>
+                        )}
                       </div>
                     </div>
 

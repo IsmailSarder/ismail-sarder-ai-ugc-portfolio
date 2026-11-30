@@ -44,21 +44,40 @@ CREATE INDEX IF NOT EXISTS idx_inquiries_status ON public.project_inquiries (sta
 -- Enable RLS on the inquiries table
 ALTER TABLE public.project_inquiries ENABLE ROW LEVEL SECURITY;
 
--- Policy A: Allow public anonymous visitors to submit new inquiries (INSERT)
+-- Policy A: Allow public anonymous visitors to submit validated inquiries (INSERT)
 DROP POLICY IF EXISTS "Allow anonymous visitors to insert inquiries" ON public.project_inquiries;
 CREATE POLICY "Allow anonymous visitors to insert inquiries"
 ON public.project_inquiries
 FOR INSERT
 TO anon, authenticated
-WITH CHECK (true);
+WITH CHECK (
+    length(trim(name)) BETWEEN 1 AND 120
+    AND length(trim(email)) BETWEEN 4 AND 254
+    AND trim(email) ~* '^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$'
+    AND length(trim(brand_name)) BETWEEN 1 AND 150
+    AND length(trim(message)) BETWEEN 10 AND 5000
+    AND (coalesce(trim(website_url), '') = '' OR trim(website_url) ~* '^https?://')
+    AND coalesce(status, 'new') = 'new'
+);
 
--- Admin UUID verification helper (replace with your Supabase Auth User UUID)
+-- Studio owner verification helper (hardened search_path + confirmed email)
 CREATE OR REPLACE FUNCTION public.is_studio_admin()
 RETURNS BOOLEAN AS $$
-  SELECT auth.uid() = '00000000-0000-0000-0000-000000000000'::uuid;
-$$ LANGUAGE sql STABLE SECURITY DEFINER;
+  SELECT
+    auth.uid() IS NOT NULL
+    AND EXISTS (
+      SELECT 1
+      FROM auth.users u
+      WHERE u.id = auth.uid()
+        AND lower(u.email) = 'hossenmeismail@gmail.com'
+        AND u.email_confirmed_at IS NOT NULL
+    );
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, auth, pg_temp;
 
--- Policy B: Allow only Admin UUID to read inquiries (SELECT)
+REVOKE ALL ON FUNCTION public.is_studio_admin() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_studio_admin() TO authenticated, anon;
+
+-- Policy B: Allow only Owner to read inquiries (SELECT)
 DROP POLICY IF EXISTS "Allow authenticated studio owner to read inquiries" ON public.project_inquiries;
 CREATE POLICY "Allow authenticated studio owner to read inquiries"
 ON public.project_inquiries
@@ -66,7 +85,7 @@ FOR SELECT
 TO authenticated
 USING (public.is_studio_admin());
 
--- Policy C: Allow only Admin UUID to update inquiry status (UPDATE)
+-- Policy C: Allow only Owner to update inquiry status (UPDATE)
 DROP POLICY IF EXISTS "Allow authenticated studio owner to update inquiries" ON public.project_inquiries;
 CREATE POLICY "Allow authenticated studio owner to update inquiries"
 ON public.project_inquiries
@@ -75,7 +94,7 @@ TO authenticated
 USING (public.is_studio_admin())
 WITH CHECK (public.is_studio_admin());
 
--- Policy D: Allow only Admin UUID to delete inquiries (DELETE)
+-- Policy D: Allow only Owner to delete inquiries (DELETE)
 DROP POLICY IF EXISTS "Allow authenticated studio owner to delete inquiries" ON public.project_inquiries;
 CREATE POLICY "Allow authenticated studio owner to delete inquiries"
 ON public.project_inquiries
@@ -100,23 +119,27 @@ CREATE TABLE IF NOT EXISTS public.dynamic_portfolio_projects (
     angle TEXT NOT NULL,
     overview TEXT NOT NULL,
     is_concept BOOLEAN NOT NULL DEFAULT true,
+    is_published BOOLEAN NOT NULL DEFAULT true,
     target_market TEXT NOT NULL DEFAULT 'USA & United Kingdom',
     key_features TEXT[] DEFAULT '{}',
     sort_order INT DEFAULT 0
 );
 
+ALTER TABLE public.dynamic_portfolio_projects
+    ADD COLUMN IF NOT EXISTS is_published BOOLEAN NOT NULL DEFAULT true;
+
 -- Enable RLS for portfolio
 ALTER TABLE public.dynamic_portfolio_projects ENABLE ROW LEVEL SECURITY;
 
--- Allow public read access to active portfolio items
+-- Allow public read access strictly to published portfolio items
 DROP POLICY IF EXISTS "Allow public read access to portfolio items" ON public.dynamic_portfolio_projects;
 CREATE POLICY "Allow public read access to portfolio items"
 ON public.dynamic_portfolio_projects
 FOR SELECT
 TO anon, authenticated
-USING (true);
+USING (is_published = true);
 
--- Allow only Admin UUID to modify portfolio items
+-- Allow only Owner to view all & modify portfolio items
 DROP POLICY IF EXISTS "Allow studio owner full access to portfolio items" ON public.dynamic_portfolio_projects;
 CREATE POLICY "Allow studio owner full access to portfolio items"
 ON public.dynamic_portfolio_projects
