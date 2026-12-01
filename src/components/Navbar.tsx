@@ -12,6 +12,7 @@ interface NavbarProps {
 
 const SERVICE_SUBLINKS = [
   { label: 'AI UGC Video Ads', path: '/ai-ugc-video-ads' },
+  { label: 'AI UGC Ads for Shopify', path: '/ai-ugc-ads-for-shopify' },
   { label: 'AI Spokesperson Videos', path: '/ai-spokesperson-videos' },
   { label: 'CGI Product Ads', path: '/cgi-product-ads' },
   { label: 'AI Commercial Videos', path: '/ai-commercial-videos' },
@@ -64,8 +65,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   const navLinks = [
     { label: 'Home', path: '/', hash: '' },
     { label: 'Portfolio', path: '/portfolio', hash: '' },
-    { label: 'Pricing', path: '/', hash: 'pricing' },
+    { label: 'Pricing', path: '/pricing', hash: '' },
     { label: 'About', path: '/about', hash: '' },
+    { label: 'Blog', path: '/blog', hash: '' },
     { label: 'FAQ', path: '/', hash: 'faq' },
     { label: 'Contact', path: '/contact', hash: '' },
   ];
@@ -209,7 +211,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
 
               {navLinks.slice(2).map((link) => {
-                const isActive = !link.hash && normalizedCurrent === link.path;
+                const isActive =
+                  !link.hash &&
+                  (normalizedCurrent === link.path ||
+                    (link.path === '/blog' && normalizedCurrent.startsWith('/blog/')));
                 return (
                   <a
                     key={link.label}

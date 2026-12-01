@@ -192,8 +192,8 @@ export const About: React.FC<AboutProps> = ({ onOpenInquiry, studioMode = false 
                   <dd className={`font-mono ${studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'}`}>9:16, 4:5, 1:1, 16:9, 3:4, 4:3</dd>
                 </div>
                 <div className={`flex justify-between gap-2 border-b pb-1.5 ${studioMode ? 'border-white/10' : 'border-[#2A332B]/60'}`}>
-                  <dt className={studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}>First Delivery</dt>
-                  <dd className={`font-mono font-semibold ${studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'}`}>Within 24–48 Hours*</dd>
+                  <dt className={studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}>Turnaround</dt>
+                  <dd className={`font-mono font-semibold ${studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'}`}>Fast Delivery*</dd>
                 </div>
                 <div className={`pt-0.5 text-[11px] leading-relaxed ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>
                   *Timeline starts after receiving project requirements &amp; product assets. Public case studies are explicitly labeled{' '}

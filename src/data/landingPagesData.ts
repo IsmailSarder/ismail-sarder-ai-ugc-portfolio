@@ -39,37 +39,37 @@ export interface ServiceLandingPageContent {
 export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = {
   '/ai-ugc-video-ads': {
     path: '/ai-ugc-video-ads',
-    eyebrow: 'Service · AI UGC Video Ads',
-    h1: 'AI UGC Video Ads Creator for E-Commerce & DTC Brands',
-    lead: 'Scroll-stopping AI UGC video ads scripted, produced, and formatted for TikTok, Instagram Reels, and Meta Ads without shipping inventory or waiting weeks for traditional creator turnarounds.',
+    eyebrow: 'Service · Hire an AI UGC Creator',
+    h1: 'Hire an AI UGC Creator for Direct-Response Video Ads',
+    lead: 'Hire an AI UGC creator to turn your product link and photos into scripted, voice-acted TikTok, Instagram Reels, and Meta video ads using AI-generated creators. Skip inventory shipping delays and retainer fees—introductory packages start at $25 with first delivery within 24–48 hours after receiving assets.',
     internationalNote:
       'Built for e-commerce and DTC marketing teams operating in the United States, United Kingdom, Canada, Australia, UAE, and Europe.',
-    overviewTitle: 'Native Social Creative Built to Hold Attention in the First 3 Seconds',
+    overviewTitle: 'Done-For-You Scripting, AI Creators & Multi-Hook Creative Velocity',
     overviewParagraphs: [
-      'Short-form video ad performance lives or dies on creative velocity. As an AI UGC Video Ads Creator, I produce relatable, direct-response video advertisements featuring realistic AI presenters, structured opening hooks, natural product demonstrations, and clear calls to action.',
-      'Instead of waiting three to four weeks for physical shipping, studio scheduling, and creator reshoots, your brand receives first delivery within 24–48 hours after submitting project requirements and product assets—allowing your team to test multiple hooks and problem-solution angles efficiently.',
+      'Hiring traditional creators individually means vetting freelancers, mailing physical products, chasing schedules, and negotiating licensing fees. When you hire an AI UGC creator studio, one structured workflow covers conversion scriptwriting, AI-generated presenter casting, regional English voiceover, product visuals, and kinetic captions cleanly.',
+      'AI UGC vs Traditional UGC — Cost: Traditional UGC usually costs more per video and adds product shipping, while AI UGC packages start at $25 (Growth $55, Pro $99). Production speed: Turnaround takes days instead of courier cycles. Revisions: Every package includes 1–2 revision rounds without reshoots. Scalability: Easily spin up new hooks, accents, and SKU angles. Always check the latest Meta and TikTok AI-content and advertising policies before publishing.',
     ],
-    featuresTitle: 'What Every AI UGC Ad Package Includes',
+    featuresTitle: 'What You Get When You Hire This AI UGC Studio',
     features: [
       {
         title: 'Direct-Response Hook & Script Strategy',
         description:
-          'Opening lines engineered around buyer pain points, tactile product moments, or contrarian curiosity to earn the first 3 seconds of watch time.',
+          'Opening lines built around real buyer objections, tactile moments, or curiosity triggers to earn attention in the first three seconds.',
       },
       {
-        title: 'Realistic Creator Pacing & Captions',
+        title: 'AI-Generated Creators & Regional Voices',
         description:
-          'Natural delivery paired with clean kinetic captions designed for both sound-on TikTok feeds and sound-off Meta mobile placements.',
+          'Natural presenter pacing paired with US, UK, Canadian, Australian, or neutral English delivery and clean captions for sound-off feeds.',
       },
       {
         title: 'Multi-Ratio Social Formatting',
         description:
-          'Clean MP4 exports formatted for 9:16 (Reels/TikTok/Shorts), 4:5 (Instagram/Facebook Feed), and 1:1 square placements with safe-zone protection.',
+          'Ready-to-upload MP4 files formatted for 9:16 (TikTok, Reels, Shorts), 4:5 (Meta Feed), and 1:1 square placements with safe-zone protection.',
       },
       {
-        title: 'Full Commercial Ad Usage Rights',
+        title: 'Transparent Packages & Commercial Rights',
         description:
-          'Every delivered creative includes full paid media rights across Meta, TikTok, Google, and your online storefront with zero recurring royalties.',
+          'Introductory pricing ($25 Starter, $55 Growth, $99 Pro) or custom batch quotes include full paid-social usage rights with zero recurring royalties.',
       },
     ],
     formats: [
@@ -81,45 +81,50 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
     portfolioCategoryLabel: 'Featured AI UGC Video Ad Examples',
     faqs: [
       {
-        question: 'How fast can you deliver AI UGC video ads?',
+        question: 'What happens when I hire an AI UGC creator instead of a traditional freelancer?',
         answer:
-          'First delivery within 24–48 hours—the timeline begins right after receiving your project requirements and product assets (product link, product photos, and target audience notes).',
+          'Instead of shipping physical products and waiting weeks for filming, you send your product URL, high-resolution photos, and target customer notes. Using AI-generated creators, natural voice delivery, and product B-roll editing, we write the script, produce the presenter segments, add captions, and deliver launch-ready MP4 videos.',
       },
       {
-        question: 'Can you test multiple hooks for the same product video?',
+        question: 'How do AI UGC and traditional UGC compare on cost, speed, revisions, and scale?',
         answer:
-          'Yes. Growth and Pro packages include alternative opening hooks so your creative team can split-test different first-3-second angles against the same core product demonstration.',
+          'Traditional creator fees add up fast when testing multiple hooks, and reshoots require new bookings. With AI UGC starting at $25 (Starter), $55 (Growth), and $99 (Pro), brands keep per-video costs predictable, receive rapid turnaround, get 1–2 revision rounds, and scale variations across SKUs.',
       },
       {
-        question: 'Do I need to ship physical products to start?',
+        question: 'Should brands review Meta and TikTok rules before running AI UGC ads?',
         answer:
-          'No shipping is required. Share your product link, high-resolution product photos, packaging angles, and target audience notes to begin production immediately.',
+          'Yes. Because realistic AI-generated creators and synthetic voiceovers are used throughout production, every advertiser should check the latest Meta and TikTok AI-content disclosure rules and advertising policies prior to publishing campaigns, and verify that visual claims accurately reflect your real shipped product.',
       },
       {
-        question: 'Which markets and English accents do you support?',
+        question: 'Do I need to mail physical product samples to start production?',
         answer:
-          'Creatives are produced in natural international English tailored to buyers in the USA, UK, Canada, Australia, UAE, and European English-speaking markets.',
+          'No physical shipping is needed. Simply share your store or product link, clear front-and-side product photos, packaging graphics, and key customer benefits or objections. Working directly from digital brand assets removes courier wait times for brands in the USA, UK, Canada, Australia, UAE, and Europe.',
+      },
+      {
+        question: 'Can I test multiple opening hooks before scaling winning concepts?',
+        answer:
+          'Yes. Our Growth ($55) tier includes two complete videos with two opening hook options each, while Pro ($99) delivers four distinct creative angles with two hooks apiece. This lets media buyers test different first-three-second openers against the same core product demonstration across ad sets.',
+      },
+      {
+        question: 'Do packages include commercial rights and custom volume negotiation?',
+        answer:
+          'Every package includes full commercial advertising rights for TikTok, Meta, Instagram Reels, YouTube Shorts, and storefront product pages with zero ongoing licensing fees or royalties. For multi-SKU product catalogs or monthly creative retainers, custom volume bundles and pricing can be negotiated directly.',
       },
     ],
-    ctaHeadline: 'Need High-Converting AI UGC Video Ads for Your Store?',
+    ctaHeadline: 'Ready to Hire an AI UGC Creator for Your Next Batch?',
     ctaDescription:
-      'Start with an introductory $25 test concept for the first 3–5 clients or request a custom multi-hook testing batch tailored to your ad account.',
+      'Start with a $25 Starter test video for our first 3–5 introductory clients or request a tailored multi-hook testing bundle.',
     inquiryServiceKey: 'AI UGC Video Ads',
     relatedPages: [
       {
+        label: 'AI UGC Ads for Skincare Brands',
+        path: '/beauty-video-ads',
+        summary: 'Routine hooks and sensory product visuals for beauty and skincare stores.',
+      },
+      {
         label: 'AI Spokesperson Videos',
         path: '/ai-spokesperson-videos',
-        summary: 'Direct-to-camera AI brand presenters and explainers.',
-      },
-      {
-        label: 'Beauty Video Ads',
-        path: '/beauty-video-ads',
-        summary: 'Routine hooks and sensory visuals for skincare and cosmetics.',
-      },
-      {
-        label: 'Full Video Portfolio',
-        path: '/portfolio',
-        summary: 'Browse all AI UGC and CGI commercial case studies.',
+        summary: 'Direct-to-camera AI brand presenters and product explainers.',
       },
     ],
   },
@@ -211,37 +216,37 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
   },
   '/cgi-product-ads': {
     path: '/cgi-product-ads',
-    eyebrow: 'Service · CGI Product Commercials',
-    h1: 'CGI Product Commercials & 3D Video Ads for Modern Brands',
-    lead: 'High-impact cinematic CGI product commercials crafted with sculptural studio lighting, photorealistic materials, and dynamic camera choreography for product launches and luxury e-commerce.',
+    eyebrow: 'Service · CGI Perfume Commercial & 3D Product Video Ads',
+    h1: 'CGI Perfume Commercials & 3D Product Video Ads for Brands',
+    lead: 'Cinematic CGI perfume commercials and 3D product video ads turn bottle photography, sneakers, and tech hardware into macro shots, liquid dynamics, and sculpted studio lighting. Packages start at $45 with first delivery within 24–48 hours after receiving product assets, no physical studio required.',
     internationalNote:
       'Designed for ambitious beauty, fragrance, footwear, watch, and consumer tech brands across the USA, UK, Canada, Australia, UAE, and Europe.',
-    overviewTitle: 'Studio-Grade Product Cinema Without Physical Set Construction',
+    overviewTitle: 'Macro Detail, Liquid Dynamics & Light Direction Without Physical Set Costs',
     overviewParagraphs: [
-      'When your product deserves elevated visual positioning—whether a luxury perfume bottle emerging from golden desert dunes, wireless audio pulsing in dark obsidian contrast, or performance footwear suspended mid-motion—CGI product commercials deliver immediate visual authority.',
-      'I craft 16:9 widescreen hero commercials and 9:16 vertical social cutdowns combining clean composition, bespoke sound design, and crisp 3D motion direction—with first delivery within 24–48 hours after receiving project requirements and assets.',
+      'Luxury fragrance bottles, athletic sneakers, watches, and consumer electronics demand visual precision that tabletop filming struggles to match on a modest budget. Our 3D product video ads combine sculpted lighting contrast, glass reflections, botanical and liquid effects, and bass-synced motion to turn clean product photography into cinematic brand spots.',
+      'AI & CGI Video Production vs Traditional Shoots — Cost: Physical high-speed macro shoots with liquid rigs typically require higher studio budgets and crew scheduling, whereas introductory CGI packages start at $45 (Growth $95, Pro $179). Production speed: Digital production skips set building and shipping. Revisions: Lighting, SFX, and pacing adjust smoothly across 1–2 revision rounds. Scalability: Easily pair 3D product hooks with AI-generated creators across multiple ratios. Check Meta and TikTok AI-content policies before launching.',
     ],
-    featuresTitle: 'What Sets Our CGI Product Ads Apart',
+    featuresTitle: 'What Sets Our 3D Product Video Ads Apart',
     features: [
       {
-        title: 'Photorealistic Material & Lighting Direction',
+        title: 'CGI Perfume & Glass Macro Cinema',
         description:
-          'Focused attention to glass reflections, metallic finishes, botanical elements, and tactile surfaces that elevate perceived brand value.',
+          'Refractive glass highlights, botanical petals, mist ripples, and sharp packaging branding engineered for fragrance and luxury skincare launches.',
       },
       {
-        title: 'Dynamic Camera Choreography & Sound Design',
+        title: '3D Sneaker & Hardware Choreography',
         description:
-          'Smooth orbital reveals, macro detail sweeps, and bass-synced transitions paired with custom SFX and cinematic pacing.',
+          'Smooth orbital camera sweeps and surface-texture close-ups synced with custom SFX for footwear, watches, and consumer tech gear.',
       },
       {
         title: 'Widescreen 16:9 & Social 9:16 Masters',
         description:
-          'Produced cleanly for both widescreen YouTube/website hero headers and vertical Instagram Reels or TikTok launch teasers.',
+          'Formatted cleanly for storefront hero banners and YouTube spots as well as vertical Reels and TikTok launch teasers.',
       },
       {
-        title: 'Flexible Custom Scope & Pricing',
+        title: 'Hybrid CGI + AI-Generated Creator Bundles',
         description:
-          'Commission a focused 15–25 second product reveal or pair a CGI commercial with AI UGC ad variations for full-funnel launch coverage.',
+          'Combine striking 3D visual reveals ($45–$179) with relatable AI-generated creator product explanations ($25–$99) for complete campaign coverage.',
       },
     ],
     formats: [
@@ -253,81 +258,86 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
     portfolioCategoryLabel: 'Featured CGI Product Commercials',
     faqs: [
       {
-        question: 'Which product categories work best for CGI product commercials?',
+        question: 'What assets are needed to produce a CGI perfume commercial or 3D spot?',
         answer:
-          'Perfumes and fragrances, skincare bottles, athletic sneakers, watches, consumer headphones, minimalist tech hardware, and luxury packaged goods shine in CGI environments.',
+          'Share high-resolution product photos from front, side, and top angles alongside label artwork, brand typography, color hex codes, and visual mood references. Clear source images help us keep bottle proportions, glass reflections, metallic caps, and packaging details accurate throughout every 3D camera sweep.',
       },
       {
-        question: 'Can you deliver both 16:9 horizontal and 9:16 vertical versions?',
+        question: 'How do 3D product video ads compare with physical studio shoots on cost and speed?',
         answer:
-          'Yes. Many brands pair a 16:9 hero commercial for their Shopify homepage or YouTube campaign with a 9:16 vertical version formatted for Instagram Reels and TikTok.',
+          'Physical tabletop commercials require macro lenses, lighting crews, prop sourcing, and liquid rigs that raise production costs and extend launch timelines. Digital 3D product video ads start at $45–$179, eliminate physical shipping, support 1–2 digital revision rounds, and scale quickly across ad ratios.',
       },
       {
-        question: 'What assets do you need from our brand to create a CGI commercial?',
+        question: 'Can brands combine a CGI reveal with AI-generated creators in one ad?',
         answer:
-          'High-resolution product images from multiple angles, packaging label artwork, brand color guidelines, and any mood-board inspiration you want matched.',
+          'Yes. Many beauty and e-commerce teams open a social creative with a sculptural 3D bottle or sneaker hook and transition cleanly into AI-generated creators explaining everyday benefits. Pairing CGI visuals with UGC commentary connects top-of-funnel visual stopping power with clear product positioning.',
       },
       {
-        question: 'How is CGI commercial pricing and delivery structured?',
+        question: 'Which product categories look sharpest in 3D CGI commercials?',
         answer:
-          'Introductory CGI product packages start at $45 (Starter), $95 (Growth), and $179 (Pro), with first delivery within 24–48 hours after receiving project requirements and product photos. Custom multi-scene quotes can also be discussed directly.',
+          'Luxury fragrances, skincare serum dropper bottles, minimalist wristwatches, athletic footwear, wireless headphones, and anodized consumer electronics respond best to 3D lighting direction. Glass caustics, brushed aluminum, sculpted soles, and liquid splashes gain striking visual depth against dark obsidian or atmospheric studio environments.',
+      },
+      {
+        question: 'What is included in the $45, $95, and $179 CGI Product Ads packages?',
+        answer:
+          'Starter ($45) includes one 12–18 second reveal with SFX and one revision in a single aspect ratio; Growth ($95) covers two 15–25 second visuals in two ratios; Pro ($179) delivers four multi-scene variations across 9:16, 4:5, and 16:9 with two revisions per video.',
+      },
+      {
+        question: 'What advertising policies apply before launching CGI or AI-assisted ads?',
+        answer:
+          'Before running paid campaigns on Meta or TikTok, always review their latest AI-content disclosure rules and advertising guidelines, especially when pairing 3D product scenes with AI-generated creators. Also confirm that rendered labels, colors, and finishes match the real product customers receive.',
       },
     ],
-    ctaHeadline: 'Commission a Cinematic CGI Product Commercial',
+    ctaHeadline: 'Commission a Cinematic CGI Perfume or 3D Product Ad',
     ctaDescription:
       'Share your product photos and launch vision to receive a tailored production plan and flexible custom quote.',
     inquiryServiceKey: 'CGI Product Ads',
     relatedPages: [
       {
-        label: 'AI UGC Video Ads',
-        path: '/ai-ugc-video-ads',
-        summary: 'Pair high-impact CGI reveals with relatable UGC performance ads.',
-      },
-      {
-        label: 'Beauty Video Ads',
+        label: 'AI UGC Ads for Skincare Brands',
         path: '/beauty-video-ads',
-        summary: 'Botanical skincare commercials and serum product demos.',
+        summary: 'Pair 3D perfume visuals with routine-based skincare AI UGC ads.',
       },
       {
-        label: 'Contact & Project Brief',
-        path: '/contact',
-        summary: 'Discuss custom CGI scope, timeline, and pricing.',
+        label: 'AI Commercial Videos',
+        path: '/ai-commercial-videos',
+        summary: 'Multi-scene brand films uniting AI presenters, lifestyle B-roll, and CGI.',
       },
     ],
   },
   '/beauty-video-ads': {
     path: '/beauty-video-ads',
     eyebrow: 'Industry Vertical · Beauty & Skincare',
-    h1: 'AI Video Ads for Beauty, Skincare & Fragrance Brands',
-    lead: 'Sensory AI UGC testimonials, serum application demonstrations, and botanical CGI fragrance spots engineered for modern skincare, cosmetics, and personal care brands.',
+    h1: 'AI UGC Ads for Skincare Brands That Highlight Routine & Texture',
+    lead: 'Done-for-you AI UGC ads for skincare brands help cosmetic, serum, and personal-care teams launch routine-focused TikTok, Reels, and Meta creatives using AI-generated creators without mailing samples. Introductory packages start at $25 with first delivery within 24–48 hours after receiving product assets.',
     internationalNote:
       'Tailored for high-growth beauty and skincare e-commerce brands in the United States, United Kingdom, Canada, Australia, UAE, and Europe.',
-    overviewTitle: 'Visual Proof, Texture & Relatable Routines That Sell Skincare Online',
+    overviewTitle: 'Visual Proof, Sensory Texture & Routine Storytelling That Sell Skincare',
     overviewParagraphs: [
-      'Beauty shoppers buy with their eyes—they want to see texture absorption, realistic skin finish, effortless morning routines, and trustworthy creator explanations before adding a new serum or cleanser to cart.',
-      'I produce dedicated AI Video Ads for beauty brands combining natural AI creator routines, close-up macro serum/cream visuals, and elevated CGI fragrance reveals—giving DTC beauty teams fresh creative variations every week.',
+      'Skincare shoppers inspect dropper viscosity, finish on skin, ingredient clarity, and daily morning or evening routines before buying online. Using AI-generated creators paired with your high-resolution bottle photography lets beauty teams turn product URLs into relatable testimonial-style social ads cleanly.',
+      'AI UGC vs Traditional UGC for Skincare — Cost: Physical creator seeding and traditional per-video rates add up quickly, whereas AI UGC starts at $25 (Growth $55, Pro $99). Production speed: Digital workflows avoid courier wait times. Revisions: Includes 1–2 rounds for phrasing and captions. Scalability: Test new active-ingredient angles and accents effortlessly. Check the latest Meta and TikTok AI-content and ad policies before publishing.',
     ],
-    featuresTitle: 'Creative Angles Designed for Beauty & Skincare',
+    featuresTitle: 'Creative Angles Built for Skincare & Cosmetic Launches',
     features: [
       {
-        title: 'Morning & Evening Routine Storytelling',
+        title: 'Morning & Evening Routine Narratives',
         description:
-          'Authentic creator framing showing how your serum, moisturizer, or cleanser simplifies complicated multi-step regimens.',
+          'Natural creator framing showing how your cleanser, serum, or moisturizer simplifies everyday hydration and barrier-care routines.',
       },
       {
-        title: 'Texture, Glow & Packaging Close-Ups',
+        title: 'Texture, Glow & Bottle Detail Framing',
         description:
-          'High-clarity visual sequences highlighting droplet viscosity, non-greasy absorption, and premium bottle craftsmanship.',
+          'Clean close-up visual pacing emphasizing droplet texture, lightweight feel, and crisp packaging typography from your brand photos.',
       },
       {
-        title: 'Ingredient & Benefit Simplification',
+        title: 'Ingredient Benefits Without Jargon',
         description:
-          'Translating complex actives (hyaluronic acid, niacinamide, botanicals) into clear everyday skin benefits buyers immediately grasp.',
+          'Translating actives like niacinamide, hyaluronic acid, or peptides into straightforward, compliant consumer benefits with readable captions.',
       },
       {
-        title: 'Fragrance & Botanical CGI Options',
+        title: 'Multi-Hook Testing & CGI Pairing',
         description:
-          'Pair everyday AI UGC testimonials with atmospheric CGI product commercials for seasonal launches and gifting campaigns.',
+          'Combine routine-focused AI UGC ads with botanical CGI fragrance or serum reveals across 9:16, 4:5, and 16:9 ad placements.',
       },
     ],
     formats: [
@@ -339,81 +349,86 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
     portfolioCategoryLabel: 'Beauty, Skincare & Fragrance Case Studies',
     faqs: [
       {
-        question: 'Can AI UGC skincare ads show realistic everyday skin routines?',
+        question: 'How do AI UGC ads for skincare brands work without shipping physical bottles?',
         answer:
-          'Yes. Creative concepts are framed around natural lighting, concise morning/evening routines, and relatable skin concerns rather than stiff studio infomercials.',
+          'You share your product link, high-resolution packaging and texture photos, key ingredients, and target audience notes. We write the routine script, cast AI-generated creators with natural English delivery, edit product close-ups with captions, and export launch-ready TikTok, Reels, and Meta MP4 files.',
       },
       {
-        question: 'Do you create both UGC skincare testimonials and luxury perfume CGI ads?',
+        question: 'How does AI UGC compare to traditional skincare creators on cost and scalability?',
         answer:
-          'Yes. You can book standalone AI UGC beauty ads, luxury CGI bottle commercials like our NOIRÉ and Pure Bloom concepts, or a combined launch bundle.',
+          'Traditional skincare creators require shipping inventory, paying individual talent rates, and waiting weeks for reshoots. AI UGC packages starting at $25 (Starter), $55 (Growth), and $99 (Pro) keep testing costs predictable, speed up creative turnaround, include 1–2 revision rounds, and scale across SKUs.',
       },
       {
-        question: 'How do you highlight active ingredients without overwhelming viewers?',
+        question: 'Can you highlight active ingredients while staying mindful of ad policies?',
         answer:
-          'Each script distills formulation claims into 1–2 memorable visual benefits supported by clean on-screen callouts and dynamic captions.',
+          'Yes. Scripts focus on everyday cosmetic benefits—like hydration, lightweight absorption, glow, and simple routines—using clear consumer language. During included revisions your team can verify wording, and we recommend checking the latest Meta and TikTok health and AI-content policies before launching campaigns.',
       },
       {
-        question: 'What package works best for testing skincare hooks?',
+        question: 'What brand assets should a skincare company prepare before ordering?',
         answer:
-          'Our AI UGC Growth ($55) and Pro ($99) introductory launch packages include multiple hook options per video so you can split-test problem-focused vs. routine-focused openers.',
+          'Send your product or store URL, clear front-and-back bottle photos, any existing texture or dropper visuals, your target market (such as the USA, UK, Canada, Australia, or UAE), and the main customer skin concern, ingredient highlight, or objection you want addressed right away.',
+      },
+      {
+        question: 'Can beauty brands combine routine AI UGC ads with a CGI fragrance or serum spot?',
+        answer:
+          'Yes. Skincare and perfume labels frequently pair relatable AI-generated creator testimonials ($25–$99) with photorealistic 3D CGI product commercials ($45–$179) for seasonal launches and gifting pushes. Combining everyday social proof with elevated 3D visuals serves both social discovery feeds and Shopify product pages.',
+      },
+      {
+        question: 'How do revisions and commercial usage rights work across beauty packages?',
+        answer:
+          'Starter ($25) includes one revision round, while Growth ($55) and Pro ($99) provide two revisions per video for script phrasing, caption timing, or pacing updates. Every delivered video includes full commercial advertising rights across paid social platforms and Shopify product pages.',
       },
     ],
-    ctaHeadline: 'Scale Your Beauty Brand With Fresh Creative Angles',
+    ctaHeadline: 'Launch Fresh Skincare Ad Angles Without Shipping Delays',
     ctaDescription:
-      'Turn product bottles and ingredient benefits into scroll-stopping skincare and fragrance video ads.',
+      'Turn product photos and active-ingredient notes into clean AI UGC skincare and fragrance creatives.',
     inquiryServiceKey: 'Beauty & Skincare Ads',
     relatedPages: [
       {
-        label: 'AI UGC Video Ads',
+        label: 'Hire an AI UGC Creator',
         path: '/ai-ugc-video-ads',
-        summary: 'Performance UGC creatives across Meta and TikTok.',
+        summary: 'Done-for-you multi-hook AI UGC packages starting at $25.',
       },
       {
-        label: 'CGI Product Ads',
+        label: 'CGI Perfume & 3D Product Ads',
         path: '/cgi-product-ads',
-        summary: 'Luxury fragrance and botanical 3D visuals.',
-      },
-      {
-        label: 'Portfolio',
-        path: '/portfolio',
-        summary: 'Watch skincare, serum, and perfume video demos.',
+        summary: 'Luxury fragrance and botanical 3D bottle commercials.',
       },
     ],
   },
   '/fashion-video-ads': {
     path: '/fashion-video-ads',
     eyebrow: 'Industry Vertical · Fashion & Apparel',
-    h1: 'AI Video Ads for Fashion, Footwear & Lifestyle Brands',
-    lead: 'Dynamic apparel lookbooks, everyday fit-check UGC videos, and kinetic CGI footwear commercials built to showcase drape, styling versatility, and modern brand identity.',
+    h1: 'AI UGC Ads for Fashion Brands Built for Fit, Styling & Feeds',
+    lead: 'Creator-style AI UGC ads for fashion brands showcase garment silhouette, try-on style pacing, and seasonal apparel drops across TikTok, Reels, and Meta using AI-generated creators. Built from your lookbook images, packages start at $25 with first delivery within 24–48 hours after receiving assets.',
     internationalNote:
       'Crafted for apparel, streetwear, footwear, and lifestyle labels selling across the USA, UK, Canada, Australia, UAE, and Europe.',
-    overviewTitle: 'Show Fit, Fabric & Motion Across Vertical Feeds',
+    overviewTitle: 'Lookbook Styling Hooks, Silhouette Detail & Scalable SKU Testing',
     overviewParagraphs: [
-      'Online fashion buyers hesitate when they cannot feel fabric weight or visualize how a garment drapes in real movement. Static product photography rarely conveys silhouette, versatility, or lifestyle context on its own.',
-      'I build AI Video Ads for fashion brands that combine clean editorial energy with relatable social pacing—from minimalist oversized tees and capsule wardrobe styling videos to high-energy CGI sneaker launch spots.',
+      'Online fashion buyers hesitate when static catalog images cannot communicate garment drape, styling versatility, or everyday comfort. Combining your clean apparel photography with AI-generated creators and crisp vertical pacing helps clothing labels present outfit ideas naturally in social feeds.',
+      'AI UGC vs Traditional UGC for Fashion — Cost: Traditional lookbook shoots and influencer seeding multiply costs per colorway, while AI UGC packages start at $25 (Growth $55, Pro $99). Production speed: Go from lookbook photos to edited ads quickly without garment shipping. Revisions: Includes 1–2 structured revision rounds. Scalability: Test hooks across multiple drops cleanly. Always check the latest Meta and TikTok AI-content and advertising policies before publishing.',
     ],
-    featuresTitle: 'Fashion & Footwear Creative Deliverables',
+    featuresTitle: 'Fashion, Apparel & Footwear Creative Deliverables',
     features: [
       {
-        title: 'Fit-Check & Outfit Versatility Hooks',
+        title: 'Lookbook & "3 Ways to Style" Hooks',
         description:
-          'Quick-cut "3 ways to style" and everyday comfort openers designed for high organic-style retention on Instagram Reels and TikTok.',
+          'Conversational opening lines and outfit-pairing angles crafted to feel natural alongside organic TikTok and Instagram fashion content.',
       },
       {
-        title: 'Fabric Drape & Silhouette Detail',
+        title: 'Try-On Style & Fabric Detail Pacing',
         description:
-          'Focused framing highlighting heavyweight cotton texture, tailored outerwear lines, and clean stitching details.',
+          'Clean framing emphasizing heavyweight cotton texture, relaxed silhouettes, stitching quality, and colorway variants from your product photos.',
       },
       {
-        title: 'Kinetic Footwear CGI Commercials',
+        title: 'Kinetic Footwear & Drop CGI Options',
         description:
-          'Bold 3D sneaker reveals showcasing sole geometry, surface materials, and athletic launch energy.',
+          'Pair everyday apparel UGC concepts with high-energy 3D sneaker or accessory spots when promoting limited seasonal releases.',
       },
       {
-        title: 'Drop & Seasonal Lookbook Cuts',
+        title: 'Multi-Ratio Social & Storefront Cuts',
         description:
-          'Delivered cleanly across 9:16 Reels, 4:5 Meta feeds, and 16:9 collection headers with commercial usage rights.',
+          'Exported cleanly across 9:16 Reels/TikTok, 4:5 Meta feed placements, 1:1 carousels, and 16:9 collection headers with commercial rights.',
       },
     ],
     formats: [
@@ -425,45 +440,50 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
     portfolioCategoryLabel: 'Fashion, Apparel & Footwear Case Studies',
     faqs: [
       {
-        question: 'Can you produce video ads for clothing drops and footwear launches?',
+        question: 'How do AI UGC ads for fashion brands showcase garments without mailing inventory?',
         answer:
-          'Yes. Apparel pieces can be showcased through AI UGC styling and fit-check concepts, while sneakers and statement accessories also pair powerfully with CGI product reveals.',
+          'Using your high-resolution flat-lay shots, model photography, lookbook links, and sizing notes, we craft vertical video ads featuring AI-generated creators sharing everyday styling ideas and fabric highlights. Apparel brands can test seasonal drops quickly without coordinating international sample shipping or physical studio bookings.',
       },
       {
-        question: 'What aspect ratios do fashion brands receive?',
+        question: 'How does AI UGC compare to traditional fashion creator sourcing for testing SKUs?',
         answer:
-          'Every project supports 9:16 vertical for Reels/TikTok, 4:5 for Meta portrait feeds, 1:1 square ads, and 16:9 for hero website collections.',
+          'Traditional creator seeding requires shipping outfits across regions, negotiating individual usage contracts, and waiting weeks per deliverable. AI UGC lowers entry costs to $25–$99, produces edits faster without courier bottlenecks, includes 1–2 revision rounds, and scales cleanly across new colorways and seasonal collections.',
       },
       {
-        question: 'Can pricing be negotiated for full seasonal collection batches?',
+        question: 'What should apparel brands check regarding AI-content rules on Meta and TikTok?',
         answer:
-          'Yes. While introductory AI UGC launch packages begin at $25 (and CGI product ads at $45) for the first 3–5 clients, seasonal lookbooks and multi-SKU bundles are eligible for custom negotiated pricing.',
+          'We transparently explain that AI-generated creators and voices are used during production and export clean caption-ready MP4 files. Because social ad labeling standards change periodically, fashion brands should always check the latest Meta and TikTok AI-content and advertising policies before publishing.',
       },
       {
-        question: 'How do we share garment photos and sizing notes?',
+        question: 'Which clothing and lifestyle products fit AI UGC and CGI video ads best?',
         answer:
-          'Simply send your lookbook URL or product images via the Contact brief along with your target region and campaign objective.',
+          'Everyday wardrobe staples like oversized tees, hoodies, outerwear, athleisure, handbags, eyewear, and athletic footwear perform well in short-form ads. Clear multi-angle photos allow us to highlight fabric drape, silhouette fit, and sole details accurately alongside engaging hooks and crisp social captions.',
+      },
+      {
+        question: 'Can fashion teams split-test different hooks for the same apparel drop?',
+        answer:
+          'Yes. Our Growth ($55) and Pro ($99) packages include two distinct opening hook variations per video, allowing media buyers to test comfort-led openers against styling-versatility hooks inside Meta Ads Manager or TikTok Ads while keeping the core garment visuals and captions unified across tests.',
+      },
+      {
+        question: 'Are multi-SKU collection bundles eligible for custom pricing and usage rights?',
+        answer:
+          'Yes. While introductory launch tiers start at $25 for AI UGC and $45 for CGI product ads for our first 3–5 clients, seasonal lookbooks and larger multi-SKU catalog batches qualify for custom negotiated quotes—always including full commercial paid-social advertising rights with zero recurring royalties.',
       },
     ],
-    ctaHeadline: 'Elevate Your Next Fashion or Footwear Drop',
+    ctaHeadline: 'Launch Fresh Fashion & Footwear Creatives Across Feeds',
     ctaDescription:
-      'Launch crisp apparel UGC reels and kinetic sneaker commercials built for modern social shopping feeds.',
+      'Turn lookbook photos and fit notes into creator-style apparel reels and 3D sneaker launch spots.',
     inquiryServiceKey: 'Fashion & Gadget Ads',
     relatedPages: [
       {
-        label: 'AI Commercial Videos',
-        path: '/ai-commercial-videos',
-        summary: 'Multi-scene hero commercials blending AI presenters, B-roll & CGI.',
-      },
-      {
-        label: 'CGI Product Ads',
+        label: 'CGI Perfume & 3D Product Ads',
         path: '/cgi-product-ads',
-        summary: 'High-energy 3D sneaker and luxury accessory commercials.',
+        summary: 'High-energy 3D sneaker and luxury accessory launch commercials.',
       },
       {
-        label: 'Contact & Project Brief',
-        path: '/contact',
-        summary: 'Request a custom apparel or footwear campaign quote.',
+        label: 'Full Video Portfolio',
+        path: '/portfolio',
+        summary: 'Watch fashion, apparel, skincare, and CGI concept case studies.',
       },
     ],
   },
@@ -471,13 +491,13 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
     path: '/ai-commercial-videos',
     eyebrow: 'Service · AI Commercial Videos',
     h1: 'AI Commercial Videos & Multi-Scene Brand Films for E-Commerce',
-    lead: 'Polished multi-scene brand commercials combining AI presenters, lifestyle product storytelling, and 3D CGI visuals for Shopify product launches, YouTube pre-roll, and social video campaigns.',
+    lead: 'Done-for-you AI commercial videos unite AI-generated creators, lifestyle product scenes, and 3D CGI reveals into cohesive 25–60 second launch films for Shopify, YouTube, and paid social feeds. Built from your product assets without studio shoots, packages start at $79 with first delivery within 24–48 hours.',
     internationalNote:
       'Produced for growing e-commerce brands and agencies across the United States, United Kingdom, Canada, Australia, UAE, and Europe with aligned time-zone collaboration.',
-    overviewTitle: 'Full-Story Brand Commercials Without Six-Figure Production Overhead',
+    overviewTitle: 'Full-Story Brand Commercials Without Traditional Studio Overhead',
     overviewParagraphs: [
-      'When single-clip UGC tests are no longer enough for a flagship launch or homepage hero banner, brands need cohesive multi-scene storytelling that explains product value, demonstrates real usage, and elevates brand authority.',
-      'As an AI Video Ad Creator, I combine direct-to-camera AI talent, dynamic lifestyle scenes, voiceover narration, sound design, and CGI product reveals into structured 25 to 60 second brand commercials with first delivery within 24–48 hours after receiving project requirements and assets.',
+      'When single-clip UGC tests are no longer enough for a flagship launch or homepage hero banner, brands need cohesive multi-scene storytelling that pairs AI-generated creators with lifestyle B-roll, structured voiceover, and 3D CGI product staging to elevate brand authority.',
+      'AI Commercials vs Traditional Production — Cost: Full-crew commercial shoots typically demand set rentals, actors, and travel, while introductory packages start at $79 (Growth $149, Premium $299). Production speed: Digital workflows avoid casting schedules and shipping delays. Revisions: Scripts and pacing update across 2–3 revision rounds. Scalability: Export 16:9 hero masters plus social cutdowns. Always check current Meta and TikTok AI-content policies before launching.',
     ],
     featuresTitle: 'Included in AI Commercial Video Production',
     features: [
@@ -489,7 +509,7 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
       {
         title: 'Hybrid AI Talent, B-Roll & CGI Blending',
         description:
-          'Seamless visual pacing uniting AI spokesperson segments, product close-ups, motion typography, and 3D CGI product staging.',
+          'Seamless visual pacing uniting AI-generated creator segments, product close-ups, motion typography, and 3D CGI product staging.',
       },
       {
         title: 'Widescreen Hero + Social Cutdowns',
@@ -499,7 +519,7 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
       {
         title: 'Introductory Launch Packages ($79–$299)',
         description:
-          'Transparent launch tiers starting at $79 (Starter), $149 (Growth), and $299 (Premium) with 2–3 revisions, first delivery within 24–48 hours, and commercial usage rights.',
+          'Transparent launch tiers starting at $79 (Starter), $149 (Growth), and $299 (Premium) with 2–3 revision rounds, fast turnaround, and commercial usage rights.',
       },
     ],
     formats: [
@@ -513,22 +533,32 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
       {
         question: 'How does an AI Commercial Video differ from a standard AI UGC Video Ad?',
         answer:
-          'AI UGC ads focus on authentic single-creator social testimonials ($25–$99), whereas AI Commercial Videos ($79–$299) weave multiple scenes, storyboards, voiceover, lifestyle B-roll, and optional CGI product shots into a complete brand film—both with first delivery within 24–48 hours after receiving requirements and assets.',
+          'Single-creator AI UGC spots ($25–$99) focus on native social testimonials, whereas AI Commercial Videos ($79–$299) weave storyboards, narration, AI-generated creators, lifestyle B-roll, and optional CGI product shots into a 25–60 second brand film built for hero storefront banners, YouTube placements, and multi-channel launch campaigns.',
+      },
+      {
+        question: 'How do AI Commercials compare with traditional video shoots on cost, speed, and scale?',
+        answer:
+          'Traditional location commercials involve crew hiring, prop sourcing, studio booking, and physical product shipping before post-production starts. With introductory packages at $79 (Starter), $149 (Growth), and $299 (Premium), brands keep production predictable, adjust voiceover or cutdowns digitally across 2–3 revisions, and deploy hero plus social ratios rapidly.',
       },
       {
         question: 'Can I receive a 16:9 homepage commercial plus vertical Reels cutdowns together?',
         answer:
-          'Yes. Growth ($149) and Premium ($299) commercial packages include multi-ratio exports spanning 16:9 widescreen, 9:16 vertical, 4:5 portrait, and 1:1 square placements.',
+          'Yes. While Starter ($79) delivers a 16:9 or 9:16 master, Growth ($149) includes 16:9, 9:16, and 4:5 exports across two commercials, and Premium ($299) supplies a 30–60 second hero launch film paired with three social cutdowns across every placement ratio.',
       },
       {
-        question: 'How long does production take for an AI Commercial Video?',
+        question: 'What assets do you need to script and produce a multi-scene brand film?',
         answer:
-          'First delivery is within 24–48 hours after receiving your project requirements and brand assets. Final turnaround accommodates any requested revision rounds (2–3 revisions included).',
+          'Send your website or product URL, high-resolution packaging images, brand typography or style notes, target region, and core selling propositions. Using digital brand assets avoids parcel shipping delays so scripting, voice casting, and visual storyboarding can begin right after intake.',
       },
       {
-        question: 'Do you serve brands in the USA, UK, Canada, and Australia?',
+        question: 'What should brands verify regarding Meta and TikTok AI-content policies for commercials?',
         answer:
-          'Yes. Projects are coordinated directly across EST, GMT, AEST, GST, and CET timezones with localized voice accents for the United States, United Kingdom, Canada, Australia, UAE, and Europe.',
+          'Because realistic AI-generated creators and synthetic voiceovers are used in hybrid commercial scenes, advertisers should review the latest Meta and TikTok AI-content labeling rules and ad policies prior to launching paid media, ensuring visual claims accurately reflect real product performance.',
+      },
+      {
+        question: 'Do commercial packages include localized accents and full advertising rights?',
+        answer:
+          'Yes. Voice narration is matched to American, British, Canadian, Australian, or neutral English cadence for teams across the USA, UK, Canada, Australia, UAE, and Europe, with perpetual commercial rights across websites, YouTube, Meta, and TikTok with zero creator royalties.',
       },
     ],
     ctaHeadline: 'Launch a Multi-Scene AI Brand Commercial in Days',
@@ -537,19 +567,14 @@ export const SERVICE_LANDING_PAGES: Record<string, ServiceLandingPageContent> = 
     inquiryServiceKey: 'AI Commercial Videos',
     relatedPages: [
       {
-        label: 'CGI Product Ads',
+        label: 'CGI Perfume & 3D Product Ads',
         path: '/cgi-product-ads',
         summary: 'Focused 3D product commercials and lighting reveals starting at $45.',
       },
       {
-        label: 'AI UGC Video Ads',
+        label: 'Hire an AI UGC Creator',
         path: '/ai-ugc-video-ads',
         summary: 'Fast direct-response social creatives starting at $25.',
-      },
-      {
-        label: 'Full Video Portfolio',
-        path: '/portfolio',
-        summary: 'Watch AI UGC, product demo, and CGI commercial examples.',
       },
     ],
   },

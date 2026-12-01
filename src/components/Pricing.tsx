@@ -58,7 +58,7 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
         videosSummary: '1 AI UGC Video',
         durationSummary: '15–20 sec',
         revisionsSummary: '1 revision',
-        deliverySummary: '24–48 Hours (First Delivery)',
+        deliverySummary: 'Fast turnaround',
         recommendedFor: 'Single-product creative test & hook validation',
         description:
           'Focused direct-response video ad built to test a fresh product hook or audience angle on TikTok, Reels, or Meta.',
@@ -68,7 +68,7 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
           'Dynamic burned-in captions + music',
           '1 aspect ratio (9:16, 4:5, or 1:1)',
           '1 revision round included',
-          'First delivery within 24–48 hours (starts after assets received)',
+          'Fast turnaround (starts after assets received)',
         ],
         ctaText: 'Book Starter — $25',
       },
@@ -83,7 +83,7 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
         videosSummary: '2 AI UGC Videos',
         durationSummary: '20–30 sec each',
         revisionsSummary: '2 revisions / video',
-        deliverySummary: '24–48 Hours (First Delivery)',
+        deliverySummary: 'Fast turnaround',
         recommendedFor: 'E-commerce brands split-testing Meta & TikTok hooks',
         description:
           'Balanced creative testing bundle featuring alternative opening hooks and product B-roll to find winning creative angles faster.',
@@ -93,7 +93,7 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
           'Script, AI voiceover & product B-roll',
           'Captions + clean uncaptioned cut',
           '2 aspect ratios per video',
-          '2 revisions per video · First delivery within 24–48 hours',
+          '2 revisions per video · Fast turnaround',
         ],
         ctaText: 'Book Growth — $55',
       },
@@ -106,7 +106,7 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
         videosSummary: '4 AI UGC Videos',
         durationSummary: '20–35 sec each',
         revisionsSummary: '2 revisions / video',
-        deliverySummary: '24–48 Hours (First Delivery)',
+        deliverySummary: 'Fast turnaround',
         recommendedFor: 'Multi-angle creative testing across ad platforms',
         description:
           'Complete 4-angle ad testing batch combining spokesperson demos, problem-solution hooks, and lifestyle framing.',
@@ -116,7 +116,7 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
           'Product demonstration & B-roll sequences',
           'Script, voiceover, music & captions',
           'Up to 3 aspect ratios per video',
-          '2 revisions per video · First delivery within 24–48 hours',
+          '2 revisions per video · Fast turnaround',
         ],
         ctaText: 'Book Pro — $99',
       },
@@ -138,7 +138,7 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
         videosSummary: '1 CGI Product Ad',
         durationSummary: '12–18 sec',
         revisionsSummary: '1 revision',
-        deliverySummary: '24–48 Hours (First Delivery)',
+        deliverySummary: 'Fast turnaround',
         recommendedFor: 'Hero product reveal for Reels, TikTok or PDP banners',
         description:
           'Clean 3D studio-lit product showcase highlighting texture, packaging silhouette, and crisp kinetic movement.',
@@ -148,7 +148,7 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
           'Sound effects & background music mix',
           '1 aspect ratio (9:16, 4:5, or 16:9)',
           '1 revision round included',
-          'First delivery within 24–48 hours (starts after assets received)',
+          'Fast turnaround (starts after assets received)',
         ],
         ctaText: 'Book CGI Starter — $45',
       },
@@ -163,7 +163,7 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
         videosSummary: '2 CGI Product Spots',
         durationSummary: '15–25 sec each',
         revisionsSummary: '2 revisions / video',
-        deliverySummary: '24–48 Hours (First Delivery)',
+        deliverySummary: 'Fast turnaround',
         recommendedFor: 'DTC launches in beauty, fragrance, footwear & audio',
         description:
           'Multi-environment CGI campaign pairing dramatic atmospheric visuals with macro product feature close-ups.',
@@ -173,7 +173,7 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
           'Camera choreography & macro detail shots',
           'Custom SFX, music & branded end-card',
           '2 aspect ratios (e.g. 16:9 + 9:16)',
-          '2 revisions per video · First delivery within 24–48 hours',
+          '2 revisions per video · Fast turnaround',
         ],
         ctaText: 'Book CGI Growth — $95',
       },
@@ -186,7 +186,7 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
         videosSummary: '4 CGI Product Variations',
         durationSummary: '15–30 sec each',
         revisionsSummary: '2 revisions / video',
-        deliverySummary: '24–48 Hours (First Delivery)',
+        deliverySummary: 'Fast turnaround',
         recommendedFor: 'Product launch collections & multi-SKU hero creatives',
         description:
           'Comprehensive CGI visual campaign spanning hero widescreen cinema and vertical social video cutdowns.',
@@ -196,7 +196,7 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
           'Bespoke sound design, titles & packshot',
           '9:16, 4:5 & 16:9 multi-platform delivery',
           'Full commercial ad usage rights',
-          '2 revisions per video · First delivery within 24–48 hours',
+          '2 revisions per video · Fast turnaround',
         ],
         ctaText: 'Book CGI Pro — $179',
       },
@@ -218,7 +218,7 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
         videosSummary: '1 Brand Commercial',
         durationSummary: '25–35 sec',
         revisionsSummary: '2 revisions',
-        deliverySummary: '24–48 Hours (First Delivery)',
+        deliverySummary: 'Fast turnaround',
         recommendedFor: 'Homepage hero explainers & YouTube / Meta launch creatives',
         description:
           'Polished multi-scene commercial uniting brand narrative, AI presenter or voiceover, and crisp product visuals.',
@@ -228,7 +228,7 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
           'Multi-scene visual pacing + voiceover',
           'Custom SFX, music & clean typography',
           '16:9 or 9:16 master export',
-          '2 revisions · First delivery within 24–48 hours',
+          '2 revisions · Fast turnaround',
         ],
         ctaText: 'Book Commercial — $79',
       },
@@ -243,7 +243,7 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
         videosSummary: '2 Brand Commercials',
         durationSummary: '30–45 sec each',
         revisionsSummary: '2 revisions / video',
-        deliverySummary: '24–48 Hours (First Delivery)',
+        deliverySummary: 'Fast turnaround',
         recommendedFor: 'Brands launching hero web films + social retargeting creatives',
         description:
           'Dual commercial suite combining widescreen brand storytelling with direct-response social variations.',
@@ -253,7 +253,7 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
           'AI presenter + CGI / lifestyle B-roll blend',
           'Multi-ratio exports (16:9, 9:16 & 4:5)',
           'Dynamic captions + clean textless master',
-          '2 revisions per video · First delivery within 24–48 hours',
+          '2 revisions per video · Fast turnaround',
         ],
         ctaText: 'Book Growth — $149',
       },
@@ -266,7 +266,7 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
         videosSummary: '4 Campaign Commercials',
         durationSummary: '30–60 sec hero + cuts',
         revisionsSummary: '3 revisions',
-        deliverySummary: '24–48 Hours (First Delivery)',
+        deliverySummary: 'Fast turnaround',
         recommendedFor: 'Flagship international launches across all video placements',
         description:
           'End-to-end commercial creative production package built to power product pages, YouTube pre-roll, and social video campaigns.',
@@ -276,7 +276,7 @@ export const PRICING_CATEGORIES: PricingCategory[] = [
           'Integrated AI spokesperson + 3D CGI sequences',
           'Delivered in 16:9, 9:16, 4:5 & 1:1 formats',
           'Priority turnaround & full commercial rights',
-          '3 revision rounds · First delivery within 24–48 hours',
+          '3 revision rounds · Fast turnaround',
         ],
         ctaText: 'Book Premium — $299',
       },
@@ -358,7 +358,7 @@ export const Pricing: React.FC<PricingProps> = ({
           >
             <div className="flex items-center gap-2">
               <Clock className={`w-4 h-4 ${studioMode ? 'text-[#38BDF8]' : 'text-[#C7F36B]'}`} />
-              <span>First Delivery Within 24–48 Hours</span>
+              <span>Fast Turnaround</span>
             </div>
             <span className={`hidden sm:inline ${studioMode ? 'text-white/15' : 'text-[#2A332B]'}`}>|</span>
             <div className="flex items-center gap-2">

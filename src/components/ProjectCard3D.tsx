@@ -4,6 +4,8 @@ import { Play, ArrowUpRight, Video } from 'lucide-react';
 import { PortfolioItem } from './VideoModal.tsx';
 import { getPresentationAspectRatio, normalizeAspectRatio } from '../lib/videoAspectRatios.ts';
 import { deriveCaseStudyDetails } from '../lib/caseStudyEnrichment.ts';
+import { getCaseStudyPath } from '../data/caseStudiesData.ts';
+import { navigateToPath } from '../lib/seo.ts';
 
 interface ProjectCard3DProps {
   project: PortfolioItem;
@@ -270,7 +272,21 @@ export const ProjectCard3D: React.FC<ProjectCard3DProps> = ({
                   : 'text-[#F5F5F0] group-hover:text-[#C7F36B]'
               }`}
             >
-              {project.title}
+              <a
+                href={getCaseStudyPath(project.title)}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                    e.stopPropagation();
+                    return;
+                  }
+                  e.preventDefault();
+                  e.stopPropagation();
+                  navigateToPath(getCaseStudyPath(project.title));
+                }}
+                className="hover:underline underline-offset-4 focus:outline-none focus-visible:underline"
+              >
+                {project.title}
+              </a>
             </h3>
 
             {/* Creative Concept */}

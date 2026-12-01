@@ -20,6 +20,7 @@ import { portfolioService, DEFAULT_INITIAL_PROJECTS } from '../lib/portfolioServ
 import { CGI_INITIAL_PROJECTS, CGI_CATEGORIES } from '../data/cgiProjects.ts';
 import { enrichPortfolioItem } from '../lib/caseStudyEnrichment.ts';
 import { getPresentationAspectRatio, normalizeAspectRatio } from '../lib/videoAspectRatios.ts';
+import { getCaseStudyPath } from '../data/caseStudiesData.ts';
 
 interface ServiceLandingPageProps {
   content: ServiceLandingPageContent;
@@ -338,7 +339,21 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                         </span>
                       </div>
                       <h3 className="text-base font-bold font-heading text-[#F5F5F0] group-hover:text-[#C7F36B] transition-colors">
-                        {item.title}
+                        <a
+                          href={getCaseStudyPath(item.title)}
+                          onClick={(e) => {
+                            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                              e.stopPropagation();
+                              return;
+                            }
+                            e.preventDefault();
+                            e.stopPropagation();
+                            navigateToPath(getCaseStudyPath(item.title));
+                          }}
+                          className="hover:underline underline-offset-4 focus:outline-none focus-visible:underline"
+                        >
+                          {item.title}
+                        </a>
                       </h3>
                       <p className="text-xs text-[#A0A89F] mt-1.5 line-clamp-2">
                         {item.creativeConcept || item.overview}
@@ -372,6 +387,8 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
           <div className="space-y-3">
             {content.faqs.map((faq, idx) => {
               const isOpen = openFaqIdx === idx;
+              const buttonId = `service-faq-btn-${idx}`;
+              const panelId = `service-faq-panel-${idx}`;
               return (
                 <div
                   key={faq.question}
@@ -379,8 +396,10 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                 >
                   <button
                     type="button"
+                    id={buttonId}
                     onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
                     aria-expanded={isOpen}
+                    aria-controls={panelId}
                     className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 cursor-pointer"
                   >
                     <h3 className="text-sm sm:text-base font-bold font-heading text-[#F5F5F0]">
@@ -392,11 +411,21 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
                       }`}
                     />
                   </button>
-                  {isOpen && (
-                    <div className="px-4 pb-5 sm:px-5 text-xs sm:text-sm text-[#A0A89F] leading-relaxed border-t border-[#2A332B]/70 pt-3">
-                      {faq.answer}
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={buttonId}
+                    aria-hidden={!isOpen}
+                    className={`grid transition-[grid-template-rows] duration-300 ${
+                      isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="px-4 pb-5 sm:px-5 text-xs sm:text-sm text-[#A0A89F] leading-relaxed border-t border-[#2A332B]/70 pt-3">
+                        <p>{faq.answer}</p>
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })}

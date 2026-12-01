@@ -34,8 +34,18 @@ import { SERVICE_LANDING_PAGES } from './data/landingPagesData.ts';
 import { ServiceLandingPage } from './pages/ServiceLandingPage.tsx';
 import { PortfolioPage } from './pages/PortfolioPage.tsx';
 import { AboutPage } from './pages/AboutPage.tsx';
+import { PricingPage, PRICING_FAQS } from './pages/PricingPage.tsx';
+import { ShopifyAdsPage, SHOPIFY_ADS_FAQS } from './pages/ShopifyAdsPage.tsx';
 import { ContactPage } from './pages/ContactPage.tsx';
+import { CaseStudyPage } from './pages/CaseStudyPage.tsx';
+import { BlogIndexPage } from './pages/BlogIndexPage.tsx';
+import { BlogPostPage } from './pages/BlogPostPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
+import {
+  getCaseStudyByPath,
+  mergeCaseStudyWithLiveProject,
+} from './data/caseStudiesData.ts';
+import { getBlogPostByPath } from './data/blogPosts.ts';
 
 // Code-split admin portal so public visitors never download dashboard/auth bundles
 const AdminDashboard = lazy(() =>
@@ -125,10 +135,17 @@ function MainApp({ initialPath, initialIntroVideo, initialProjects }: AppProps) 
   // Apply SEO metadata, canonical URL, Open Graph, Twitter Card & dynamic Schema.org JSON-LD per route
   useEffect(() => {
     const serviceData = SERVICE_LANDING_PAGES[currentPath];
+    const matchedBlogPostForSeo = getBlogPostByPath(currentPath);
     const faqs = serviceData
       ? serviceData.faqs
+      : matchedBlogPostForSeo
+      ? matchedBlogPostForSeo.faqs
       : currentPath === '/'
       ? HOMEPAGE_FAQS
+      : currentPath === '/pricing'
+      ? PRICING_FAQS
+      : currentPath === '/ai-ugc-ads-for-shopify'
+      ? SHOPIFY_ADS_FAQS
       : undefined;
     applyRouteSeo(currentPath, {
       faqs,
@@ -266,6 +283,11 @@ function MainApp({ initialPath, initialIntroVideo, initialProjects }: AppProps) 
   }
 
   const servicePageContent = SERVICE_LANDING_PAGES[currentPath];
+  const matchedCaseStudyBase = getCaseStudyByPath(currentPath);
+  const matchedCaseStudy = matchedCaseStudyBase
+    ? mergeCaseStudyWithLiveProject(matchedCaseStudyBase, seoProjects)
+    : undefined;
+  const matchedBlogPost = getBlogPostByPath(currentPath);
   const known = isKnownRoute(currentPath);
   const isHome = currentPath === '/';
 
@@ -342,8 +364,24 @@ function MainApp({ initialPath, initialIntroVideo, initialProjects }: AppProps) 
             onSelectService={(srv) => handleOpenInquiry(srv)}
             refreshTrigger={refreshTrigger}
           />
+        ) : matchedCaseStudy ? (
+          <CaseStudyPage
+            project={matchedCaseStudy}
+            onOrderSimilar={handleOpenInquiryWithProject}
+          />
+        ) : currentPath === '/blog' ? (
+          <BlogIndexPage onOpenInquiry={() => handleOpenInquiry()} />
+        ) : matchedBlogPost ? (
+          <BlogPostPage
+            post={matchedBlogPost}
+            onOpenInquiry={(srv) => handleOpenInquiry(srv)}
+          />
         ) : currentPath === '/about' ? (
           <AboutPage onOpenInquiry={() => handleOpenInquiry()} />
+        ) : currentPath === '/pricing' ? (
+          <PricingPage onSelectPackage={handleOpenInquiryWithPackage} />
+        ) : currentPath === '/ai-ugc-ads-for-shopify' ? (
+          <ShopifyAdsPage onBookService={(srv) => handleOpenInquiry(srv)} />
         ) : currentPath === '/contact' ? (
           <ContactPage
             contactRef={contactRef}

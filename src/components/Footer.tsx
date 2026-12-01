@@ -27,7 +27,8 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin, studioMode = false 
     { label: 'Home', path: '/', hash: '' },
     { label: 'Portfolio', path: '/portfolio', hash: '' },
     { label: 'About', path: '/about', hash: '' },
-    { label: 'Pricing', path: '/', hash: 'pricing' },
+    { label: 'Pricing', path: '/pricing', hash: '' },
+    { label: 'Blog', path: '/blog', hash: '' },
     { label: 'Process', path: '/', hash: 'process' },
     { label: 'FAQ', path: '/', hash: 'faq' },
     { label: 'Contact', path: '/contact', hash: '' },
@@ -35,6 +36,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin, studioMode = false 
 
   const serviceLinks = [
     { label: 'AI UGC Video Ads', path: '/ai-ugc-video-ads' },
+    { label: 'AI UGC Ads for Shopify', path: '/ai-ugc-ads-for-shopify' },
     { label: 'AI Spokesperson Videos', path: '/ai-spokesperson-videos' },
     { label: 'CGI Product Ads', path: '/cgi-product-ads' },
     { label: 'AI Commercial Videos', path: '/ai-commercial-videos' },

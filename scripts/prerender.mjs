@@ -37,15 +37,11 @@ function injectRouteDocument({
   }
   html = html.replace(rootMarker, `<div id="root">${renderedAppHtml}</div>`);
 
-  // 2. Replace route-specific <title>, meta description, keywords, robots
+  // 2. Replace route-specific <title>, meta description, robots
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtmlAttr(seo.title)}</title>`);
   html = html.replace(
     /<meta\s+name="description"[\s\S]*?content="[^"]*"\s*\/?>/,
     `<meta name="description" content="${escapeHtmlAttr(seo.description)}" />`
-  );
-  html = html.replace(
-    /<meta\s+name="keywords"[\s\S]*?content="[^"]*"\s*\/?>/,
-    `<meta name="keywords" content="${escapeHtmlAttr(seo.keywords)}" />`
   );
   html = html.replace(
     /<meta\s+name="robots"[\s\S]*?content="[^"]*"\s*\/?>/,
@@ -122,14 +118,35 @@ function injectRouteDocument({
   return html;
 }
 
-function generateSitemapXml({ siteUrl, routeConfig, indexablePaths, latestProjectDate, buildDate }) {
+function generateSitemapXml({
+  siteUrl,
+  routeConfig,
+  indexablePaths,
+  latestProjectDate,
+  blogPosts,
+  buildDate,
+}) {
+  const blogDateByPath = new Map(
+    (blogPosts || []).map((post) => [
+      `/blog/${post.slug}`,
+      (post.updatedAt || post.publishedAt || buildDate).slice(0, 10),
+    ])
+  );
+  const latestBlogDate =
+    (blogPosts || []).reduce((latest, post) => {
+      const candidate = (post.updatedAt || post.publishedAt || '').slice(0, 10);
+      return candidate > latest ? candidate : latest;
+    }, '') || buildDate;
+
   const urls = indexablePaths.map((routePath) => {
     const cfg = routeConfig[routePath];
     const loc = routePath === '/' ? `${siteUrl}/` : `${siteUrl}${routePath}`;
     const lastmod =
       routePath === '/' || routePath === '/portfolio'
         ? latestProjectDate
-        : buildDate;
+        : routePath === '/blog'
+        ? latestBlogDate
+        : blogDateByPath.get(routePath) || buildDate;
 
     return [
       '  <url>',
@@ -148,6 +165,35 @@ function generateSitemapXml({ siteUrl, routeConfig, indexablePaths, latestProjec
     '</urlset>',
     '',
   ].join('\n');
+}
+
+function updateLlmsTxtWithBlogPosts({ siteUrl, blogPosts }) {
+  const publicLlmsPath = path.join(PUBLIC_DIR, 'llms.txt');
+  const distLlmsPath = path.join(DIST_DIR, 'llms.txt');
+  if (!fs.existsSync(publicLlmsPath)) return;
+
+  const startMarker = '<!-- BLOG_POSTS_START -->';
+  const endMarker = '<!-- BLOG_POSTS_END -->';
+  const currentContent = fs.readFileSync(publicLlmsPath, 'utf-8');
+  if (!currentContent.includes(startMarker) || !currentContent.includes(endMarker)) return;
+
+  const lines = [
+    `- Blog Index: ${siteUrl}/blog`,
+    ...(blogPosts || []).map(
+      (post) => `- ${post.title}: ${siteUrl}/blog/${post.slug} — ${post.description}`
+    ),
+  ];
+
+  const updatedBlock = `${startMarker}\n${lines.join('\n')}\n${endMarker}`;
+  const nextContent = currentContent.replace(
+    new RegExp(`${startMarker}[\\s\\S]*?${endMarker}`),
+    updatedBlock
+  );
+
+  fs.writeFileSync(publicLlmsPath, nextContent, 'utf-8');
+  if (fs.existsSync(DIST_DIR)) {
+    fs.writeFileSync(distLlmsPath, nextContent, 'utf-8');
+  }
 }
 
 async function runPrerender() {
@@ -222,10 +268,17 @@ async function runPrerender() {
   for (const target of allTargets) {
     const { routePath, kind } = target;
     const serviceData = ssr.SERVICE_LANDING_PAGES[routePath];
+    const blogPost = routePath.startsWith('/blog/') ? ssr.getBlogPostByPath(routePath) : undefined;
     const faqs = serviceData
       ? serviceData.faqs
+      : blogPost
+      ? blogPost.faqs
       : routePath === '/'
       ? ssr.HOMEPAGE_FAQS
+      : routePath === '/pricing'
+      ? ssr.PRICING_FAQS
+      : routePath === '/ai-ugc-ads-for-shopify'
+      ? ssr.SHOPIFY_ADS_FAQS
       : undefined;
 
     const headData = ssr.buildRouteSeoHeadData(routePath, {
@@ -288,18 +341,25 @@ async function runPrerender() {
     console.log(`[prerender] Wrote ${path.relative(ROOT_DIR, outputFile)} (${headData.jsonLdGraph.length} schema nodes, h1=${h1Count})`);
   }
 
-  // 4. Generate dynamic XML sitemap from indexable routes
+  // 4. Generate dynamic XML sitemap & update llms.txt blog entries from indexable routes
   const sitemapXml = generateSitemapXml({
     siteUrl: ssr.SITE_URL,
     routeConfig: ssr.ROUTE_SEO_CONFIG,
     indexablePaths: ssr.INDEXABLE_PATHS,
     latestProjectDate,
+    blogPosts: ssr.BLOG_POSTS,
     buildDate,
   });
 
   fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf-8');
   fs.writeFileSync(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemapXml, 'utf-8');
   console.log(`[prerender] Generated sitemap.xml with ${ssr.INDEXABLE_PATHS.length} indexable routes`);
+
+  updateLlmsTxtWithBlogPosts({
+    siteUrl: ssr.SITE_URL,
+    blogPosts: ssr.BLOG_POSTS,
+  });
+  console.log(`[prerender] Synced llms.txt with ${ssr.BLOG_POSTS.length} blog post(s)`);
 
   // 5. Cleanup temporary SSR directory
   fs.rmSync(SSR_DIR, { recursive: true, force: true });

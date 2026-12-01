@@ -38,7 +38,7 @@ export const DEFAULT_INTRO_VIDEO_SETTINGS: IntroVideoSettings = {
   heading: 'MEET THE CREATOR',
   subheading: 'Creative Ideas. Powerful Visuals. Ads That Stand Out.',
   description:
-    'Discover how I transform product ideas into engaging AI-powered UGC videos and cinematic CGI product commercials—with first delivery within 24–48 hours after receiving project requirements and assets.',
+    'Discover how I transform product ideas into engaging AI-powered UGC videos and cinematic CGI product commercials—with fast turnaround after receiving project requirements and assets.',
   video_url: DEFAULT_INTRO_VIDEO_PUBLIC_URL,
   video_path: DEFAULT_INTRO_VIDEO_PATH,
   thumbnail_url: DEFAULT_INTRO_THUMBNAIL_PUBLIC_URL,

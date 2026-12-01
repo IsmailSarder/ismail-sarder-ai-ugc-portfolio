@@ -1,4 +1,15 @@
 import type { SupabaseProject } from './supabase.ts';
+import { PRICING_CATEGORIES } from '../components/Pricing.tsx';
+import {
+  CASE_STUDIES,
+  getCaseStudyByPath,
+  slugifyProjectTitle,
+} from '../data/caseStudiesData.ts';
+import {
+  BLOG_POSTS,
+  getBlogPostByPath,
+  getBlogPostPath,
+} from '../data/blogPosts.ts';
 
 export const SITE_URL = (
   import.meta.env.VITE_SITE_URL ||
@@ -19,7 +30,6 @@ export interface RouteSeoConfig {
   label: string;
   title: string;
   description: string;
-  keywords: string;
   robots?: string;
   changefreq?: 'daily' | 'weekly' | 'monthly';
   priority?: string;
@@ -208,6 +218,25 @@ export const STUDIO_OFFER_CATALOG = {
   ],
 };
 
+// Individual Offer items built directly from PRICING_CATEGORIES for /pricing JSON-LD
+export const PRICING_OFFER_ITEMS = PRICING_CATEGORIES.flatMap((category) =>
+  category.tiers.map((tier) => ({
+    '@type': 'Offer',
+    '@id': `${SITE_URL}/pricing#${tier.id}`,
+    name: tier.fullLabel,
+    description: tier.description,
+    priceCurrency: 'USD',
+    price: String(tier.price),
+    url: `${SITE_URL}/pricing#${tier.id}`,
+    itemOffered: {
+      '@type': 'Service',
+      name: `${category.serviceName} — ${tier.name}`,
+      serviceType: category.serviceName,
+      description: `${tier.videosSummary} (${tier.durationSummary}, ${tier.revisionsSummary})`,
+    },
+  }))
+);
+
 export const ROUTE_SEO_CONFIG: Record<string, RouteSeoConfig> = {
   '/': {
     path: '/',
@@ -215,8 +244,6 @@ export const ROUTE_SEO_CONFIG: Record<string, RouteSeoConfig> = {
     title: 'AI UGC Video Ads Creator for E-commerce | Ismail Sarder',
     description:
       'Done-for-you AI UGC & CGI product video ads for skincare, fashion and tech brands. Packages from $25. First delivery in 24–48 hours.',
-    keywords:
-      'AI UGC Video Ads Creator, AI UGC Video Ads, AI Video Ad Creator, AI Spokesperson Videos, CGI Product Ads, AI Product Video Ads, E-commerce Video Ads Creator, CGI Product Commercials, AI Commercial Videos, AI Video Ads for Beauty Brands, AI Video Ads for Fashion Brands',
     changefreq: 'weekly',
     priority: '1.0',
     breadcrumbs: [{ name: 'Home', path: '/' }],
@@ -224,11 +251,9 @@ export const ROUTE_SEO_CONFIG: Record<string, RouteSeoConfig> = {
   '/ai-ugc-video-ads': {
     path: '/ai-ugc-video-ads',
     label: 'AI UGC Video Ads',
-    title: 'AI UGC Video Ads Creator for E-Commerce | Ismail Sarder',
+    title: 'Hire an AI UGC Creator for Your Brand | Ismail Sarder',
     description:
-      'Custom AI UGC Video Ads starting at $25 for TikTok, Instagram Reels & Meta Ads. Hooks, scripts, AI presenters, captions, and multi-ratio exports.',
-    keywords:
-      'AI UGC Video Ads, AI UGC Video Ads Creator, E-commerce Video Ads Creator, TikTok AI UGC ads, Instagram Reels AI UGC ads',
+      'Hire an AI UGC creator for done-for-you video ads: script, AI creator, voice and edit for TikTok, Reels and Meta. From $25.',
     changefreq: 'weekly',
     priority: '0.9',
     breadcrumbs: [
@@ -236,10 +261,29 @@ export const ROUTE_SEO_CONFIG: Record<string, RouteSeoConfig> = {
       { name: 'AI UGC Video Ads', path: '/ai-ugc-video-ads' },
     ],
     serviceSchema: {
-      name: 'AI UGC Video Ads Creation',
+      name: 'Hire an AI UGC Creator — Video Ad Production',
       serviceType: 'AI UGC Video Ads',
       description:
-        'Scroll-stopping AI-generated UGC video ads with native social pacing, custom hooks, scripts, and captions starting at $25.',
+        'Done-for-you video ads built with AI-generated creators: conversion scriptwriting, voiceover, captions, and multi-ratio exports starting at $25.',
+    },
+  },
+  '/ai-ugc-ads-for-shopify': {
+    path: '/ai-ugc-ads-for-shopify',
+    label: 'AI UGC Ads for Shopify',
+    title: 'AI UGC Ads for Shopify Stores | Ismail Sarder',
+    description:
+      'Done-for-you AI UGC video ads built from your Shopify product URL and photos for TikTok, Reels and Meta. Check current platform AI policies.',
+    changefreq: 'weekly',
+    priority: '0.9',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'AI UGC Ads for Shopify', path: '/ai-ugc-ads-for-shopify' },
+    ],
+    serviceSchema: {
+      name: 'AI UGC Video Ads for Shopify Stores',
+      serviceType: 'Shopify AI UGC Video Ad Production',
+      description:
+        'Scripted vertical and feed AI UGC video ads produced from Shopify product URLs and photography starting at $25.',
     },
   },
   '/ai-spokesperson-videos': {
@@ -248,8 +292,6 @@ export const ROUTE_SEO_CONFIG: Record<string, RouteSeoConfig> = {
     title: 'AI Spokesperson Video Ads for Brands | Ismail Sarder',
     description:
       'Realistic AI spokesperson video ads with natural voice delivery, tailored scripts, and regional English accents for Shopify, DTC, and SaaS brands.',
-    keywords:
-      'AI Spokesperson Video Ads, AI Video Ad Creator, AI Avatar Commercials, Direct-to-Camera AI Video Ads',
     changefreq: 'weekly',
     priority: '0.9',
     breadcrumbs: [
@@ -266,11 +308,9 @@ export const ROUTE_SEO_CONFIG: Record<string, RouteSeoConfig> = {
   '/cgi-product-ads': {
     path: '/cgi-product-ads',
     label: 'CGI Product Ads',
-    title: 'CGI Product Commercials & 3D Video Ads | Ismail Sarder',
+    title: 'CGI Perfume & 3D Product Video Ads | Ismail Sarder',
     description:
-      'Cinematic CGI product commercials and 3D product animation ads starting at $45 for luxury packaging, electronics, fragrance, and footwear launches.',
-    keywords:
-      'CGI Product Commercials, 3D Product Animation Ads, AI Product Video Ads, Luxury CGI Product Ads',
+      'Cinematic CGI product commercials for perfume, sneakers and gadgets: macro shots, liquid and light effects for premium brand ads.',
     changefreq: 'weekly',
     priority: '0.9',
     breadcrumbs: [
@@ -278,10 +318,10 @@ export const ROUTE_SEO_CONFIG: Record<string, RouteSeoConfig> = {
       { name: 'CGI Product Ads', path: '/cgi-product-ads' },
     ],
     serviceSchema: {
-      name: 'CGI Product Commercials',
+      name: 'CGI Perfume & 3D Product Video Ads',
       serviceType: 'CGI Product Ads',
       description:
-        'High-impact 3D CGI product advertisements crafted with realistic studio lighting and dynamic motion storytelling starting at $45.',
+        'Cinematic CGI product commercials featuring macro bottle shots, liquid and light effects for fragrance, footwear, and gadget brands starting at $45.',
     },
   },
   '/ai-commercial-videos': {
@@ -290,8 +330,6 @@ export const ROUTE_SEO_CONFIG: Record<string, RouteSeoConfig> = {
     title: 'AI Commercial Videos & Brand Launch Films | Ismail Sarder',
     description:
       'Multi-scene AI Commercial Videos starting at $79 blending AI spokespersons, lifestyle product scenes, and CGI visuals. First delivery within 24–48 hours.',
-    keywords:
-      'AI Commercial Videos, AI Brand Commercials, Multi-Scene AI Video Ads, E-commerce Hero Commercial Video',
     changefreq: 'weekly',
     priority: '0.9',
     breadcrumbs: [
@@ -308,11 +346,9 @@ export const ROUTE_SEO_CONFIG: Record<string, RouteSeoConfig> = {
   '/beauty-video-ads': {
     path: '/beauty-video-ads',
     label: 'Beauty Video Ads',
-    title: 'AI Video Ads for Beauty & Skincare | Ismail Sarder',
+    title: 'AI UGC Ads for Skincare Brands | Ismail Sarder',
     description:
-      'AI Video Ads for beauty, cosmetics & skincare brands. Sensory product demos, routine hooks, and social creatives for Shopify and DTC brands.',
-    keywords:
-      'AI Video Ads for Beauty Brands, Skincare AI UGC Video Ads, Cosmetics AI Product Video Ads',
+      'Done-for-you AI UGC video ads for skincare brands: hooks, routines and texture reveals for TikTok, Reels and Meta. Packages from $25.',
     changefreq: 'monthly',
     priority: '0.8',
     breadcrumbs: [
@@ -320,20 +356,18 @@ export const ROUTE_SEO_CONFIG: Record<string, RouteSeoConfig> = {
       { name: 'Beauty Video Ads', path: '/beauty-video-ads' },
     ],
     serviceSchema: {
-      name: 'AI Video Ads for Beauty & Skincare Brands',
+      name: 'AI UGC Ads for Skincare & Beauty Brands',
       serviceType: 'Beauty & Skincare Video Advertising',
       description:
-        'Tailored AI UGC testimonials and product texture demonstrations built for modern skincare and cosmetic brands.',
+        'Done-for-you AI UGC skincare ads using AI-generated creators to showcase routines, serum textures, and product benefits starting at $25.',
     },
   },
   '/fashion-video-ads': {
     path: '/fashion-video-ads',
     label: 'Fashion Video Ads',
-    title: 'AI Video Ads for Fashion & Lifestyle | Ismail Sarder',
+    title: 'AI UGC Ads for Fashion Brands | Ismail Sarder',
     description:
-      'AI Video Ads for fashion, apparel & lifestyle brands. Capsule wardrobe UGC, outfit transitions, and editorial video creatives for Reels & TikTok.',
-    keywords:
-      'AI Video Ads for Fashion Brands, Apparel AI UGC Ads, Lifestyle Video Ads Creator',
+      'Creator-style AI UGC video ads for fashion and apparel brands: styling, lookbook and try-on style hooks for TikTok, Reels and Meta.',
     changefreq: 'monthly',
     priority: '0.8',
     breadcrumbs: [
@@ -341,10 +375,10 @@ export const ROUTE_SEO_CONFIG: Record<string, RouteSeoConfig> = {
       { name: 'Fashion Video Ads', path: '/fashion-video-ads' },
     ],
     serviceSchema: {
-      name: 'AI Video Ads for Fashion & Lifestyle Brands',
+      name: 'AI UGC Ads for Fashion & Apparel Brands',
       serviceType: 'Fashion Video Advertising',
       description:
-        'Dynamic apparel storytelling, styling transitions, and lifestyle video creatives for modern fashion labels.',
+        'Creator-style AI UGC fashion ads showcasing styling hooks, fit checks, lookbooks, and footwear reveals across TikTok, Reels, and Meta.',
     },
   },
   '/portfolio': {
@@ -353,8 +387,6 @@ export const ROUTE_SEO_CONFIG: Record<string, RouteSeoConfig> = {
     title: 'AI UGC & CGI Video Ads Portfolio | Ismail Sarder',
     description:
       'Watch AI UGC video ads, AI spokesperson concepts, product demonstrations, and CGI product commercials created by Ismail Sarder.',
-    keywords:
-      'AI UGC Video Ads Portfolio, AI Video Ad Examples, CGI Product Ads Portfolio, AI Product Video Ads',
     changefreq: 'weekly',
     priority: '0.9',
     breadcrumbs: [
@@ -368,13 +400,24 @@ export const ROUTE_SEO_CONFIG: Record<string, RouteSeoConfig> = {
     title: 'About Ismail Sarder | AI UGC Video Ads Creator',
     description:
       'Meet Ismail Sarder, AI UGC Video Ads Creator & Creative Strategist partnering with e-commerce brands and marketing agencies globally.',
-    keywords:
-      'Ismail Sarder, AI UGC Video Ads Creator, Creative Strategist, E-commerce Video Ads Creator',
     changefreq: 'monthly',
     priority: '0.8',
     breadcrumbs: [
       { name: 'Home', path: '/' },
       { name: 'About', path: '/about' },
+    ],
+  },
+  '/pricing': {
+    path: '/pricing',
+    label: 'Pricing',
+    title: 'AI UGC Ad Pricing & Packages | Ismail Sarder',
+    description:
+      'Compare transparent AI UGC, 3D CGI & brand commercial packages ($25–$299), deliverables, revisions, and commercial rights.',
+    changefreq: 'weekly',
+    priority: '0.9',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Pricing', path: '/pricing' },
     ],
   },
   '/contact': {
@@ -383,8 +426,6 @@ export const ROUTE_SEO_CONFIG: Record<string, RouteSeoConfig> = {
     title: 'Hire Ismail Sarder | AI UGC & Video Ad Project Brief',
     description:
       'Submit your project brief or negotiate a custom AI UGC, CGI Product Ad, or Commercial Video package. Packages start at $25 for first 3–5 clients.',
-    keywords:
-      'Hire AI UGC Video Ads Creator, Contact Ismail Sarder, Request AI Video Ad Quote',
     changefreq: 'monthly',
     priority: '0.9',
     breadcrumbs: [
@@ -392,6 +433,58 @@ export const ROUTE_SEO_CONFIG: Record<string, RouteSeoConfig> = {
       { name: 'Contact', path: '/contact' },
     ],
   },
+  '/blog': {
+    path: '/blog',
+    label: 'Blog',
+    title: 'AI UGC & Video Ad Blog | Ismail Sarder',
+    description:
+      'Practical guides on AI UGC video ads, 3D CGI commercials, creative testing workflows, and platform AI content rules by Ismail Sarder.',
+    changefreq: 'weekly',
+    priority: '0.8',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Blog', path: '/blog' },
+    ],
+  },
+  ...Object.fromEntries(
+    BLOG_POSTS.map((post): [string, RouteSeoConfig] => {
+      const postPath = getBlogPostPath(post.slug);
+      return [
+        postPath,
+        {
+          path: postPath,
+          label: post.title,
+          title: post.seoTitle || post.title,
+          description: post.description,
+          changefreq: 'monthly',
+          priority: '0.8',
+          breadcrumbs: [
+            { name: 'Home', path: '/' },
+            { name: 'Blog', path: '/blog' },
+            { name: post.title, path: postPath },
+          ],
+        },
+      ];
+    })
+  ),
+  ...Object.fromEntries(
+    CASE_STUDIES.map((cs): [string, RouteSeoConfig] => [
+      cs.path,
+      {
+        path: cs.path,
+        label: cs.breadcrumbLabel,
+        title: cs.seoTitle,
+        description: cs.seoDescription,
+        changefreq: 'monthly',
+        priority: '0.7',
+        breadcrumbs: [
+          { name: 'Home', path: '/' },
+          { name: 'Portfolio', path: '/portfolio' },
+          { name: cs.breadcrumbLabel, path: cs.path },
+        ],
+      },
+    ])
+  ),
 };
 
 export const NOT_FOUND_SEO: RouteSeoConfig = {
@@ -400,7 +493,6 @@ export const NOT_FOUND_SEO: RouteSeoConfig = {
   title: 'Page Not Found (404) | Ismail Sarder AI UGC Studio',
   description:
     'The requested page could not be found. Explore AI UGC Video Ads, CGI Product Commercials, Portfolio, Services, or submit a project inquiry.',
-  keywords: 'AI UGC Video Ads Creator, Ismail Sarder',
   robots: 'noindex, follow',
   breadcrumbs: [{ name: 'Home', path: '/' }],
 };
@@ -410,7 +502,6 @@ export const ADMIN_SEO: RouteSeoConfig = {
   label: 'Admin Dashboard',
   title: 'Admin Login | Ismail Sarder Studio',
   description: 'Restricted studio administration portal.',
-  keywords: 'Ismail Sarder Studio Admin',
   robots: 'noindex, nofollow',
   breadcrumbs: [{ name: 'Home', path: '/' }],
 };
@@ -664,6 +755,35 @@ export function buildRouteSeoHeadData(
   let matchingVideos: VideoSchemaSource[] = [];
   if (seo.path === '/portfolio') {
     matchingVideos = allVideos;
+  } else if (seo.path.startsWith('/portfolio/')) {
+    const caseStudy = getCaseStudyByPath(seo.path);
+    const matchedLiveVideo = caseStudy
+      ? projectVideos.find(
+          (v) =>
+            v.contentUrl === caseStudy.video_url ||
+            slugifyProjectTitle(v.name) === caseStudy.slug
+        )
+      : undefined;
+    if (matchedLiveVideo) {
+      matchingVideos = [
+        caseStudy ? { ...matchedLiveVideo, name: caseStudy.title } : matchedLiveVideo,
+      ];
+    } else if (caseStudy) {
+      matchingVideos = [
+        {
+          id: `video-${caseStudy.id}`,
+          name: caseStudy.title,
+          description: caseStudy.summary,
+          category: caseStudy.category,
+          thumbnailUrl: caseStudy.thumbnail_url,
+          contentUrl: caseStudy.video_url,
+          durationIso: parseDurationToIso(caseStudy.duration),
+          aspectRatio: caseStudy.aspect_ratio,
+          uploadDate: formatIsoUploadDate(caseStudy.created_at),
+          routeMatch: [caseStudy.path],
+        },
+      ];
+    }
   } else if (seo.path === '/') {
     const featuredProjectVideos = projectVideos.filter((v) => v.routeMatch.includes('/'));
     const showcaseVideos =
@@ -671,7 +791,7 @@ export function buildRouteSeoHeadData(
     matchingVideos = [...introVideos, ...showcaseVideos].slice(0, 6);
   } else if (seo.path === '/about') {
     matchingVideos = introVideos;
-  } else if (seo.path === '/contact') {
+  } else if (seo.path === '/contact' || seo.path === '/blog' || seo.path.startsWith('/blog/')) {
     matchingVideos = [];
   } else {
     matchingVideos = projectVideos.filter((v) => v.routeMatch.includes(seo.path)).slice(0, 6);
@@ -809,6 +929,116 @@ export function buildRouteSeoHeadData(
         })),
       },
     });
+  } else if (seo.path.startsWith('/portfolio/')) {
+    const primaryVideoId =
+      matchingVideos.length > 0 ? `${SITE_URL}/#${matchingVideos[0].id}` : undefined;
+    graph.push({
+      '@type': 'WebPage',
+      '@id': webPageId,
+      url: canonicalUrl,
+      name: seo.title,
+      description: seo.description,
+      inLanguage: 'en',
+      isPartOf: { '@id': websiteId },
+      breadcrumb: { '@id': breadcrumbId },
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        url: matchingVideos[0]?.thumbnailUrl || ogImageUrl,
+      },
+      about: { '@id': personId },
+      ...(primaryVideoId ? { mainEntity: { '@id': primaryVideoId } } : {}),
+    });
+  } else if (seo.path === '/blog') {
+    graph.push({
+      '@type': 'CollectionPage',
+      '@id': `${SITE_URL}/blog#blog`,
+      url: `${SITE_URL}/blog`,
+      name: seo.title,
+      description: seo.description,
+      inLanguage: 'en',
+      isPartOf: { '@id': websiteId },
+      breadcrumb: { '@id': breadcrumbId },
+      about: { '@id': personId },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: BLOG_POSTS.length,
+        itemListElement: BLOG_POSTS.map((post, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          url: `${SITE_URL}${getBlogPostPath(post.slug)}`,
+          name: post.title,
+        })),
+      },
+    });
+  } else if (seo.path.startsWith('/blog/')) {
+    const blogPost = getBlogPostByPath(seo.path);
+    const articleId = `${canonicalUrl}#article`;
+    graph.push({
+      '@type': 'WebPage',
+      '@id': webPageId,
+      url: canonicalUrl,
+      name: seo.title,
+      description: seo.description,
+      inLanguage: 'en',
+      isPartOf: { '@id': websiteId },
+      breadcrumb: { '@id': breadcrumbId },
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        url: ogImageUrl,
+      },
+      mainEntity: { '@id': articleId },
+    });
+    if (blogPost) {
+      graph.push({
+        '@type': 'Article',
+        '@id': articleId,
+        headline: blogPost.title,
+        description: blogPost.description,
+        datePublished: blogPost.publishedAt,
+        dateModified: blogPost.updatedAt,
+        inLanguage: 'en',
+        url: canonicalUrl,
+        mainEntityOfPage: { '@id': webPageId },
+        image: ogImageUrl,
+        author: { '@id': personId },
+        publisher: { '@id': orgId },
+      });
+    }
+  } else if (seo.path === '/pricing') {
+    const pricingCatalogId = `${SITE_URL}/pricing#offercatalog`;
+    graph.push({
+      '@type': 'WebPage',
+      '@id': webPageId,
+      url: canonicalUrl,
+      name: seo.title,
+      description: seo.description,
+      inLanguage: 'en',
+      isPartOf: { '@id': websiteId },
+      breadcrumb: { '@id': breadcrumbId },
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        url: ogImageUrl,
+      },
+      mainEntity: { '@id': pricingCatalogId },
+    });
+    graph.push({
+      '@type': 'ProfessionalService',
+      '@id': `${SITE_URL}/#studio-service`,
+      name: 'Ismail Sarder — AI UGC Video Ads Creative Studio',
+      url: `${SITE_URL}/`,
+      image: ogImageUrl,
+      description: seo.description,
+      priceRange: '$25 - $299',
+      brand: { '@id': orgId },
+      provider: { '@id': personId },
+      areaServed: areaServedCountries,
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        '@id': pricingCatalogId,
+        name: 'AI Video Ad Production Packages (Introductory Launch Pricing)',
+        itemListElement: PRICING_OFFER_ITEMS,
+      },
+    });
   } else if (seo.path === '/contact') {
     graph.push({
       '@type': 'ContactPage',
@@ -911,11 +1141,18 @@ export function buildRouteSeoHeadData(
     graph.push(vNode);
   }
 
-  if (options.faqs && options.faqs.length > 0) {
+  const resolvedFaqs =
+    options.faqs && options.faqs.length > 0
+      ? options.faqs
+      : seo.path.startsWith('/blog/')
+      ? getBlogPostByPath(seo.path)?.faqs
+      : undefined;
+
+  if (resolvedFaqs && resolvedFaqs.length > 0) {
     graph.push({
       '@type': 'FAQPage',
       '@id': `${canonicalUrl}#faq`,
-      mainEntity: options.faqs.map((f) => ({
+      mainEntity: resolvedFaqs.map((f) => ({
         '@type': 'Question',
         name: f.question,
         acceptedAnswer: {
@@ -978,7 +1215,6 @@ export function applyRouteSeo(
 
   document.title = seo.title;
   upsertMetaTag('name', 'description', seo.description);
-  upsertMetaTag('name', 'keywords', seo.keywords);
   upsertMetaTag('name', 'robots', robots);
   upsertMetaTag('property', 'og:title', seo.title);
   upsertMetaTag('property', 'og:description', seo.description);

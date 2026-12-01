@@ -11,6 +11,8 @@ import {
 import { PortfolioItem } from './VideoModal.tsx';
 import { getPresentationAspectRatio, normalizeAspectRatio } from '../lib/videoAspectRatios.ts';
 import { deriveCaseStudyDetails } from '../lib/caseStudyEnrichment.ts';
+import { getCaseStudyPath } from '../data/caseStudiesData.ts';
+import { navigateToPath } from '../lib/seo.ts';
 
 interface FeaturedShowcaseProps {
   projects: PortfolioItem[];
@@ -270,7 +272,19 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
                 </div>
 
                 <h3 className={`text-xl sm:text-2xl lg:text-3xl font-extrabold font-heading tracking-tight leading-snug ${studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'}`}>
-                  {currentProject.title}
+                  <a
+                    href={getCaseStudyPath(currentProject.title)}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                      e.preventDefault();
+                      navigateToPath(getCaseStudyPath(currentProject.title));
+                    }}
+                    className={`transition-colors hover:underline underline-offset-4 ${
+                      studioMode ? 'hover:text-[#38BDF8]' : 'hover:text-[#C7F36B]'
+                    }`}
+                  >
+                    {currentProject.title}
+                  </a>
                 </h3>
 
                 {/* Target Audience & Creative Concept Grid */}

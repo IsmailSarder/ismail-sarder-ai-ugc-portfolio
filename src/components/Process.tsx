@@ -19,7 +19,7 @@ export const Process: React.FC = () => {
       icon: MessageSquare,
       timeframe: 'Step 1',
       description:
-        'You share your product link, high-resolution product photos, target country (USA, UK, Canada, Australia, UAE, or Europe), and preferred ad format. The 24–48 hour delivery clock starts once requirements and assets are confirmed.',
+        'You share your product link, high-resolution product photos, target country (USA, UK, Canada, Australia, UAE, or Europe), and preferred ad format. Production begins once requirements and assets are confirmed.',
       deliverables: [
         'Product & Offer Alignment',
         'Platform & Aspect Ratio Plan',
@@ -114,7 +114,7 @@ export const Process: React.FC = () => {
           </div>
 
           <p className="text-sm text-[#94A3B8] max-w-md leading-relaxed">
-            A clear, collaborative six-stage workflow moving smoothly from asset intake to first delivery within 24–48 hours.
+            A clear, collaborative six-stage workflow moving smoothly from asset intake to fast delivery.
           </p>
         </div>
 
@@ -181,7 +181,7 @@ export const Process: React.FC = () => {
             </div>
             <div>
               <h3 className="text-sm font-bold font-heading text-[#F8FAFC]">
-                First Delivery Within 24–48 Hours
+                Fast, Reliable Turnaround
               </h3>
               <p className="text-xs text-[#94A3B8]">
                 Production timeline starts right after receiving your project requirements and product assets—zero physical shipping delays.

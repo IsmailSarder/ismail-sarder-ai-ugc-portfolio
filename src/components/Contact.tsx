@@ -65,7 +65,7 @@ const PACKAGE_OPTIONS: PackageOption[] = [
     id: 'AI UGC Video Ads — Starter ($25)',
     category: 'AI UGC Video Ads',
     name: 'AI UGC Video Ads — Starter ($25)',
-    videos: '1 Video (15–20s) · 24–48h First Delivery',
+    videos: '1 Video (15–20s) · Fast turnaround',
     defaultBudget: '$25 (AI UGC Starter)',
     defaultCount: '1 Video',
     defaultTimeline: 'First Delivery Within 24–48 Hours',
@@ -75,7 +75,7 @@ const PACKAGE_OPTIONS: PackageOption[] = [
     id: 'AI UGC Video Ads — Growth ($55)',
     category: 'AI UGC Video Ads',
     name: 'AI UGC Video Ads — Growth ($55)',
-    videos: '2 Videos (20–30s) · 24–48h First Delivery',
+    videos: '2 Videos (20–30s) · Fast turnaround',
     defaultBudget: '$55 (AI UGC Growth)',
     defaultCount: '2 Videos',
     defaultTimeline: 'First Delivery Within 24–48 Hours',
@@ -86,7 +86,7 @@ const PACKAGE_OPTIONS: PackageOption[] = [
     id: 'AI UGC Video Ads — Pro ($99)',
     category: 'AI UGC Video Ads',
     name: 'AI UGC Video Ads — Pro ($99)',
-    videos: '4 Videos (4 Angles) · 24–48h First Delivery',
+    videos: '4 Videos (4 Angles) · Fast turnaround',
     defaultBudget: '$99 (AI UGC Pro)',
     defaultCount: '4 Videos',
     defaultTimeline: 'First Delivery Within 24–48 Hours',
@@ -97,7 +97,7 @@ const PACKAGE_OPTIONS: PackageOption[] = [
     id: 'AI CGI Product Ads — Starter ($45)',
     category: 'AI CGI Product Ads',
     name: 'AI CGI Product Ads — Starter ($45)',
-    videos: '1 CGI Ad (12–18s) · 24–48h First Delivery',
+    videos: '1 CGI Ad (12–18s) · Fast turnaround',
     defaultBudget: '$45 (CGI Starter)',
     defaultCount: '1 Video',
     defaultTimeline: 'First Delivery Within 24–48 Hours',
@@ -107,7 +107,7 @@ const PACKAGE_OPTIONS: PackageOption[] = [
     id: 'AI CGI Product Ads — Growth ($95)',
     category: 'AI CGI Product Ads',
     name: 'AI CGI Product Ads — Growth ($95)',
-    videos: '2 CGI Spots (15–25s) · 24–48h First Delivery',
+    videos: '2 CGI Spots (15–25s) · Fast turnaround',
     defaultBudget: '$95 (CGI Growth)',
     defaultCount: '2 Videos',
     defaultTimeline: 'First Delivery Within 24–48 Hours',
@@ -118,7 +118,7 @@ const PACKAGE_OPTIONS: PackageOption[] = [
     id: 'AI CGI Product Ads — Pro ($179)',
     category: 'AI CGI Product Ads',
     name: 'AI CGI Product Ads — Pro ($179)',
-    videos: '4 CGI Variations · 24–48h First Delivery',
+    videos: '4 CGI Variations · Fast turnaround',
     defaultBudget: '$179 (CGI Pro)',
     defaultCount: '4 Videos',
     defaultTimeline: 'First Delivery Within 24–48 Hours',
@@ -129,7 +129,7 @@ const PACKAGE_OPTIONS: PackageOption[] = [
     id: 'AI Commercial Videos — Starter ($79)',
     category: 'AI Commercial Videos',
     name: 'AI Commercial Videos — Starter ($79)',
-    videos: '1 Commercial (25–35s) · 24–48h First Delivery',
+    videos: '1 Commercial (25–35s) · Fast turnaround',
     defaultBudget: '$79 (Commercial Starter)',
     defaultCount: '1 Video',
     defaultTimeline: 'First Delivery Within 24–48 Hours',
@@ -139,7 +139,7 @@ const PACKAGE_OPTIONS: PackageOption[] = [
     id: 'AI Commercial Videos — Growth ($149)',
     category: 'AI Commercial Videos',
     name: 'AI Commercial Videos — Growth ($149)',
-    videos: '2 Commercials (30–45s) · 24–48h First Delivery',
+    videos: '2 Commercials (30–45s) · Fast turnaround',
     defaultBudget: '$149 (Commercial Growth)',
     defaultCount: '2 Videos',
     defaultTimeline: 'First Delivery Within 24–48 Hours',
@@ -150,7 +150,7 @@ const PACKAGE_OPTIONS: PackageOption[] = [
     id: 'AI Commercial Videos — Premium ($299)',
     category: 'AI Commercial Videos',
     name: 'AI Commercial Videos — Premium ($299)',
-    videos: '4 Campaign Commercials · 24–48h First Delivery',
+    videos: '4 Campaign Commercials · Fast turnaround',
     defaultBudget: '$299 (Commercial Premium)',
     defaultCount: '4 Videos',
     defaultTimeline: 'First Delivery Within 24–48 Hours',
@@ -566,7 +566,7 @@ export const Contact = forwardRef<ContactRef, ContactProps>(
             </h2>
             <p className={`text-xs sm:text-base leading-relaxed mb-5 ${mutedText}`}>
               Select your video ad package below or request a tailored custom quote.{' '}
-              <strong className={headingText}>First delivery within 24–48 hours</strong>{' '}
+              <strong className={headingText}>Fast turnaround</strong>{' '}
               once your project requirements and product assets are received.
             </p>
             <a

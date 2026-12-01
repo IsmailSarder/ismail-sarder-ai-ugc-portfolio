@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, Suspense, lazy } from 
 import { motion } from 'motion/react';
 import { Play, Pause, Volume2, VolumeX, ArrowRight, Film } from 'lucide-react';
 import { useProfile } from '../context/ProfileContext.tsx';
-import { aboutIsmail } from '../assets/images.ts';
+import { aboutIsmail, heroUgcBeauty } from '../assets/images.ts';
 import type { PortfolioItem } from './VideoModal.tsx';
 import { portfolioService, DEFAULT_INITIAL_PROJECTS } from '../lib/portfolioService.ts';
 import { enrichPortfolioItem } from '../lib/caseStudyEnrichment.ts';
@@ -27,7 +27,7 @@ interface HeroProps {
 export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) => {
   const { effectiveProfileImage } = useProfile();
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [progress, setProgress] = useState(0);
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
@@ -129,31 +129,61 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
     };
   }, [defaultFeatured.video_url]);
 
-  // Enable lazy WebGL Three.js scene only after hydration on capable non-mobile viewports
+  // Enable lazy WebGL Three.js scene only after browser idle on desktop (>= 1024px) without reduced-motion
   useEffect(() => {
+    let idleId: number | undefined;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    let cancelled = false;
+
+    const clearScheduled = () => {
+      if (idleId !== undefined && 'cancelIdleCallback' in window) {
+        window.cancelIdleCallback(idleId);
+        idleId = undefined;
+      }
+      if (timeoutId !== undefined) {
+        clearTimeout(timeoutId);
+        timeoutId = undefined;
+      }
+    };
+
     const evaluate3DCapability = () => {
+      clearScheduled();
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const isDesktopOrTablet = window.innerWidth >= 768;
-      if (reducedMotion || !isDesktopOrTablet) {
+      const isDesktop = window.innerWidth >= 1024;
+      if (reducedMotion || !isDesktop) {
         setCanRender3D(false);
         return;
       }
-      try {
-        const probe = document.createElement('canvas');
-        const gl = probe.getContext('webgl2') || probe.getContext('webgl');
-        const ok = Boolean(gl);
-        if (gl) {
-          gl.getExtension('WEBGL_lose_context')?.loseContext();
+
+      const mountAfterProbe = () => {
+        if (cancelled) return;
+        try {
+          const probe = document.createElement('canvas');
+          const gl = probe.getContext('webgl2') || probe.getContext('webgl');
+          const ok = Boolean(gl);
+          if (gl) {
+            gl.getExtension('WEBGL_lose_context')?.loseContext();
+          }
+          setCanRender3D(ok);
+        } catch {
+          setCanRender3D(false);
         }
-        setCanRender3D(ok);
-      } catch {
-        setCanRender3D(false);
+      };
+
+      if ('requestIdleCallback' in window) {
+        idleId = window.requestIdleCallback(mountAfterProbe, { timeout: 1500 });
+      } else {
+        timeoutId = setTimeout(mountAfterProbe, 150);
       }
     };
 
     evaluate3DCapability();
     window.addEventListener('resize', evaluate3DCapability, { passive: true });
-    return () => window.removeEventListener('resize', evaluate3DCapability);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('resize', evaluate3DCapability);
+      clearScheduled();
+    };
   }, []);
 
   // Configure iOS/Android inline attributes on mobile fallback player
@@ -290,12 +320,11 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
           <video
             ref={videoRef}
             src={featuredItem.video_url || featuredItem.videoUrl}
-            poster={featuredItem.thumbnail}
-            autoPlay
+            poster={featuredItem.thumbnail || heroUgcBeauty}
             loop
             muted={isMuted}
             playsInline
-            preload="metadata"
+            preload="none"
             onTimeUpdate={handleTimeUpdate}
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
@@ -408,7 +437,6 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
                 height={36}
                 loading="eager"
                 decoding="async"
-                fetchPriority="high"
                 onError={(e) => {
                   if (e.currentTarget.src !== aboutIsmail) {
                     e.currentTarget.src = aboutIsmail;
@@ -453,7 +481,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
               className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed max-w-lg mb-8"
             >
               Built for beauty, skincare, fashion, and tech brands across the USA, UK, Canada, and Australia—with{' '}
-              <strong className="text-[#F8FAFC]">first delivery within 24–48 hours</strong> after receiving requirements &amp; assets.
+              <strong className="text-[#F8FAFC]">fast turnaround</strong> after receiving requirements &amp; assets.
             </motion.p>
 
             {/* Primary Two Action Buttons + Quick Reel Link */}
@@ -520,36 +548,58 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
             </motion.div>
           </div>
 
-          {/* Right Column: Live Three.js 3D CGI Stage + Studio Featured Reel (Desktop) or Mobile Showcase */}
-          <div className={`${showLive3D ? 'lg:col-span-7' : 'lg:col-span-6'} relative`}>
-            {showLive3D ? (
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-6 items-center">
-                <div className="md:col-span-7 relative w-full h-[460px] sm:h-[500px] lg:h-[560px] rounded-3xl border border-white/10 bg-[#070811] overflow-hidden shadow-[0_24px_80px_rgba(0,0,0,0.9)]">
-                  {/* Subtle inner volumetric radial glow behind WebGL scene */}
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 pointer-events-none"
-                    style={{
-                      background:
-                        'radial-gradient(circle at 30% 35%, rgba(139,92,246,0.18), transparent 55%), radial-gradient(circle at 75% 65%, rgba(56,189,248,0.16), transparent 55%)',
-                    }}
-                  />
-                  <Suspense fallback={null}>
+          {/* Right Column: Static WebP Stage Poster / Lazy Desktop Three.js 3D Stage + Studio Featured Reel */}
+          <div className="lg:col-span-7 relative">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-6 items-center">
+              <div className="md:col-span-7 relative w-full h-[360px] sm:h-[440px] lg:h-[560px] rounded-3xl border border-white/10 bg-[#070811] overflow-hidden shadow-[0_24px_80px_rgba(0,0,0,0.9)]">
+                {/* Subtle inner volumetric radial glow behind WebGL / static poster */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background:
+                      'radial-gradient(circle at 30% 35%, rgba(139,92,246,0.18), transparent 55%), radial-gradient(circle at 75% 65%, rgba(56,189,248,0.16), transparent 55%)',
+                  }}
+                />
+                {showLive3D ? (
+                  <Suspense
+                    fallback={
+                      <img
+                        src={heroUgcBeauty}
+                        alt="AI UGC Video Ads & CGI Commercial Creative Studio Showcase"
+                        width={768}
+                        height={1376}
+                        loading="eager"
+                        decoding="async"
+                        fetchPriority="high"
+                        className="relative w-full h-full object-cover object-top"
+                      />
+                    }
+                  >
                     <HeroStudio3DCanvas
                       focusMode={focusMode}
                       onFocusChange={setFocusMode}
                       onContextLostFallback={() => setWebglFallback(true)}
                     />
                   </Suspense>
-                </div>
-
-                <div className="md:col-span-5 flex justify-center">
-                  {studioFeaturedReelCard}
-                </div>
+                ) : (
+                  <img
+                    src={heroUgcBeauty}
+                    alt="AI UGC Video Ads & CGI Commercial Creative Studio Showcase"
+                    width={768}
+                    height={1376}
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
+                    className="relative w-full h-full object-cover object-top"
+                  />
+                )}
               </div>
-            ) : (
-              studioFeaturedReelCard
-            )}
+
+              <div className="md:col-span-5 flex justify-center">
+                {studioFeaturedReelCard}
+              </div>
+            </div>
           </div>
         </div>
 

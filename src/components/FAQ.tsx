@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import { ChevronDown, HelpCircle, ArrowUpRight } from 'lucide-react';
 
 interface FAQProps {
@@ -10,7 +10,7 @@ export const HOMEPAGE_FAQS = [
   {
     question: 'What is an AI UGC video ad and how does it compare to traditional filming?',
     answer:
-      'AI UGC combines realistic AI-generated creators, natural speech delivery, and focused product visuals to produce relatable social media video ads. Instead of waiting 3–4 weeks to ship physical samples and book studio talent, brands receive first delivery within 24–48 hours after submitting project requirements and assets.',
+      'AI UGC combines realistic AI-generated creators, natural speech delivery, and focused product visuals to produce relatable social media video ads. Instead of waiting weeks to ship physical samples and book studio talent, brands receive fast turnaround after submitting project requirements and assets.',
   },
   {
     question: 'How fast is delivery and when does the timeline start?',
@@ -86,6 +86,8 @@ export const FAQ: React.FC<FAQProps> = ({ onOpenInquiry }) => {
         <div className="space-y-3.5">
           {faqs.map((faq, index) => {
             const isOpen = openIndex === index;
+            const buttonId = `homepage-faq-btn-${index}`;
+            const panelId = `homepage-faq-panel-${index}`;
             return (
               <div
                 key={faq.question}
@@ -96,8 +98,11 @@ export const FAQ: React.FC<FAQProps> = ({ onOpenInquiry }) => {
                 }`}
               >
                 <button
+                  type="button"
+                  id={buttonId}
                   onClick={() => toggleAccordion(index)}
                   aria-expanded={isOpen}
+                  aria-controls={panelId}
                   className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#38BDF8]"
                 >
                   <h3 className="text-sm sm:text-base font-bold font-heading text-[#F8FAFC] pr-2">
@@ -114,21 +119,21 @@ export const FAQ: React.FC<FAQProps> = ({ onOpenInquiry }) => {
                   </div>
                 </button>
 
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                      className="overflow-hidden"
-                    >
-                      <div className="px-4 pb-5 sm:px-5 sm:pb-6 text-xs sm:text-sm text-[#94A3B8] leading-relaxed border-t border-white/10 pt-3.5">
-                        <p>{faq.answer}</p>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={buttonId}
+                  aria-hidden={!isOpen}
+                  className={`grid transition-[grid-template-rows] duration-300 ${
+                    isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="px-4 pb-5 sm:px-5 sm:pb-6 text-xs sm:text-sm text-[#94A3B8] leading-relaxed border-t border-white/10 pt-3.5">
+                      <p>{faq.answer}</p>
+                    </div>
+                  </div>
+                </div>
               </div>
             );
           })}

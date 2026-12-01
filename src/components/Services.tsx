@@ -323,7 +323,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
         'Dynamic safe-zone captions & clean export',
       ],
       platforms: 'TikTok · Instagram Reels · Meta',
-      deliveryNote: 'First Delivery Within 24–48 Hours',
+      deliveryNote: 'Fast turnaround',
       ctaLabel: 'Book AI UGC Ads',
       guidePath: '/ai-ugc-video-ads',
       accentGradient: 'from-[#8B5CF6] to-[#38BDF8]',
@@ -342,7 +342,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
         'Custom sound design, music & end-card',
       ],
       platforms: 'Shopify Hero · YouTube · Reels',
-      deliveryNote: 'First Delivery Within 24–48 Hours',
+      deliveryNote: 'Fast turnaround',
       ctaLabel: 'Commission CGI Ads',
       guidePath: '/cgi-product-ads',
       accentGradient: 'from-[#38BDF8] to-[#8B5CF6]',
@@ -361,7 +361,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
         'Product B-roll cutaways & explainer edits',
       ],
       platforms: 'Landing Pages · YouTube · SaaS',
-      deliveryNote: 'First Delivery Within 24–48 Hours',
+      deliveryNote: 'Fast turnaround',
       ctaLabel: 'Book AI Spokesperson',
       guidePath: '/ai-spokesperson-videos',
       accentGradient: 'from-[#C084FC] to-[#38BDF8]',
@@ -403,7 +403,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
 
           <p className="text-xs sm:text-sm text-[#94A3B8] max-w-md leading-relaxed">
             Dedicated strictly to high-craft video creative production—not ad account management—for brands across the USA, UK, Canada, Australia, UAE, and Europe, with{' '}
-            <strong className="text-[#F8FAFC]">first delivery within 24–48 hours</strong> after receiving project requirements and assets.
+            <strong className="text-[#F8FAFC]">fast turnaround</strong> after receiving project requirements and assets.
           </p>
         </motion.div>
 

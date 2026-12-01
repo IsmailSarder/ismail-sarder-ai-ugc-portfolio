@@ -10,8 +10,11 @@ import {
 } from './lib/seo.ts';
 import { SERVICE_LANDING_PAGES } from './data/landingPagesData.ts';
 import { HOMEPAGE_FAQS } from './components/FAQ.tsx';
+import { PRICING_FAQS } from './pages/PricingPage.tsx';
+import { SHOPIFY_ADS_FAQS } from './pages/ShopifyAdsPage.tsx';
 import { portfolioService } from './lib/portfolioService.ts';
 import { introVideoService } from './services/introVideoService.ts';
+import { BLOG_POSTS, getBlogPostByPath } from './data/blogPosts.ts';
 
 import type { IntroVideoSettings } from './services/introVideoService.ts';
 import type { SupabaseProject } from './lib/supabase.ts';
@@ -69,6 +72,10 @@ export {
   buildRouteSeoHeadData,
   SERVICE_LANDING_PAGES,
   HOMEPAGE_FAQS,
+  PRICING_FAQS,
+  SHOPIFY_ADS_FAQS,
+  BLOG_POSTS,
+  getBlogPostByPath,
   portfolioService,
   introVideoService,
 };

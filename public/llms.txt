@@ -24,19 +24,17 @@ Projects are coordinated directly across EST, GMT, AEST, GST, and CET time zones
 ## Core Services
 
 1. **AI UGC Video Ads** (`/ai-ugc-video-ads`)
-   - Native creator-style vertical video ads scripted, voiced, captioned, and edited for TikTok, Instagram Reels, Meta Feeds, and YouTube Shorts.
-   - First Delivery: Within 24–48 hours (starts after receiving project requirements and assets).
+   - Native creator-style vertical video ads scripted, voiced, captioned, and edited for TikTok, Instagram Reels, Meta Feeds, and YouTube Shorts using AI-generated creators.
 
 2. **CGI Product Ads** (`/cgi-product-ads`)
    - Photorealistic 3D product staging, sculpted studio lighting, macro texture reveals, and custom sound design for fragrance, skincare, footwear, and consumer tech launches.
-   - First Delivery: Within 24–48 hours (starts after receiving project requirements and assets).
 
 3. **AI Spokesperson Videos** (`/ai-spokesperson-videos`)
    - Direct-to-camera AI brand presenters delivering product explainers, founder-style narratives, and landing-page videos with synchronized lip movement and product B-roll cutaways.
-   - First Delivery: Within 24–48 hours (starts after receiving project requirements and assets).
 
 4. **Specialized Commercial & Vertical Solutions**
    - AI Commercial Videos (`/ai-commercial-videos`): Multi-scene brand commercials combining AI talent, lifestyle B-roll, and 3D CGI sequences in 16:9 widescreen alongside social cutdowns.
+   - AI UGC Ads for Shopify (`/ai-ugc-ads-for-shopify`): Done-for-you product video ads created directly from Shopify product URLs and photography.
    - Beauty & Skincare Video Ads (`/beauty-video-ads`): Routine framing, hydrating serum/cleanser demos, and botanical fragrance CGI.
    - Fashion & Footwear Video Ads (`/fashion-video-ads`): Apparel fit checks, styling reels, and sneaker CGI launch spots.
 
@@ -45,19 +43,19 @@ Projects are coordinated directly across EST, GMT, AEST, GST, and CET time zones
 Every package includes full commercial video usage rights across social feeds, storefronts, and video platforms, with **First Delivery Within 24–48 Hours** (timeline starts after receiving project requirements and brand assets):
 
 - **AI UGC Video Ads**
-  - Starter ($25): 1 AI UGC video (15–20s), script & voiceover, captions, 1 aspect ratio, 1 revision, first delivery within 24–48 hours.
-  - Growth ($55): 2 AI UGC videos (20–30s each), 2 opening hook options per video, B-roll, captions + clean cut, 2 aspect ratios, 2 revisions/video, first delivery within 24–48 hours.
-  - Pro ($99): 4 AI UGC videos (20–35s each), 4 creative angles + 2 hooks each, up to 3 aspect ratios, 2 revisions/video, first delivery within 24–48 hours.
+  - Starter ($25): 1 AI UGC video (15–20s), script & voiceover, captions, 1 aspect ratio, 1 revision.
+  - Growth ($55): 2 AI UGC videos (20–30s each), 2 opening hook options per video, B-roll, captions + clean cut, 2 aspect ratios, 2 revisions/video.
+  - Pro ($99): 4 AI UGC videos (20–35s each), 4 creative angles + 2 hooks each, up to 3 aspect ratios, 2 revisions/video.
 
 - **AI CGI Product Ads**
-  - Starter ($45): 1 CGI product spot (12–18s), studio lighting reveal, SFX & music, 1 aspect ratio, 1 revision, first delivery within 24–48 hours.
-  - Growth ($95): 2 CGI product commercials (15–25s each), 2 visual environments, 2 aspect ratios, 2 revisions/video, first delivery within 24–48 hours.
-  - Pro ($179): 4 CGI product variations / cutdowns (15–30s each), multi-scene 3D storytelling, 9:16 + 4:5 + 16:9 delivery, 2 revisions/video, first delivery within 24–48 hours.
+  - Starter ($45): 1 CGI product spot (12–18s), studio lighting reveal, SFX & music, 1 aspect ratio, 1 revision.
+  - Growth ($95): 2 CGI product commercials (15–25s each), 2 visual environments, 2 aspect ratios, 2 revisions/video.
+  - Pro ($179): 4 CGI product variations / cutdowns (15–30s each), multi-scene 3D storytelling, 9:16 + 4:5 + 16:9 delivery, 2 revisions/video.
 
 - **AI Commercial Videos**
-  - Starter ($79): 1 brand commercial (25–35s), concept & storyboard script, multi-scene voiceover & SFX, 16:9 or 9:16 master, 2 revisions, first delivery within 24–48 hours.
-  - Growth ($149): 2 brand commercials (30–45s each), AI presenter + CGI/lifestyle blend, 16:9 + 9:16 + 4:5 exports, 2 revisions/video, first delivery within 24–48 hours.
-  - Premium ($299): 4 campaign commercials (30–60s hero + 3 social cuts), full scripting & voice casting, integrated CGI sequences, all aspect ratios, 3 revisions, first delivery within 24–48 hours.
+  - Starter ($79): 1 brand commercial (25–35s), concept & storyboard script, multi-scene voiceover & SFX, 16:9 or 9:16 master, 2 revisions.
+  - Growth ($149): 2 brand commercials (30–45s each), AI presenter + CGI/lifestyle blend, 16:9 + 9:16 + 4:5 exports, 2 revisions/video.
+  - Premium ($299): 4 campaign commercials (30–60s hero + 3 social cuts), full scripting & voice casting, integrated CGI sequences, all aspect ratios, 3 revisions.
 
 Custom multi-video packages and price negotiation are available directly via the project brief form or WhatsApp.
 
@@ -72,13 +70,15 @@ All deliverables support responsive uncropped MP4 masters in:
 
 ## Portfolio & Attribution Policy
 
-Every showcase item displayed on `/portfolio` and `/` is explicitly labeled either **Concept Project** (studio spec production demonstrating visual execution and hook pacing) or **Client Project**. Physical product shipping is not required to initiate production; brands share product URLs, high-resolution product images, and target market notes.
+All current portfolio showcase items displayed on `/portfolio` and `/` are **Concept Projects** (studio spec productions demonstrating visual execution, scripting, and hook pacing—not commissioned Client Projects). Physical product shipping is not required to initiate production; brands share product URLs, high-resolution product images, and target market notes.
 
 ## Canonical Indexable Pages
 
 - Home: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/
 - Portfolio: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio
+- Pricing & Packages: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/pricing
 - AI UGC Video Ads: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/ai-ugc-video-ads
+- AI UGC Ads for Shopify: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/ai-ugc-ads-for-shopify
 - CGI Product Ads: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/cgi-product-ads
 - AI Spokesperson Videos: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/ai-spokesperson-videos
 - AI Commercial Videos: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/ai-commercial-videos
@@ -86,6 +86,34 @@ Every showcase item displayed on `/portfolio` and `/` is explicitly labeled eith
 - Fashion Video Ads: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/fashion-video-ads
 - About Ismail Sarder: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/about
 - Contact & Pricing Brief: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/contact
+- Blog & Creative Guides: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/blog
+
+## Blog Articles
+<!-- BLOG_POSTS_START -->
+- Blog Index: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/blog
+- AI UGC vs Traditional UGC: Cost, Speed, Fit: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/blog/ai-ugc-vs-traditional-ugc — Compare AI UGC and traditional creator videos across cost, turnaround, revisions, scalability, authenticity, and platform AI rules.
+<!-- BLOG_POSTS_END -->
+
+## Portfolio Case Studies
+
+- NUTRIX PRO – Premium AI UGC Fitness Advertisement: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio/nutrix-pro-premium-ai-ugc-fitness-advertisement
+- FROSTBOLT SR COLA – Premium Cinematic CGI Beverage Advertisement: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio/frostbolt-sr-cola-premium-cinematic-cgi-beverage-advertisement
+- Luxury Dubai Real Estate Video Ad Concept: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio/create-a-premium-ultra-realistic-youtube-thumbnail-for-a-luxury-dubai-real-estate-video-advertisement
+- Lumin Serum – Luxury Skincare 3D CGI Product Commercial: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio/lumin-serum-luxury-skincare-3d-cgi-product-commercial
+- Futuristic Wireless Earbuds – Premium 3D CGI Commercial: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio/futuristic-wireless-earbuds-premium-3d-cgi-commercial
+- Ice Charge: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio/ice-charge
+- Feel Every Beat: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio/feel-every-beat
+- Run the Future: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio/run-the-future
+- Pure Bloom: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio/pure-bloom
+- Luxury Perfume (golden desert): https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio/luxury-perfume-golden-desert
+- Premium Sneakers – Cinematic CGI Product Commercial: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio/premium-sneakers-cinematic-cgi-product-commercial
+- LUMIÈRE – Smooth & Glow Product Showcase: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio/lumiere-smooth-glow-product-showcase
+- NOIRÉ – Luxury Perfume CGI Commercial: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio/noire-luxury-perfume-cgi-commercial
+- Simple Fit. Premium Feel: The Everyday Oversized Black Tee: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio/simple-fit-premium-feel-the-everyday-oversized-black-tee
+- Pro UGC Content That Sells: Real Product Demos That Convert: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio/pro-ugc-content-that-sells-real-product-demos-that-convert
+- Premium Sound, Comfortable All Day: Everyday Headphones Review: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio/premium-sound-comfortable-all-day-everyday-headphones-review
+- Lumera Skin Serum: Hydrated-Looking Skin, Simple Routine: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio/lumera-skin-serum-hydrated-looking-skin-simple-routine
+- My Simple Serum Routine: An Honest Skincare Review: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/portfolio/my-simple-serum-routine-an-honest-skincare-review
 
 ## Frequently Asked Questions (Factual Studio Reference)
 

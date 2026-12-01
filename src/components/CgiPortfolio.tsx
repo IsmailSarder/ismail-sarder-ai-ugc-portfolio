@@ -10,6 +10,8 @@ import { portfolioService } from '../lib/portfolioService.ts';
 import { getPresentationAspectRatio, normalizeAspectRatio } from '../lib/videoAspectRatios.ts';
 import { deriveCaseStudyDetails, enrichPortfolioItem } from '../lib/caseStudyEnrichment.ts';
 import { CGI_INITIAL_PROJECTS, CGI_CATEGORIES } from '../data/cgiProjects.ts';
+import { getCaseStudyPath } from '../data/caseStudiesData.ts';
+import { navigateToPath } from '../lib/seo.ts';
 
 interface CgiPortfolioProps {
   onOpenInquiryWithProject?: (projectTitle: string) => void;
@@ -384,7 +386,21 @@ export const CgiPortfolio: React.FC<CgiPortfolioProps> = ({
                             : 'text-[#F5F5F0] group-hover:text-[#C7F36B]'
                         }`}
                       >
-                        {project.title}
+                        <a
+                          href={getCaseStudyPath(project.title)}
+                          onClick={(e) => {
+                            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                              e.stopPropagation();
+                              return;
+                            }
+                            e.preventDefault();
+                            e.stopPropagation();
+                            navigateToPath(getCaseStudyPath(project.title));
+                          }}
+                          className="hover:underline underline-offset-4 focus:outline-none focus-visible:underline"
+                        >
+                          {project.title}
+                        </a>
                       </h3>
 
                       <p className={`text-xs sm:text-sm leading-relaxed line-clamp-2 ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>
