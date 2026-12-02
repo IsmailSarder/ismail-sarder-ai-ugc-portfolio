@@ -92,6 +92,7 @@ All current portfolio showcase items displayed on `/portfolio` and `/` are **Con
 <!-- BLOG_POSTS_START -->
 - Blog Index: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/blog
 - AI UGC vs Traditional UGC: Cost, Speed, Fit: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/blog/ai-ugc-vs-traditional-ugc — Compare AI UGC and traditional creator videos across cost, turnaround, revisions, scalability, authenticity, and platform AI rules.
+- 20 AI UGC Hook Ideas for Skincare Brands: https://ismail-sarder-ai-ugc-ad-creator-creative-studio.ai.studio/blog/ai-ugc-hooks-for-skincare-brands — 20 compliant AI UGC hook ideas for skincare brands across texture, routine, problem-solution, and myth-busting angles, plus a practical testing guide.
 <!-- BLOG_POSTS_END -->
 
 ## Portfolio Case Studies

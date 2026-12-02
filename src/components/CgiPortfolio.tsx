@@ -7,6 +7,7 @@ const VideoModal = lazy(() =>
   import('./VideoModal.tsx').then((m) => ({ default: m.VideoModal }))
 );
 import { portfolioService } from '../lib/portfolioService.ts';
+import type { SupabaseProject } from '../lib/supabase.ts';
 import { getPresentationAspectRatio, normalizeAspectRatio } from '../lib/videoAspectRatios.ts';
 import { deriveCaseStudyDetails, enrichPortfolioItem } from '../lib/caseStudyEnrichment.ts';
 import { CGI_INITIAL_PROJECTS, CGI_CATEGORIES } from '../data/cgiProjects.ts';
@@ -18,6 +19,7 @@ interface CgiPortfolioProps {
   onSelectService?: (serviceName: string) => void;
   refreshTrigger?: number;
   studioMode?: boolean;
+  initialProjects?: SupabaseProject[];
 }
 
 const FILTER_TABS = [
@@ -27,17 +29,50 @@ const FILTER_TABS = [
   '3D Product Animation',
 ] as const;
 
+function mapCgiSupabaseProject(p: SupabaseProject): PortfolioItem {
+  return enrichPortfolioItem({
+    id: p.id,
+    title: p.title,
+    category: p.category,
+    serviceType: 'CGI Product Ads',
+    duration: p.duration || '',
+    format: p.format || '16:9 & 9:16 Commercial Master',
+    thumbnail: p.thumbnail_url,
+    video_url: p.video_url,
+    videoUrl: p.video_url,
+    aspect_ratio: normalizeAspectRatio(p.aspect_ratio, p.video_width, p.video_height),
+    aspectRatio: normalizeAspectRatio(p.aspect_ratio, p.video_width, p.video_height),
+    video_width: p.video_width,
+    videoWidth: p.video_width,
+    video_height: p.video_height,
+    videoHeight: p.video_height,
+    video_mime_type: p.video_mime_type,
+    videoMimeType: p.video_mime_type,
+    brand_name: p.brand_name,
+    brandName: p.brand_name,
+    hook: p.hook || '',
+    angle: p.angle || p.category,
+    overview: p.description,
+    isConcept: !p.brand_name,
+    targetMarket: 'USA, UK, UAE, Canada, Australia & Europe',
+  });
+}
+
 export const CgiPortfolio: React.FC<CgiPortfolioProps> = ({
   onOpenInquiryWithProject,
   onSelectService,
   refreshTrigger,
   studioMode = false,
+  initialProjects,
 }) => {
   const [selectedFilter, setSelectedFilter] = useState<string>('All Work');
   const [projectOrigin, setProjectOrigin] = useState<'all' | 'client' | 'concept'>('all');
-  const [projects, setProjects] = useState<PortfolioItem[]>(
-    CGI_INITIAL_PROJECTS.map(enrichPortfolioItem)
-  );
+  const [projects, setProjects] = useState<PortfolioItem[]>(() => {
+    const initialCgi = (initialProjects || [])
+      .filter((p) => (CGI_CATEGORIES as readonly string[]).includes(p.category))
+      .map(mapCgiSupabaseProject);
+    return initialCgi.length > 0 ? initialCgi : CGI_INITIAL_PROJECTS.map(enrichPortfolioItem);
+  });
   const [activeModalItem, setActiveModalItem] = useState<PortfolioItem | null>(null);
 
   useEffect(() => {
@@ -47,34 +82,7 @@ export const CgiPortfolio: React.FC<CgiPortfolioProps> = ({
 
       const cgiFromDb: PortfolioItem[] = data
         .filter((p) => (CGI_CATEGORIES as readonly string[]).includes(p.category))
-        .map((p) =>
-          enrichPortfolioItem({
-            id: p.id,
-            title: p.title,
-            category: p.category,
-            serviceType: 'CGI Product Ads',
-            duration: p.duration || '0:24',
-            format: p.format || '16:9 & 9:16 Commercial Master',
-            thumbnail: p.thumbnail_url,
-            video_url: p.video_url,
-            videoUrl: p.video_url,
-            aspect_ratio: normalizeAspectRatio(p.aspect_ratio, p.video_width, p.video_height),
-            aspectRatio: normalizeAspectRatio(p.aspect_ratio, p.video_width, p.video_height),
-            video_width: p.video_width,
-            videoWidth: p.video_width,
-            video_height: p.video_height,
-            videoHeight: p.video_height,
-            video_mime_type: p.video_mime_type,
-            videoMimeType: p.video_mime_type,
-            brand_name: p.brand_name,
-            brandName: p.brand_name,
-            hook: p.hook || '',
-            angle: p.angle || p.category,
-            overview: p.description,
-            isConcept: !p.brand_name,
-            targetMarket: 'USA, UK, UAE, Canada, Australia & Europe',
-          })
-        );
+        .map(mapCgiSupabaseProject);
 
       if (cgiFromDb.length > 0) {
         setProjects(cgiFromDb);
@@ -288,6 +296,8 @@ export const CgiPortfolio: React.FC<CgiPortfolioProps> = ({
                       src={project.thumbnail}
                       alt=""
                       aria-hidden="true"
+                      width={project.video_width || 640}
+                      height={project.video_height || 360}
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
@@ -418,7 +428,7 @@ export const CgiPortfolio: React.FC<CgiPortfolioProps> = ({
                         </p>
                         <p className={`line-clamp-1 italic ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>
                           <span className={`font-mono uppercase not-italic ${studioMode ? 'text-[#C084FC]' : 'text-[#C7F36B]'}`}>Hook:</span>{' '}
-                          &ldquo;{project.hook || derived.advertisingHook}&rdquo;
+                          &ldquo;{project.hook || derived.hook}&rdquo;
                         </p>
                       </div>
                     </div>

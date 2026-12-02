@@ -3,18 +3,21 @@ import { Breadcrumbs } from '../components/Breadcrumbs.tsx';
 import { Portfolio } from '../components/Portfolio.tsx';
 import { CgiPortfolio } from '../components/CgiPortfolio.tsx';
 import { ROUTE_SEO_CONFIG, navigateToPath } from '../lib/seo.ts';
+import type { SupabaseProject } from '../lib/supabase.ts';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
 interface PortfolioPageProps {
   onOpenInquiryWithProject: (projectTitle: string) => void;
   onSelectService: (serviceName: string) => void;
   refreshTrigger: number;
+  initialProjects?: SupabaseProject[];
 }
 
 export const PortfolioPage: React.FC<PortfolioPageProps> = ({
   onOpenInquiryWithProject,
   onSelectService,
   refreshTrigger,
+  initialProjects,
 }) => {
   const seo = ROUTE_SEO_CONFIG['/portfolio'];
 
@@ -63,12 +66,14 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({
       <Portfolio
         onOpenInquiryWithProject={onOpenInquiryWithProject}
         refreshTrigger={refreshTrigger}
+        initialProjects={initialProjects}
       />
 
       <CgiPortfolio
         onOpenInquiryWithProject={onOpenInquiryWithProject}
         onSelectService={onSelectService}
         refreshTrigger={refreshTrigger}
+        initialProjects={initialProjects}
       />
     </div>
   );

@@ -1,4 +1,5 @@
 import { PortfolioItem } from '../components/VideoModal.tsx';
+import { findCanonicalCaseStudy } from './caseStudiesData.ts';
 
 export const CGI_CATEGORIES = [
   'CGI Product Ads',
@@ -7,13 +8,13 @@ export const CGI_CATEGORIES = [
 ] as const;
 
 // Actual Supabase-hosted CGI commercials created by Ismail Sarder
-export const CGI_INITIAL_PROJECTS: PortfolioItem[] = [
+const RAW_CGI_INITIAL_PROJECTS: PortfolioItem[] = [
   {
     id: '2e1c5146-noire-perfume-cgi',
     title: 'NOIRÉ – Luxury Perfume CGI Commercial',
     category: 'CGI Product Ads',
     serviceType: 'CGI Product Ads',
-    duration: '0:24',
+    duration: '0:30',
     format: '9:16 Vertical Commercial',
     thumbnail:
       'https://ogzrhiwvgahjnazeuxmg.supabase.co/storage/v1/object/public/portfolio-thumbnails/thumbnails/1794738306514_Perfume_thumbnail_9x16.jpg',
@@ -249,3 +250,19 @@ export const CGI_INITIAL_PROJECTS: PortfolioItem[] = [
     targetMarket: 'USA, UK, Canada & Europe',
   },
 ];
+
+export const CGI_INITIAL_PROJECTS: PortfolioItem[] = RAW_CGI_INITIAL_PROJECTS.map((item) => {
+  const canonical = findCanonicalCaseStudy(item);
+  if (!canonical) return item;
+  return {
+    ...item,
+    title: canonical.title,
+    duration: canonical.duration,
+    hook: canonical.hook,
+    creativeConcept: canonical.creativeConcept,
+    targetAudience: canonical.targetAudience,
+    overview: canonical.summary,
+    deliverables: canonical.deliverables,
+    keyFeatures: canonical.deliverables,
+  };
+});

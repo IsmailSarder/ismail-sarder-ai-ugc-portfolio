@@ -8,7 +8,7 @@ import {
   Zap,
   Check,
 } from 'lucide-react';
-import { PortfolioItem } from './VideoModal.tsx';
+import type { PortfolioItem } from './VideoModal.tsx';
 import { getPresentationAspectRatio, normalizeAspectRatio } from '../lib/videoAspectRatios.ts';
 import { deriveCaseStudyDetails } from '../lib/caseStudyEnrichment.ts';
 import { getCaseStudyPath } from '../data/caseStudiesData.ts';
@@ -27,12 +27,18 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
   onOrderSimilar,
   studioMode = false,
 }) => {
-  const featuredProjects = projects.slice(0, 5);
+  const featuredProjects = projects;
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [direction, setDirection] = useState<number>(1);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const touchStartXRef = useRef<number>(0);
   const touchEndXRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (featuredProjects.length > 0 && currentIndex >= featuredProjects.length) {
+      setCurrentIndex(0);
+    }
+  }, [featuredProjects.length, currentIndex]);
 
   useEffect(() => {
     if (isPaused || featuredProjects.length <= 1) return;
@@ -81,7 +87,8 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
 
   if (featuredProjects.length === 0) return null;
 
-  const currentProject = featuredProjects[currentIndex] || featuredProjects[0];
+  const safeIndex = currentIndex < featuredProjects.length ? currentIndex : 0;
+  const currentProject = featuredProjects[safeIndex] || featuredProjects[0];
   const brandName = currentProject.brand_name || currentProject.brandName;
   const resolvedRatio = normalizeAspectRatio(
     currentProject.aspect_ratio || currentProject.aspectRatio,
@@ -96,7 +103,7 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
   const derived = deriveCaseStudyDetails(currentProject);
   const targetAudience = currentProject.targetAudience || derived.targetAudience;
   const creativeConcept = currentProject.creativeConcept || derived.creativeConcept;
-  const advertisingHook = currentProject.hook || derived.advertisingHook;
+  const adHook = currentProject.hook || derived.hook;
   const deliverables = currentProject.deliverables || derived.deliverables;
   const statusLabel = brandName ? 'Client Project' : 'Concept Project';
 
@@ -125,7 +132,7 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
             Featured Case Study Spotlight
           </span>
           <span className={`text-[11px] font-mono hidden sm:inline-block ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>
-            · {currentIndex + 1} of {featuredProjects.length}
+            · {safeIndex + 1} of {featuredProjects.length}
           </span>
         </div>
 
@@ -182,7 +189,7 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
             {/* Left Media Preview Frame (object-contain in true ratio) */}
             <div
               onClick={() => onSelectProject(currentProject)}
-              className={`lg:col-span-5 relative min-h-[290px] sm:min-h-[380px] overflow-hidden group cursor-pointer flex items-center justify-center p-4 ${
+              className={`lg:col-span-5 relative h-[290px] sm:h-[380px] lg:h-[430px] overflow-hidden group cursor-pointer flex items-center justify-center p-4 ${
                 studioMode ? 'bg-[#050508]' : 'bg-[#090A0B]'
               }`}
             >
@@ -190,7 +197,9 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
                 src={currentProject.thumbnail}
                 alt=""
                 aria-hidden="true"
-                loading="eager"
+                width={currentProject.video_width || 360}
+                height={currentProject.video_height || 640}
+                loading="lazy"
                 decoding="async"
                 referrerPolicy="no-referrer"
                 className="absolute inset-0 w-full h-full object-cover blur-xl opacity-35 scale-125 pointer-events-none"
@@ -198,14 +207,14 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
 
               <div
                 style={{ aspectRatio: cssAspectRatio }}
-                className="relative z-10 max-h-[340px] max-w-[90%] rounded-xl overflow-hidden bg-black/75 border border-white/10 flex items-center justify-center"
+                className="relative z-10 h-[250px] sm:h-[330px] max-w-[90%] rounded-xl overflow-hidden bg-black/75 border border-white/10 flex items-center justify-center"
               >
                 <img
                   src={currentProject.thumbnail}
                   alt={`${currentProject.title} — ${currentProject.category} featured case study thumbnail`}
                   width={currentProject.video_width || 360}
                   height={currentProject.video_height || 640}
-                  loading="eager"
+                  loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105"
@@ -321,7 +330,7 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
                     Advertising Hook
                   </span>
                   <p className={`text-xs sm:text-sm leading-relaxed italic ${studioMode ? 'text-[#F8FAFC]' : 'text-[#F5F5F0]'}`}>
-                    &ldquo;{advertisingHook}&rdquo;
+                    &ldquo;{adHook}&rdquo;
                   </p>
                 </div>
 
@@ -379,13 +388,13 @@ export const FeaturedShowcase: React.FC<FeaturedShowcaseProps> = ({
       </div>
 
       {/* Pagination Indicators */}
-      <div className="flex items-center justify-center gap-2 mt-4">
+      <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
         {featuredProjects.map((_, idx) => (
           <button
             key={idx}
             onClick={() => handleDotClick(idx)}
             className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-              idx === currentIndex
+              idx === safeIndex
                 ? studioMode
                   ? 'w-8 bg-gradient-to-r from-[#8B5CF6] to-[#38BDF8]'
                   : 'w-8 bg-[#C7F36B]'

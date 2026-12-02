@@ -718,7 +718,7 @@ export const HeroStudio3DCanvas: React.FC<HeroStudio3DCanvasProps> = ({
   ];
 
   return (
-    <div className="relative w-full h-full min-h-[460px] lg:min-h-[560px]">
+    <div className="relative w-full h-full">
       {/* Isolated empty mount ref for WebGL canvas */}
       <div
         ref={containerRef}

@@ -337,12 +337,14 @@ function MainApp({ initialPath, initialIntroVideo, initialProjects }: AppProps) 
               onOpenInquiryWithProject={handleOpenInquiryWithProject}
               refreshTrigger={refreshTrigger}
               studioMode={true}
+              initialProjects={seoProjects}
             />
             <CgiPortfolio
               onOpenInquiryWithProject={handleOpenInquiryWithProject}
               onSelectService={(srv) => handleOpenInquiry(srv)}
               refreshTrigger={refreshTrigger}
               studioMode={true}
+              initialProjects={seoProjects}
             />
             <Pricing onSelectPackage={handleOpenInquiryWithPackage} studioMode={true} />
             <About onOpenInquiry={() => handleOpenInquiry()} studioMode={true} />
@@ -363,6 +365,7 @@ function MainApp({ initialPath, initialIntroVideo, initialProjects }: AppProps) 
             onOpenInquiryWithProject={handleOpenInquiryWithProject}
             onSelectService={(srv) => handleOpenInquiry(srv)}
             refreshTrigger={refreshTrigger}
+            initialProjects={seoProjects}
           />
         ) : matchedCaseStudy ? (
           <CaseStudyPage

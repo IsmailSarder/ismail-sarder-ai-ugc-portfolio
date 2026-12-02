@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion } from 'motion/react';
 import { Play, ArrowUpRight, Video } from 'lucide-react';
-import { PortfolioItem } from './VideoModal.tsx';
+import type { PortfolioItem } from './VideoModal.tsx';
 import { getPresentationAspectRatio, normalizeAspectRatio } from '../lib/videoAspectRatios.ts';
 import { deriveCaseStudyDetails } from '../lib/caseStudyEnrichment.ts';
 import { getCaseStudyPath } from '../data/caseStudiesData.ts';
@@ -91,7 +91,7 @@ export const ProjectCard3D: React.FC<ProjectCard3DProps> = ({
   );
   const derived = deriveCaseStudyDetails(project);
   const targetAudience = project.targetAudience || derived.targetAudience;
-  const advertisingHook = project.hook || derived.advertisingHook;
+  const adHook = project.hook || derived.hook;
   const creativeConcept = project.creativeConcept || derived.creativeConcept;
   const deliverables = project.deliverables || derived.deliverables;
   const statusLabel = brandDisplayName ? 'Client Project' : 'Concept Project';
@@ -161,6 +161,8 @@ export const ProjectCard3D: React.FC<ProjectCard3DProps> = ({
             src={project.thumbnail}
             alt=""
             aria-hidden="true"
+            width={project.video_width || 360}
+            height={project.video_height || 640}
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"
@@ -310,7 +312,7 @@ export const ProjectCard3D: React.FC<ProjectCard3DProps> = ({
                 <span className={`font-mono uppercase shrink-0 w-[68px] ${studioMode ? 'text-[#C084FC]' : 'text-[#C7F36B]'}`}>
                   Ad Hook:
                 </span>
-                <span className={`line-clamp-2 italic ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>&ldquo;{advertisingHook}&rdquo;</span>
+                <span className={`line-clamp-2 italic ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>&ldquo;{adHook}&rdquo;</span>
               </div>
               <div className="flex items-start gap-2">
                 <span className={`font-mono uppercase shrink-0 w-[68px] ${studioMode ? 'text-[#94A3B8]' : 'text-[#A0A89F]'}`}>

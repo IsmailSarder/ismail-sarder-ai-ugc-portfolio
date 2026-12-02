@@ -1,4 +1,3 @@
-import { deriveCaseStudyDetails } from '../lib/caseStudyEnrichment.ts';
 import type { SupabaseProject } from '../lib/supabase.ts';
 
 export function slugifyProjectTitle(title: string): string {
@@ -21,6 +20,7 @@ export interface CaseStudyRecord {
   title: string;
   breadcrumbLabel: string;
   seoTitle: string;
+  seoSummary: string;
   seoDescription: string;
   category: string;
   brand_name: string;
@@ -34,12 +34,26 @@ export interface CaseStudyRecord {
   summary: string;
   targetAudience: string;
   creativeConcept: string;
-  advertisingHook: string;
+  hook: string;
   deliverables: string[];
 }
 
-// Batch 1 (Projects 1–4)
-export const CASE_STUDIES: CaseStudyRecord[] = [
+export function buildCaseStudySeoDescription(params: {
+  brand_name?: string;
+  duration: string;
+  seoSummary: string;
+}): string {
+  const statusLabel = (params.brand_name || '').trim() ? 'Client Project' : 'Concept Project';
+  const durationText = (params.duration || '0:30').trim();
+  const raw = `${statusLabel} (${durationText}): ${params.seoSummary.trim()}`;
+  if (raw.length <= 155) return raw;
+  return `${raw.slice(0, 152).replace(/\s+\S*$/, '')}...`;
+}
+
+type CaseStudySeed = Omit<CaseStudyRecord, 'seoDescription'>;
+
+const CASE_STUDY_SEEDS: CaseStudySeed[] = [
+  // Batch 1 (Projects 1–4)
   {
     id: '32b25b81-75d4-4ebe-8cfd-b1250ea413d9',
     slug: 'nutrix-pro-premium-ai-ugc-fitness-advertisement',
@@ -47,8 +61,8 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     title: 'NUTRIX PRO – Premium AI UGC Fitness Advertisement',
     breadcrumbLabel: 'NUTRIX PRO AI UGC Fitness Ad',
     seoTitle: 'NUTRIX PRO AI UGC Fitness Ad Case Study | Ismail Sarder',
-    seoDescription:
-      'Concept Project: 26-second vertical AI UGC fitness ad for a fictional whey protein brand combining creator framing and product shots.',
+    seoSummary:
+      'Vertical AI UGC fitness ad for a fictional whey protein brand combining creator framing and product shots.',
     category: 'AI UGC Ads',
     brand_name: '',
     duration: '0:26',
@@ -65,8 +79,7 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     targetAudience: 'Fitness & Sports Nutrition Buyers (USA, UK, Canada & Europe)',
     creativeConcept:
       'Three-part vertical AI UGC fitness concept combining creator storytelling on post-workout recovery with product close-ups and a direct promotional close.',
-    advertisingHook:
-      'Fitness influencer introduces the importance of post-workout recovery.',
+    hook: 'Fitness influencer introduces the importance of post-workout recovery.',
     deliverables: [
       'Vertical 9:16 video advertisement (MP4)',
       'AI fitness influencer presentation',
@@ -81,8 +94,8 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     title: 'FROSTBOLT SR COLA – Premium Cinematic CGI Beverage Advertisement',
     breadcrumbLabel: 'FROSTBOLT SR COLA CGI Ad',
     seoTitle: 'FROSTBOLT SR COLA CGI Beverage Ad | Ismail Sarder',
-    seoDescription:
-      'Concept Project: Vertical 9:16 CGI beverage spot for a fictional cola brand featuring ice bursts, water motion, and product hero shots.',
+    seoSummary:
+      'Vertical 9:16 CGI beverage spot for a fictional cola brand featuring ice bursts, water motion, and hero shots.',
     category: 'Product Commercials',
     brand_name: '',
     duration: '0:29',
@@ -99,8 +112,7 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     targetAudience: 'Beverage & DTC CPG Brands (USA, UK, UAE & Europe)',
     creativeConcept:
       'Futuristic 9:16 vertical CGI beverage commercial pairing dramatic ice explosions, water motion, and product visualization with custom sound design.',
-    advertisingHook:
-      'Dramatic chilled product reveal with ice bursts and dynamic camera motion built to communicate instant refreshment.',
+    hook: 'Dramatic chilled product reveal with ice bursts and dynamic camera motion built to communicate instant refreshment.',
     deliverables: [
       'Vertical 9:16 CGI commercial master (MP4)',
       'AI-powered 3D beverage visualization & ice VFX',
@@ -116,8 +128,8 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
       'Create a premium, ultra-realistic YouTube thumbnail for a luxury Dubai real estate video advertisement.',
     breadcrumbLabel: 'Luxury Dubai Real Estate Ad',
     seoTitle: 'Dubai Luxury Villa Video Ad Case Study | Ismail Sarder',
-    seoDescription:
-      'Concept Project: Luxury Dubai villa video ad concept featuring an infinity pool, glass architecture, and Dubai skyline at sunset.',
+    seoSummary:
+      'Luxury Dubai villa video ad concept featuring an infinity pool, glass architecture, and skyline at sunset.',
     category: 'AI Video Ads',
     brand_name: '',
     duration: '1:00',
@@ -134,8 +146,7 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     targetAudience: 'Luxury Real Estate Buyers & Agencies (UAE, UK & International)',
     creativeConcept:
       'Golden-hour architectural showcase highlighting a Dubai modern villa, infinity pool, and skyline vistas in a rich black and gold aesthetic.',
-    advertisingHook:
-      'Golden sunset reveal framing a modern Dubai villa infinity pool against the city skyline.',
+    hook: 'Golden sunset reveal framing a modern Dubai villa infinity pool against the city skyline.',
     deliverables: [
       'Vertical 9:16 real estate video showcase (MP4)',
       'Golden-hour architectural visual direction',
@@ -150,8 +161,8 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     title: 'Lumin Serum – Luxury Skincare 3D CGI Product Commercial',
     breadcrumbLabel: 'Lumin Serum 3D CGI Ad',
     seoTitle: 'Lumin Serum 3D CGI Skincare Ad | Ismail Sarder',
-    seoDescription:
-      'Concept Project: 30-second 3D CGI skincare ad for Lumin Serum featuring macro glass bottle close-ups, liquid effects, and studio lighting.',
+    seoSummary:
+      'Vertical 3D CGI skincare ad for Lumin Serum featuring macro glass bottle close-ups, liquid effects, and lighting.',
     category: 'AI Video Ads',
     brand_name: '',
     duration: '0:30',
@@ -164,14 +175,13 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
       'https://ogzrhiwvgahjnazeuxmg.supabase.co/storage/v1/object/public/portfolio-thumbnails/thumbnails/1795018912129_Gemini_Generated_Image_50nrh450nrh450nr.jpg',
     created_at: '2026-11-18T16:21:52.527472+00:00',
     summary:
-      'This Concept Project presents a 30-second cinematic 3D CGI advertisement created for Lumin Serum with detailed bottle close-ups and luxury studio lighting. Featuring glossy liquid effects, glass reflections, and macro camera movements, every scene highlights skincare presentation for social and e-commerce campaigns.',
+      'This Concept Project presents a cinematic 3D CGI advertisement created for Lumin Serum with detailed bottle close-ups and luxury studio lighting. Featuring glossy liquid effects, glass reflections, and macro camera movements, every scene highlights skincare presentation for social and e-commerce campaigns.',
     targetAudience: 'Skincare & Beauty Buyers (Ages 22–42 · USA, UK, UAE & Europe)',
     creativeConcept:
       'Luxury 3D CGI skincare commercial featuring macro serum bottle reveals, glossy liquid textures, realistic glass reflections, and controlled camera motion.',
-    advertisingHook:
-      'Macro glass serum bottle reveal paired with glossy liquid motion and soft studio reflections.',
+    hook: 'Macro glass serum bottle reveal paired with glossy liquid motion and soft studio reflections.',
     deliverables: [
-      '30-second 9:16 CGI master video (MP4)',
+      '9:16 Vertical CGI master video (MP4)',
       'Macro bottle & liquid 3D reveal sequences',
       'Color-graded skincare commercial edit',
       'Commercial ad usage rights',
@@ -185,8 +195,8 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     title: 'Futuristic Wireless Earbuds – Premium 3D CGI Commercial',
     breadcrumbLabel: 'Wireless Earbuds 3D CGI Ad',
     seoTitle: 'Wireless Earbuds 3D CGI Commercial | Ismail Sarder',
-    seoDescription:
-      'Concept Project: 20-second 3D CGI wireless earbuds commercial with giant-scale product reveals, exploded views, and voiceover.',
+    seoSummary:
+      'Vertical 3D CGI wireless earbuds commercial with giant-scale product reveals, exploded views, and voiceover.',
     category: 'AI Video Ads',
     brand_name: '',
     duration: '0:20',
@@ -199,14 +209,13 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
       'https://ogzrhiwvgahjnazeuxmg.supabase.co/storage/v1/object/public/portfolio-thumbnails/thumbnails/1795018642761_Gemini_Generated_Image_6bzgqt6bzgqt6bzg.jpg',
     created_at: '2026-11-18T16:17:22.133201+00:00',
     summary:
-      'This Concept Project demonstrates a 20-second CGI commercial for a futuristic wireless earbuds concept featuring giant-scale 3D reveals and exploded-view animations. Dynamic camera movements, studio lighting, reflections, and voiceover illustrate how CGI visuals elevate tech hardware presentation.',
+      'This Concept Project demonstrates a vertical CGI commercial for a futuristic wireless earbuds concept featuring giant-scale 3D reveals and exploded-view animations. Dynamic camera movements, studio lighting, reflections, and voiceover illustrate how CGI visuals elevate tech hardware presentation.',
     targetAudience: 'Everyday Tech & Audio Commuters (USA, UK, Canada & Europe)',
     creativeConcept:
-      '20-second vertical 3D CGI tech advertisement combining giant-scale earbuds reveals, exploded-view motion, reflective lighting, and voiceover.',
-    advertisingHook:
-      'Giant-scale 3D earbuds reveal paired with exploded-view hardware motion in vertical framing.',
+      'Vertical 3D CGI tech advertisement combining giant-scale earbuds reveals, exploded-view motion, reflective lighting, and voiceover.',
+    hook: 'Giant-scale 3D earbuds reveal paired with exploded-view hardware motion in vertical framing.',
     deliverables: [
-      '20-second 9:16 CGI commercial video (MP4)',
+      '9:16 Vertical CGI commercial video (MP4)',
       'Exploded-view 3D hardware animation',
       'Voiceover & commercial pacing edit',
       'Commercial ad usage rights',
@@ -219,8 +228,8 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     title: 'Ice Charge',
     breadcrumbLabel: 'Ice Charge Beverage Ad',
     seoTitle: 'Ice Charge Beverage Video Ad Case Study | Ismail Sarder',
-    seoDescription:
-      'Concept Project: 10-second 16:9 beverage video ad featuring an energy drink can emerging from ice, water, and electric lighting.',
+    seoSummary:
+      'Widescreen 16:9 beverage video ad featuring an energy drink can emerging from ice, water, and electric light.',
     category: 'AI UGC Ads',
     brand_name: '',
     duration: '0:10',
@@ -233,14 +242,13 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
       'https://ogzrhiwvgahjnazeuxmg.supabase.co/storage/v1/object/public/portfolio-thumbnails/thumbnails/1794911443946_cover_5.jpg',
     created_at: '2026-11-17T10:29:02.070929+00:00',
     summary:
-      'This Concept Project showcases an energy drink can bursting out of ice, water, and electric light in a focused 10-second spot. Crafted with bold contrast and high-energy pacing, it demonstrates scroll-stopping beverage visual presentation for social video feeds.',
+      'This Concept Project showcases an energy drink can bursting out of ice, water, and electric light in a focused widescreen spot. Crafted with bold contrast and high-energy pacing, it demonstrates scroll-stopping beverage visual presentation for social video feeds.',
     targetAudience: 'Beverage & Energy Drink Consumers (USA, UK, Canada & Europe)',
     creativeConcept:
-      '10-second 16:9 beverage spot featuring an energy drink can emerging through ice shards, water splashes, and electric lighting.',
-    advertisingHook:
-      'Energy drink can bursting through ice and electric light in the opening frame.',
+      'Widescreen 16:9 beverage spot featuring an energy drink can emerging through ice shards, water splashes, and electric lighting.',
+    hook: 'Energy drink can bursting through ice and electric light in the opening frame.',
     deliverables: [
-      '10-second 16:9 widescreen commercial master (MP4)',
+      '16:9 widescreen commercial master (MP4)',
       'Ice, water, and electric lighting visual sequence',
       'High-contrast social video cut',
       'Commercial ad usage rights',
@@ -253,8 +261,8 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     title: 'Feel Every Beat',
     breadcrumbLabel: 'Feel Every Beat Headphones CGI',
     seoTitle: 'Feel Every Beat Headphones CGI Ad | Ismail Sarder',
-    seoDescription:
-      'Concept Project: 16:9 CGI headphones commercial featuring glowing sound waves, futuristic staging, and sleek hardware detail.',
+    seoSummary:
+      '16:9 CGI headphones commercial featuring glowing sound waves, futuristic staging, and sleek hardware detail.',
     category: 'CGI Product Ads',
     brand_name: '',
     duration: '0:10',
@@ -267,12 +275,11 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
       'https://ogzrhiwvgahjnazeuxmg.supabase.co/storage/v1/object/public/portfolio-thumbnails/thumbnails/1794911387040_cover_4.jpg',
     created_at: '2026-11-17T10:28:05.300886+00:00',
     summary:
-      'This Concept Project features wireless headphones staged with glowing sound waves on a futuristic backdrop in a crisp 10-second widescreen ad. It highlights bass presence, clarity, and matte industrial hardware design for consumer tech campaigns.',
+      'This Concept Project features wireless headphones staged with glowing sound waves on a futuristic backdrop in widescreen framing. It highlights bass presence, clarity, and matte industrial hardware design for consumer tech campaigns.',
     targetAudience: 'Consumer Audio & Gadget Enthusiasts (USA, UK, Canada & Europe)',
     creativeConcept:
       'Rhythm-driven 16:9 CGI audio commercial framing wireless headphones with glowing sound waves on a futuristic stage.',
-    advertisingHook:
-      'Glowing sound-wave pulse revealing wireless headphones in high-contrast studio lighting.',
+    hook: 'Glowing sound-wave pulse revealing wireless headphones in high-contrast studio lighting.',
     deliverables: [
       '16:9 Widescreen Hardware Master (MP4)',
       'Audio-Synced Motion Edit',
@@ -287,8 +294,8 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     title: 'Run the Future',
     breadcrumbLabel: 'Run the Future Sneaker CGI',
     seoTitle: 'Run the Future Sneaker CGI Commercial | Ismail Sarder',
-    seoDescription:
-      'Concept Project: 16:9 CGI sneaker commercial floating above a neon highway with close-ups of breathable performance mesh.',
+    seoSummary:
+      '16:9 CGI sneaker commercial floating above a neon highway with close-ups of breathable performance mesh.',
     category: 'CGI Product Ads',
     brand_name: '',
     duration: '0:10',
@@ -305,8 +312,7 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     targetAudience: 'Athletic & Streetwear Buyers (USA, UK, Canada & Europe)',
     creativeConcept:
       'High-energy 16:9 sneaker CGI spot combining neon-lit highway staging with macro mesh detail and kinetic camera motion.',
-    advertisingHook:
-      'Performance sneaker floating above a neon-lit highway with tight breathable-mesh close-ups.',
+    hook: 'Performance sneaker floating above a neon-lit highway with tight breathable-mesh close-ups.',
     deliverables: [
       '16:9 Launch Commercial Master (MP4)',
       'Social Cutdown Adaptable',
@@ -322,8 +328,8 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     title: 'Pure Bloom',
     breadcrumbLabel: 'Pure Bloom Serum CGI',
     seoTitle: 'Pure Bloom Jasmine Serum CGI Ad | Ismail Sarder',
-    seoDescription:
-      'Concept Project: 16:9 CGI skincare spot showcasing a jasmine serum surrounded by white flowers and water droplets.',
+    seoSummary:
+      '16:9 CGI skincare spot showcasing a jasmine serum surrounded by white flowers and water droplets.',
     category: 'CGI Product Ads',
     brand_name: '',
     duration: '0:10',
@@ -340,8 +346,7 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     targetAudience: 'Clean Beauty & Botanical Skincare Shoppers (USA, UK, Canada & EU)',
     creativeConcept:
       'Soft, luminous 16:9 CGI skincare commercial pairing jasmine botanicals and water droplets with clean bottle staging.',
-    advertisingHook:
-      'Fresh jasmine serum revealed amidst white flowers and suspended water droplets in soft studio light.',
+    hook: 'Fresh jasmine serum revealed amidst white flowers and suspended water droplets in soft studio light.',
     deliverables: [
       '16:9 Widescreen Commercial Master (MP4)',
       'PDP & Campaign Hero Cut',
@@ -356,8 +361,8 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     title: 'Luxury Perfume (golden desert)',
     breadcrumbLabel: 'Luxury Perfume (Golden Desert)',
     seoTitle: 'Luxury Perfume Golden Desert CGI Ad | Ismail Sarder',
-    seoDescription:
-      'Concept Project: 16:9 CGI fragrance commercial framing a luxury perfume bottle with warm golden desert waves and light.',
+    seoSummary:
+      '16:9 CGI fragrance commercial framing a luxury perfume bottle with warm golden desert waves and light.',
     category: 'CGI Product Ads',
     brand_name: '',
     duration: '0:10',
@@ -374,8 +379,7 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     targetAudience: 'Luxury Fragrance Buyers (UAE, UK, USA & Europe)',
     creativeConcept:
       'Widescreen 16:9 CGI fragrance commercial blending golden-hour desert sand waves with warm amber product close-ups.',
-    advertisingHook:
-      'Sunlit golden desert sand frames the perfume bottle in wide cinematic motion.',
+    hook: 'Sunlit golden desert sand frames the perfume bottle in wide cinematic motion.',
     deliverables: [
       '16:9 Widescreen Campaign Master (MP4)',
       'Hero Website & YouTube Pre-Roll Cut',
@@ -390,8 +394,8 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     title: 'Premium Sneakers – Cinematic CGI Product Commercial',
     breadcrumbLabel: 'Premium Sneakers CGI Ad',
     seoTitle: 'Premium Sneakers CGI Product Ad | Ismail Sarder',
-    seoDescription:
-      'Concept Project: 30-second 9:16 CGI sneaker commercial with cinematic product rotations, dramatic lighting, and 3D camera motion.',
+    seoSummary:
+      '9:16 CGI sneaker commercial with cinematic product rotations, dramatic lighting, and 3D camera motion.',
     category: 'CGI Product Ads',
     brand_name: '',
     duration: '0:30',
@@ -408,8 +412,7 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     targetAudience: 'Sneakerhead & Sportswear Buyers (USA, UK, Canada & Europe)',
     creativeConcept:
       'Dynamic 9:16 CGI footwear spot combining crisp product rotations, tactile material close-ups, and commercial visual effects.',
-    advertisingHook:
-      'Floating footwear reveal spotlighting sculpted sole geometry and dramatic studio lighting.',
+    hook: 'Floating footwear reveal spotlighting sculpted sole geometry and dramatic studio lighting.',
     deliverables: [
       '9:16 Social Commercial Cut (MP4)',
       '3D-Inspired Product Reveal Sequence',
@@ -424,8 +427,8 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     title: 'LUMIÈRE – Smooth & Glow Product Showcase',
     breadcrumbLabel: 'LUMIÈRE Skincare Showcase',
     seoTitle: 'LUMIÈRE Smooth & Glow Skincare Ad | Ismail Sarder',
-    seoDescription:
-      'Concept Project: 30-second vertical skincare commercial with dynamic liquid effects, macro product textures, and smooth transitions.',
+    seoSummary:
+      'Vertical skincare commercial with dynamic liquid effects, macro product textures, and smooth transitions.',
     category: 'AI UGC Ads',
     brand_name: '',
     duration: '0:30',
@@ -441,11 +444,10 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
       'This Concept Project presents a vertical skincare product showcase featuring dynamic liquid effects, macro product textures, and smooth cinematic transitions. Crafted in 9:16 framing, it demonstrates visual CGI storytelling for body wash and beauty brands.',
     targetAudience: 'Skincare & Beauty Buyers (Ages 22–42 · USA, UK, UAE & Europe)',
     creativeConcept:
-      '30-second 9:16 beauty showcase pairing dynamic liquid motion, macro texture details, and smooth cinematic cuts.',
-    advertisingHook:
-      'Dynamic liquid sweep framing the skincare bottle in crisp macro studio lighting.',
+      'Vertical 9:16 beauty showcase pairing dynamic liquid motion, macro texture details, and smooth cinematic cuts.',
+    hook: 'Dynamic liquid sweep framing the skincare bottle in crisp macro studio lighting.',
     deliverables: [
-      '30-second 9:16 Vertical Product Showcase (MP4)',
+      '9:16 Vertical Product Showcase (MP4)',
       'Macro Texture & Liquid Motion Sequences',
       'Cinematic Transition Edit',
       'Commercial Ad Usage Rights',
@@ -459,8 +461,8 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     title: 'NOIRÉ – Luxury Perfume CGI Commercial',
     breadcrumbLabel: 'NOIRÉ Perfume CGI Ad',
     seoTitle: 'NOIRÉ Luxury Perfume CGI Commercial | Ismail Sarder',
-    seoDescription:
-      'Concept Project: 9:16 CGI perfume ad featuring dramatic obsidian lighting, atmospheric smoke, and elegant bottle rotations.',
+    seoSummary:
+      '9:16 CGI perfume ad featuring dramatic obsidian lighting, atmospheric smoke, and elegant bottle rotations.',
     category: 'CGI Product Ads',
     brand_name: '',
     duration: '0:30',
@@ -477,8 +479,7 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     targetAudience: 'Luxury Fragrance & Gift Shoppers (USA, UK, UAE & Europe)',
     creativeConcept:
       'High-contrast vertical CGI fragrance commercial engineered with moody studio reflections, atmospheric smoke, and slow orbital camera motion.',
-    advertisingHook:
-      'Dramatic obsidian rim lighting reveal highlighting dark luxury fragrance glass in the opening second.',
+    hook: 'Dramatic obsidian rim lighting reveal highlighting dark luxury fragrance glass in the opening second.',
     deliverables: [
       '9:16 Vertical Master Video (MP4)',
       'Sound-Designed Commercial Cut',
@@ -493,8 +494,8 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     title: 'Simple Fit. Premium Feel: The Everyday Oversized Black Tee',
     breadcrumbLabel: 'Oversized Black Tee AI UGC',
     seoTitle: 'Oversized Black Tee AI UGC Fashion Ad | Ismail Sarder',
-    seoDescription:
-      'Concept Project: 9:16 fashion AI UGC ad showcasing a relaxed black tee in city street style with soft fabric drape and clean fit.',
+    seoSummary:
+      '9:16 fashion AI UGC ad showcasing a relaxed black tee in city street style with soft fabric drape and clean fit.',
     category: 'Fashion & Lifestyle',
     brand_name: '',
     duration: '0:30',
@@ -511,8 +512,7 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     targetAudience: 'Modern Apparel & Streetwear Consumers (USA, UK, Canada & EU)',
     creativeConcept:
       '9:16 fashion AI UGC video showcasing relaxed drape, fabric weight, and effortless everyday city styling.',
-    advertisingHook:
-      'Clean everyday fit-check opening emphasizing fabric drape, comfort, and effortless styling.',
+    hook: 'Clean everyday fit-check opening emphasizing fabric drape, comfort, and effortless styling.',
     deliverables: [
       'Final 9:16 Master Video (MP4)',
       'Social-Ready Ad Cut (Reels / TikTok / Meta)',
@@ -527,8 +527,8 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     title: 'Pro UGC Content That Sells: Real Product Demos That Convert',
     breadcrumbLabel: 'Product Demo AI UGC Reel',
     seoTitle: 'Product Demo AI UGC Reel Case Study | Ismail Sarder',
-    seoDescription:
-      'Concept Project: 50-second vertical AI UGC reel structured around problem-to-solution product demonstrations for TikTok and Meta.',
+    seoSummary:
+      'Vertical AI UGC reel structured around problem-to-solution product demonstrations for TikTok and Meta.',
     category: 'AI UGC Ads',
     brand_name: '',
     duration: '0:50',
@@ -545,10 +545,9 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     targetAudience: 'DTC E-Commerce Shoppers (USA, UK, UAE, Canada & Europe)',
     creativeConcept:
       'Direct-to-camera 9:16 AI spokesperson compilation demonstrating problem-to-solution product storytelling and clear hook pacing.',
-    advertisingHook:
-      'Show, don’t just tell—problem-to-solution product demo opener built for TikTok, Reels, and Meta.',
+    hook: 'Show, don’t just tell—problem-to-solution product demo opener built for TikTok, Reels, and Meta.',
     deliverables: [
-      '50-second 9:16 Master Video (MP4)',
+      '9:16 Vertical Master Video (MP4)',
       'Social-Ready Ad Cut (Reels / TikTok / Meta)',
       'Clean & Captioned Versions',
       'Commercial Usage Rights Included',
@@ -561,8 +560,8 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     title: 'Premium Sound, Comfortable All Day: Everyday Headphones Review',
     breadcrumbLabel: 'Everyday Headphones AI UGC',
     seoTitle: 'Everyday Headphones AI UGC Review | Ismail Sarder',
-    seoDescription:
-      'Concept Project: 30-second vertical tech AI UGC video reviewing everyday headphones for work calls, focus time, and all-day comfort.',
+    seoSummary:
+      'Vertical tech AI UGC video reviewing everyday headphones for work calls, focus time, and all-day comfort.',
     category: 'Gadgets & Technology',
     brand_name: '',
     duration: '0:30',
@@ -579,10 +578,9 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     targetAudience: 'Everyday Tech & Audio Commuters (USA, UK, Canada & Europe)',
     creativeConcept:
       'Consumer electronics 9:16 AI UGC review spotlighting headband comfort, stylish industrial design, and everyday work-and-music versatility.',
-    advertisingHook:
-      'Immediate audio-comfort contrast opening built to stop tech commuters mid-scroll.',
+    hook: 'Immediate audio-comfort contrast opening built to stop tech commuters mid-scroll.',
     deliverables: [
-      '30-second 9:16 Master Video (MP4)',
+      '9:16 Vertical Master Video (MP4)',
       'Social-Ready Ad Cut (Reels / TikTok / Meta)',
       'Clean & Captioned Versions',
       'Commercial Usage Rights Included',
@@ -596,8 +594,8 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     title: 'Lumera Skin Serum: Hydrated-Looking Skin, Simple Routine',
     breadcrumbLabel: 'Lumera Skin Serum AI UGC',
     seoTitle: 'Lumera Skin Serum AI UGC Ad | Ismail Sarder',
-    seoDescription:
-      'Concept Project: 30-second vertical AI UGC skincare ad demonstrating lightweight Lumera Skin Serum application and nightly routine.',
+    seoSummary:
+      'Vertical AI UGC skincare ad demonstrating lightweight Lumera Skin Serum application and nightly routine.',
     category: 'Beauty & Skincare',
     brand_name: '',
     duration: '0:30',
@@ -614,10 +612,9 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     targetAudience: 'Skincare & Beauty Buyers (Ages 22–42 · USA, UK, UAE & Europe)',
     creativeConcept:
       'Skincare 9:16 AI UGC video ad demonstrating hydrating serum application, lightweight glow, and concise nightly routine pacing.',
-    advertisingHook:
-      'Relatable tired-skin problem hook paired with lightweight nightly serum texture reveal.',
+    hook: 'Relatable tired-skin problem hook paired with lightweight nightly serum texture reveal.',
     deliverables: [
-      '30-second 9:16 Master Video (MP4)',
+      '9:16 Vertical Master Video (MP4)',
       'Social-Ready Ad Cut (Reels / TikTok / Meta)',
       'Clean & Captioned Versions',
       'Commercial Usage Rights Included',
@@ -630,8 +627,8 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     title: 'My Simple Serum Routine: An Honest Skincare Review',
     breadcrumbLabel: 'Simple Serum Routine Review',
     seoTitle: 'Simple Serum Routine Skincare AI UGC Ad | Ismail Sarder',
-    seoDescription:
-      'Concept Project: Vertical skincare AI UGC review demonstrating real serum texture, effortless drop application, and a simple habit.',
+    seoSummary:
+      'Vertical skincare AI UGC review demonstrating real serum texture, effortless drop application, and a simple habit.',
     category: 'Beauty & Skincare',
     brand_name: '',
     duration: '0:50',
@@ -648,10 +645,9 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
     targetAudience: 'Skincare & Beauty Buyers (Ages 22–42 · USA, UK, UAE & Europe)',
     creativeConcept:
       'Vertical 9:16 AI UGC skincare review highlighting an effortless daily serum habit with natural creator framing and clear application.',
-    advertisingHook:
-      'Visual texture reveal & relatable daily skincare opening designed to capture attention in the first 2 seconds.',
+    hook: 'Visual texture reveal & relatable daily skincare opening designed to capture attention in the first 2 seconds.',
     deliverables: [
-      '50-second 9:16 Master Video (MP4)',
+      '9:16 Vertical Master Video (MP4)',
       'Social-Ready Ad Cut (Reels / TikTok / Meta)',
       'Clean & Captioned Versions',
       'Commercial Usage Rights Included',
@@ -659,9 +655,41 @@ export const CASE_STUDIES: CaseStudyRecord[] = [
   },
 ];
 
+export const CASE_STUDIES: CaseStudyRecord[] = CASE_STUDY_SEEDS.map((seed) => ({
+  ...seed,
+  seoDescription: buildCaseStudySeoDescription(seed),
+}));
+
 export const CASE_STUDY_BY_PATH: Record<string, CaseStudyRecord> = Object.fromEntries(
   CASE_STUDIES.map((cs) => [cs.path, cs])
 );
+
+const CASE_STUDY_BY_ID: Record<string, CaseStudyRecord> = Object.fromEntries(
+  CASE_STUDIES.map((cs) => [cs.id, cs])
+);
+
+const CASE_STUDY_BY_VIDEO_URL: Record<string, CaseStudyRecord> = Object.fromEntries(
+  CASE_STUDIES.map((cs) => [cs.video_url, cs])
+);
+
+export function findCanonicalCaseStudy(project: {
+  id?: string;
+  title?: string;
+  video_url?: string;
+  videoUrl?: string;
+}): CaseStudyRecord | undefined {
+  if (project.id && CASE_STUDY_BY_ID[project.id]) {
+    return CASE_STUDY_BY_ID[project.id];
+  }
+  const url = project.video_url || project.videoUrl;
+  if (url && CASE_STUDY_BY_VIDEO_URL[url]) {
+    return CASE_STUDY_BY_VIDEO_URL[url];
+  }
+  if (project.title) {
+    return CASE_STUDY_BY_PATH[getCaseStudyPath(project.title)];
+  }
+  return undefined;
+}
 
 export function getCaseStudyByPath(pathname: string): CaseStudyRecord | undefined {
   return CASE_STUDY_BY_PATH[pathname];
@@ -673,41 +701,37 @@ export function mergeCaseStudyWithLiveProject(
 ): CaseStudyRecord {
   if (!liveProjects || liveProjects.length === 0) return base;
   const matched = liveProjects.find(
-    (p) => p.id === base.id || slugifyProjectTitle(p.title) === base.slug
+    (p) =>
+      p.id === base.id ||
+      slugifyProjectTitle(p.title) === base.slug ||
+      (p.video_url && p.video_url === base.video_url)
   );
   if (!matched) return base;
 
   const brandName = (matched.brand_name || '').trim();
-  const derived = deriveCaseStudyDetails({
-    title: matched.title,
-    category: matched.category,
-    brand_name: brandName,
-    brandName,
-    aspect_ratio: matched.aspect_ratio || base.aspect_ratio,
-    video_width: matched.video_width || base.video_width,
-    video_height: matched.video_height || base.video_height,
-    overview: matched.description,
-    hook: matched.hook || base.advertisingHook,
-    targetAudience: base.targetAudience,
-    creativeConcept: base.creativeConcept,
-    deliverables: base.deliverables,
-  });
+  const resolvedDuration = (matched.duration || '').trim() || base.duration;
+  const resolvedHook = (matched.hook || '').trim() || base.hook;
 
   return {
     ...base,
     title: matched.title || base.title,
     category: matched.category || base.category,
     brand_name: brandName,
-    duration: matched.duration || base.duration,
-    aspect_ratio: (matched.aspect_ratio === '16:9' ? '16:9' : base.aspect_ratio),
+    duration: resolvedDuration,
+    seoDescription: buildCaseStudySeoDescription({
+      brand_name: brandName,
+      duration: resolvedDuration,
+      seoSummary: base.seoSummary,
+    }),
+    aspect_ratio: matched.aspect_ratio === '16:9' ? '16:9' : base.aspect_ratio,
     video_width: matched.video_width || base.video_width,
     video_height: matched.video_height || base.video_height,
     video_url: matched.video_url || base.video_url,
     thumbnail_url: matched.thumbnail_url || base.thumbnail_url,
     created_at: matched.created_at || base.created_at,
-    targetAudience: derived.targetAudience,
-    creativeConcept: base.creativeConcept || derived.creativeConcept,
-    advertisingHook: base.advertisingHook || derived.advertisingHook,
-    deliverables: base.deliverables.length > 0 ? base.deliverables : derived.deliverables,
+    targetAudience: base.targetAudience,
+    creativeConcept: base.creativeConcept,
+    hook: resolvedHook,
+    deliverables: base.deliverables,
   };
 }

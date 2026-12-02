@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, Suspense, lazy } from 
 import { motion } from 'motion/react';
 import { Play, Pause, Volume2, VolumeX, ArrowRight, Film } from 'lucide-react';
 import { useProfile } from '../context/ProfileContext.tsx';
-import { aboutIsmail, heroUgcBeauty } from '../assets/images.ts';
+import { aboutIsmail } from '../assets/images.ts';
 import type { PortfolioItem } from './VideoModal.tsx';
 import { portfolioService, DEFAULT_INITIAL_PROJECTS } from '../lib/portfolioService.ts';
 import { enrichPortfolioItem } from '../lib/caseStudyEnrichment.ts';
@@ -46,7 +46,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
     title: sourceSeed.title,
     category: sourceSeed.category,
     serviceType: 'AI UGC Ads',
-    duration: sourceSeed.duration || '0:28',
+    duration: sourceSeed.duration || '',
     format: sourceSeed.format || '9:16 Vertical Video',
     thumbnail: sourceSeed.thumbnail_url,
     videoUrl: sourceSeed.video_url,
@@ -65,9 +65,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
     video_height: sourceSeed.video_height,
     brand_name: sourceSeed.brand_name,
     brandName: sourceSeed.brand_name,
-    hook:
-      sourceSeed.hook ||
-      'Candid daily skincare opener contrasting complicated routines with one simple hydrating serum step.',
+    hook: sourceSeed.hook || '',
     angle: sourceSeed.angle || sourceSeed.category || 'Honest Routine Review',
     isConcept: !sourceSeed.brand_name,
     overview: sourceSeed.description,
@@ -94,7 +92,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
           title: preferred.title,
           category: preferred.category,
           serviceType: 'AI UGC Ads',
-          duration: preferred.duration || '0:28',
+          duration: preferred.duration || '',
           format: preferred.format || '9:16 Vertical Video',
           thumbnail: preferred.thumbnail_url,
           videoUrl: preferred.video_url,
@@ -129,52 +127,78 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
     };
   }, [defaultFeatured.video_url]);
 
-  // Enable lazy WebGL Three.js scene only after browser idle on desktop (>= 1024px) without reduced-motion
-  useEffect(() => {
-    let idleId: number | undefined;
-    let timeoutId: ReturnType<typeof setTimeout> | undefined;
-    let cancelled = false;
+  const hasInteractedOrTimedOutRef = useRef(false);
 
-    const clearScheduled = () => {
-      if (idleId !== undefined && 'cancelIdleCallback' in window) {
-        window.cancelIdleCallback(idleId);
-        idleId = undefined;
+  // Enable lazy WebGL Three.js scene ONLY after first user interaction (scroll, pointer, key)
+  // or after 4s idle, and ONLY on desktop screens >= 1024px without reduced-motion.
+  useEffect(() => {
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+    let cancelled = false;
+    const interactionEvents = [
+      'scroll',
+      'pointerdown',
+      'pointermove',
+      'keydown',
+      'touchstart',
+      'wheel',
+    ] as const;
+
+    const cleanupTriggers = () => {
+      if (timerId !== undefined) {
+        clearTimeout(timerId);
+        timerId = undefined;
       }
-      if (timeoutId !== undefined) {
-        clearTimeout(timeoutId);
-        timeoutId = undefined;
-      }
+      interactionEvents.forEach((evt) => {
+        window.removeEventListener(evt, handleTrigger);
+      });
     };
 
-    const evaluate3DCapability = () => {
-      clearScheduled();
+    const probeAndEnable3D = () => {
+      if (cancelled) return;
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const isDesktop = window.innerWidth >= 1024;
       if (reducedMotion || !isDesktop) {
         setCanRender3D(false);
         return;
       }
-
-      const mountAfterProbe = () => {
-        if (cancelled) return;
-        try {
-          const probe = document.createElement('canvas');
-          const gl = probe.getContext('webgl2') || probe.getContext('webgl');
-          const ok = Boolean(gl);
-          if (gl) {
-            gl.getExtension('WEBGL_lose_context')?.loseContext();
-          }
-          setCanRender3D(ok);
-        } catch {
-          setCanRender3D(false);
+      try {
+        const probe = document.createElement('canvas');
+        const gl = probe.getContext('webgl2') || probe.getContext('webgl');
+        const ok = Boolean(gl);
+        if (gl) {
+          gl.getExtension('WEBGL_lose_context')?.loseContext();
         }
-      };
-
-      if ('requestIdleCallback' in window) {
-        idleId = window.requestIdleCallback(mountAfterProbe, { timeout: 1500 });
-      } else {
-        timeoutId = setTimeout(mountAfterProbe, 150);
+        setCanRender3D(ok);
+      } catch {
+        setCanRender3D(false);
       }
+    };
+
+    function handleTrigger() {
+      hasInteractedOrTimedOutRef.current = true;
+      cleanupTriggers();
+      probeAndEnable3D();
+    }
+
+    const evaluate3DCapability = () => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isDesktop = window.innerWidth >= 1024;
+      if (reducedMotion || !isDesktop) {
+        cleanupTriggers();
+        setCanRender3D(false);
+        return;
+      }
+
+      if (hasInteractedOrTimedOutRef.current) {
+        probeAndEnable3D();
+        return;
+      }
+
+      cleanupTriggers();
+      interactionEvents.forEach((evt) => {
+        window.addEventListener(evt, handleTrigger, { passive: true, once: true });
+      });
+      timerId = setTimeout(handleTrigger, 4000);
     };
 
     evaluate3DCapability();
@@ -182,7 +206,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
     return () => {
       cancelled = true;
       window.removeEventListener('resize', evaluate3DCapability);
-      clearScheduled();
+      cleanupTriggers();
     };
   }, []);
 
@@ -320,7 +344,9 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
           <video
             ref={videoRef}
             src={featuredItem.video_url || featuredItem.videoUrl}
-            poster={featuredItem.thumbnail || heroUgcBeauty}
+            poster={featuredItem.thumbnail || '/images/hero_ugc_beauty_showcase_1793804788830.webp'}
+            width={featuredItem.video_width || 360}
+            height={featuredItem.video_height || 640}
             loop
             muted={isMuted}
             playsInline
@@ -422,10 +448,10 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
           {/* Left Column: Futuristic Studio Positioning & CTAs */}
-          <div className={`${showLive3D ? 'lg:col-span-5' : 'lg:col-span-6'} flex flex-col justify-center text-left`}>
+          <div className="lg:col-span-5 flex flex-col justify-center text-left">
             {/* Creator Attribution Line (No pill box, no pulsing dots) */}
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               className="flex flex-wrap items-center gap-3 text-xs font-semibold tracking-wider text-[#94A3B8] uppercase mb-5"
@@ -435,7 +461,6 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
                 alt="Ismail Sarder — AI UGC Video Ads Creator & Creative Studio"
                 width={36}
                 height={36}
-                loading="eager"
                 decoding="async"
                 onError={(e) => {
                   if (e.currentTarget.src !== aboutIsmail) {
@@ -453,7 +478,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
 
             {/* Primary Requested H1 Headline */}
             <motion.h1
-              initial={{ opacity: 0, y: 18 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
               className="text-4xl sm:text-5xl lg:text-[3.75rem] font-extrabold font-heading text-[#F8FAFC] tracking-[-0.03em] leading-[1.04] mb-6 [text-wrap:balance]"
@@ -466,7 +491,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
 
             {/* Concise International Agency Copy */}
             <motion.p
-              initial={{ opacity: 0, y: 16 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
               className="text-base sm:text-lg text-[#CBD5E1] leading-relaxed max-w-xl mb-3 font-sans"
@@ -475,7 +500,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
             </motion.p>
 
             <motion.p
-              initial={{ opacity: 0, y: 14 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
               className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed max-w-lg mb-8"
@@ -486,7 +511,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
 
             {/* Primary Two Action Buttons + Quick Reel Link */}
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.26, ease: [0.16, 1, 0.3, 1] }}
               className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4 mb-6 flex-wrap"
@@ -510,7 +535,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0 }}
+              initial={false}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.45, delay: 0.32 }}
               className="mb-8"
@@ -521,13 +546,13 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
                 className="inline-flex items-center gap-2 text-xs font-mono text-[#38BDF8] hover:text-[#C084FC] transition-colors cursor-pointer py-1"
               >
                 <Film className="w-3.5 h-3.5" />
-                <span>Watch Featured Case Study Reel ({featuredItem.duration || '0:28'})</span>
+                <span>Watch Featured Case Study Reel ({featuredItem.duration})</span>
               </button>
             </motion.div>
 
             {/* Target Markets Line (Unboxed clean metadata) */}
             <motion.div
-              initial={{ opacity: 0 }}
+              initial={false}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.45, delay: 0.38 }}
               className="pt-5 border-t border-white/10"
@@ -565,7 +590,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
                   <Suspense
                     fallback={
                       <img
-                        src={heroUgcBeauty}
+                        src="/images/hero_ugc_beauty_showcase_1793804788830.webp"
                         alt="AI UGC Video Ads & CGI Commercial Creative Studio Showcase"
                         width={768}
                         height={1376}
@@ -584,7 +609,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry, initialProjects }) =>
                   </Suspense>
                 ) : (
                   <img
-                    src={heroUgcBeauty}
+                    src="/images/hero_ugc_beauty_showcase_1793804788830.webp"
                     alt="AI UGC Video Ads & CGI Commercial Creative Studio Showcase"
                     width={768}
                     height={1376}

@@ -51,7 +51,7 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
           serviceType: (CGI_CATEGORIES as readonly string[]).includes(p.category)
             ? 'CGI Product Ads'
             : 'AI UGC Ads',
-          duration: p.duration || '0:28',
+          duration: p.duration || '',
           format: p.format || '9:16 Vertical Video',
           thumbnail: p.thumbnail_url,
           video_url: p.video_url,
@@ -97,7 +97,7 @@ export const ServiceLandingPage: React.FC<ServiceLandingPageProps> = ({
           serviceType: (CGI_CATEGORIES as readonly string[]).includes(p.category)
             ? 'CGI Product Ads'
             : 'AI UGC Ads',
-          duration: p.duration || '0:28',
+          duration: p.duration || '',
           format: p.format || '9:16 Vertical Video',
           thumbnail: p.thumbnail_url,
           video_url: p.video_url,

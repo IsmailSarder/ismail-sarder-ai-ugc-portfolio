@@ -1,20 +1,22 @@
 import { PortfolioItem } from '../components/VideoModal.tsx';
+import { findCanonicalCaseStudy } from '../data/caseStudiesData.ts';
 import { normalizeAspectRatio } from './videoAspectRatios.ts';
 
 export interface EnrichedCaseStudy {
   targetAudience: string;
   creativeConcept: string;
   deliverables: string[];
-  advertisingHook: string;
+  hook: string;
   projectStatusLabel: 'Concept Project' | 'Client Project';
 }
 
 /**
  * Derives authentic, structured case-study metadata for any portfolio item
- * using its real title, category, brand_name, aspect ratio, duration, and description.
- * Never fabricates testimonials or fake performance metrics.
+ * using canonical case study data first, then real title, category, brand_name,
+ * aspect ratio, and description.
  */
 export function deriveCaseStudyDetails(item: {
+  id?: string;
   title: string;
   category: string;
   brand_name?: string;
@@ -23,6 +25,8 @@ export function deriveCaseStudyDetails(item: {
   angle?: string;
   overview?: string;
   description?: string;
+  video_url?: string;
+  videoUrl?: string;
   aspect_ratio?: string;
   aspectRatio?: string;
   video_width?: number;
@@ -35,38 +39,64 @@ export function deriveCaseStudyDetails(item: {
   deliverables?: string[];
   keyFeatures?: string[];
 }): EnrichedCaseStudy {
+  const canonical = findCanonicalCaseStudy(item);
   const brand = (item.brand_name || item.brandName || '').trim();
   const isClientProject = Boolean(brand);
   const ratio = normalizeAspectRatio(
-    item.aspect_ratio || item.aspectRatio,
-    item.video_width || item.videoWidth,
-    item.video_height || item.videoHeight
+    item.aspect_ratio || item.aspectRatio || canonical?.aspect_ratio,
+    item.video_width || item.videoWidth || canonical?.video_width,
+    item.video_height || item.videoHeight || canonical?.video_height
   );
   const titleLower = item.title.toLowerCase();
   const catLower = item.category.toLowerCase();
-  const desc = (item.overview || item.description || '').trim();
+  const desc = (canonical?.summary || item.overview || item.description || '').trim();
 
-  // Derive realistic target audience by category/keywords
+  // Derive realistic target audience by canonical record, explicit override, or category keywords
   let targetAudience =
     item.targetAudience ||
+    canonical?.targetAudience ||
     'DTC E-Commerce Shoppers (USA, UK, UAE, Canada & Europe)';
 
-  if (!item.targetAudience) {
-    if (catLower.includes('beauty') || catLower.includes('skincare') || titleLower.includes('serum') || titleLower.includes('skin') || titleLower.includes('body wash') || titleLower.includes('bloom')) {
+  if (!item.targetAudience && !canonical?.targetAudience) {
+    if (
+      catLower.includes('beauty') ||
+      catLower.includes('skincare') ||
+      titleLower.includes('serum') ||
+      titleLower.includes('skin') ||
+      titleLower.includes('body wash') ||
+      titleLower.includes('bloom')
+    ) {
       targetAudience = 'Skincare & Beauty Buyers (Ages 22–42 · USA, UK, UAE & Europe)';
-    } else if (catLower.includes('fashion') || titleLower.includes('tee') || titleLower.includes('coat') || titleLower.includes('sneaker') || titleLower.includes('shoe')) {
+    } else if (
+      catLower.includes('fashion') ||
+      titleLower.includes('tee') ||
+      titleLower.includes('coat') ||
+      titleLower.includes('sneaker') ||
+      titleLower.includes('shoe')
+    ) {
       targetAudience = 'Modern Apparel & Footwear Consumers (USA, UK, Canada & EU)';
-    } else if (catLower.includes('gadget') || catLower.includes('tech') || titleLower.includes('headphone') || titleLower.includes('beat') || titleLower.includes('charge') || titleLower.includes('ring')) {
+    } else if (
+      catLower.includes('gadget') ||
+      catLower.includes('tech') ||
+      titleLower.includes('headphone') ||
+      titleLower.includes('beat') ||
+      titleLower.includes('charge') ||
+      titleLower.includes('ring')
+    ) {
       targetAudience = 'Everyday Tech & Audio Commuters (USA, UK, Canada & Europe)';
     } else if (titleLower.includes('perfume') || titleLower.includes('noir')) {
       targetAudience = 'Luxury Fragrance & Gift Shoppers (UAE, UK, USA & Europe)';
-    } else if (catLower.includes('cgi') || catLower.includes('commercial') || catLower.includes('3d')) {
+    } else if (
+      catLower.includes('cgi') ||
+      catLower.includes('commercial') ||
+      catLower.includes('3d')
+    ) {
       targetAudience = 'Premium DTC Launch Audiences (USA, UK, UAE & Europe)';
     }
   }
 
   // Derive creative concept summary
-  let creativeConcept = item.creativeConcept || '';
+  let creativeConcept = item.creativeConcept || canonical?.creativeConcept || '';
   if (!creativeConcept) {
     if (catLower.includes('cgi') || catLower.includes('3d') || catLower.includes('commercial')) {
       creativeConcept =
@@ -83,9 +113,10 @@ export function deriveCaseStudyDetails(item: {
     }
   }
 
-  // Derive advertising hook
-  const advertisingHook =
+  // Derive single stored ad hook
+  const hook =
     (item.hook && item.hook !== item.title ? item.hook : '') ||
+    canonical?.hook ||
     (titleLower.includes('serum')
       ? 'Visual texture reveal & relatable daily skincare opening designed to capture attention in the first 2 seconds.'
       : titleLower.includes('headphone') || titleLower.includes('beat')
@@ -102,11 +133,15 @@ export function deriveCaseStudyDetails(item: {
   const deliverables =
     item.deliverables && item.deliverables.length > 0
       ? item.deliverables
+      : canonical?.deliverables && canonical.deliverables.length > 0
+      ? canonical.deliverables
       : item.keyFeatures && item.keyFeatures.length > 0
       ? item.keyFeatures
       : [
           `Final ${ratio} Master Video (MP4)`,
-          ratio === '16:9' ? 'Widescreen Campaign & Web Cut' : 'Social-Ready Ad Cut (Reels / TikTok / Meta)',
+          ratio === '16:9'
+            ? 'Widescreen Campaign & Web Cut'
+            : 'Social-Ready Ad Cut (Reels / TikTok / Meta)',
           'Clean & Captioned Versions',
           'Commercial Usage Rights Included',
         ];
@@ -115,24 +150,33 @@ export function deriveCaseStudyDetails(item: {
     targetAudience,
     creativeConcept,
     deliverables,
-    advertisingHook,
+    hook,
     projectStatusLabel: isClientProject ? 'Client Project' : 'Concept Project',
   };
 }
 
 /**
- * Enriches a PortfolioItem in-place with structured Case Study metadata
- * without overwriting any custom fields already provided.
+ * Enriches a PortfolioItem in-place with canonical Case Study metadata
+ * so duration, hook, creativeConcept, targetAudience, and deliverables match everywhere.
  */
 export function enrichPortfolioItem(item: PortfolioItem): PortfolioItem {
+  const canonical = findCanonicalCaseStudy(item);
   const derived = deriveCaseStudyDetails(item);
   return {
     ...item,
+    duration: (item.duration || '').trim() || canonical?.duration || '0:30',
     isConcept: !(item.brand_name || item.brandName),
-    hook: item.hook && item.hook !== item.title ? item.hook : derived.advertisingHook,
+    hook:
+      (item.hook && item.hook !== item.title ? item.hook : '') ||
+      canonical?.hook ||
+      derived.hook,
     targetAudience: item.targetAudience || derived.targetAudience,
     creativeConcept: item.creativeConcept || derived.creativeConcept,
+    overview: canonical?.summary || item.overview,
     deliverables: item.deliverables || derived.deliverables,
-    keyFeatures: item.keyFeatures && item.keyFeatures.length > 0 ? item.keyFeatures : derived.deliverables,
+    keyFeatures:
+      item.keyFeatures && item.keyFeatures.length > 0
+        ? item.keyFeatures
+        : derived.deliverables,
   };
 }

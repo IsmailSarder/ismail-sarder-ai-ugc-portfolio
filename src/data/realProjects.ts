@@ -1,8 +1,9 @@
 import { PortfolioItem } from '../components/VideoModal.tsx';
 import { PortfolioProject } from '../lib/supabase.ts';
 import { normalizeAspectRatio } from '../lib/videoAspectRatios.ts';
+import { findCanonicalCaseStudy } from './caseStudiesData.ts';
 
-export const REAL_SUPABASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
+const RAW_SUPABASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: '2e1c5146-4b8e-4b0b-aff4-699fb1111ade',
     title: 'NOIRÉ – Luxury Perfume CGI Commercial',
@@ -19,9 +20,7 @@ export const REAL_SUPABASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     aspect_ratio: '9:16',
     aspectRatio: '9:16',
     video_mime_type: 'video/mp4',
-    hook: 'Dramatic studio spotlight reveal with atmospheric smoke and sculptural 3D bottle rotation.',
-    advertisingHook:
-      'Dramatic studio spotlight reveal with atmospheric smoke and sculptural 3D bottle rotation designed to hold luxury buyer attention in the first 2 seconds.',
+    hook: 'Dramatic obsidian rim lighting reveal highlighting dark luxury fragrance glass in the opening second.',
     angle: 'Luxury CGI Product Reveal',
     creativeConcept:
       'Elevated fragrance commercial combining chiaroscuro lighting, volumetric mist, and smooth camera orbit to position an emerging scent like an established couture house.',
@@ -59,9 +58,7 @@ export const REAL_SUPABASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     aspect_ratio: '9:16',
     aspectRatio: '9:16',
     video_mime_type: 'video/mp4',
-    hook: 'High-contrast sculptural sneaker entrance with dynamic camera sweep highlighting sole and stitch geometry.',
-    advertisingHook:
-      'High-contrast sculptural sneaker entrance with rapid perspective shifts spotlighting outsole craftsmanship from frame one.',
+    hook: 'Floating footwear reveal spotlighting sculpted sole geometry and dramatic studio lighting.',
     angle: 'Kinetic Footwear Reveal',
     creativeConcept:
       'Dynamic CGI product spot built for footwear drops—highlighting silhouette, textured uppers, and energy in motion without costly location shoots.',
@@ -99,9 +96,7 @@ export const REAL_SUPABASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     aspect_ratio: '9:16',
     aspectRatio: '9:16',
     video_mime_type: 'video/mp4',
-    hook: 'Show, don’t just tell—authentic UGC product demonstration built around a clear problem-to-solution story.',
-    advertisingHook:
-      'Direct-to-camera problem callout transitioning straight into tactile hands-on product proof within the first 3 seconds.',
+    hook: 'Show, don’t just tell—problem-to-solution product demo opener built for TikTok, Reels, and Meta.',
     angle: 'Problem-to-Solution Product Demo',
     creativeConcept:
       'Authentic creator-led demonstration reel pairing natural conversational delivery with close-up visual proof designed for TikTok, Reels, and Meta.',
@@ -139,9 +134,7 @@ export const REAL_SUPABASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     aspect_ratio: '9:16',
     aspectRatio: '9:16',
     video_mime_type: 'video/mp4',
-    hook: 'Dynamic liquid simulation and macro texture lighting engineered for modern body-care and skincare brands.',
-    advertisingHook:
-      'Macro liquid splash and silky product surface reveal creating immediate sensory appeal in muted or sound-on feeds.',
+    hook: 'Dynamic liquid sweep framing the skincare bottle in crisp macro studio lighting.',
     angle: 'Sensory Liquid & Texture Showcase',
     creativeConcept:
       'Sensory visual commercial uniting silky liquid dynamics, crisp macro bottle illumination, and rhythmic editorial transitions to communicate hydration and purity.',
@@ -179,9 +172,7 @@ export const REAL_SUPABASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     aspect_ratio: '9:16',
     aspectRatio: '9:16',
     video_mime_type: 'video/mp4',
-    hook: 'Skin looking tired even when you’re doing everything right? Here is the simple nightly switch.',
-    advertisingHook:
-      'Relatable skincare fatigue opener ("Skin looking tired even when you’re doing everything right?") paired with natural evening routine lighting.',
+    hook: 'Relatable tired-skin problem hook paired with lightweight nightly serum texture reveal.',
     angle: 'Evening Routine Simplification',
     creativeConcept:
       'Warm, trustworthy creator-style skincare testimonial positioning a lightweight hydrating serum as the effortless nightly anchor.',
@@ -219,9 +210,7 @@ export const REAL_SUPABASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     aspect_ratio: '9:16',
     aspectRatio: '9:16',
     video_mime_type: 'video/mp4',
-    hook: 'Looking for a skincare step you’ll actually stick to? Watch how a few drops fit into an easy daily habit.',
-    advertisingHook:
-      'Candid "honest review" framing showing how a lightweight serum fits effortlessly into a morning routine.',
+    hook: 'Visual texture reveal & relatable daily skincare opening designed to capture attention in the first 2 seconds.',
     angle: 'Honest Daily Habit Review',
     creativeConcept:
       'Organic testimonial-style AI UGC ad focusing on texture transparency, step-by-step application clarity, and approachable creator credibility.',
@@ -259,9 +248,7 @@ export const REAL_SUPABASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     aspect_ratio: '9:16',
     aspectRatio: '9:16',
     video_mime_type: 'video/mp4',
-    hook: 'Great sound shouldn’t cost you comfort—all-day headphones tested for work calls, focus, and music.',
-    advertisingHook:
-      'Direct comfort challenge ("Great sound shouldn’t cost you comfort") tailored for remote workers and daily commuters.',
+    hook: 'Immediate audio-comfort contrast opening built to stop tech commuters mid-scroll.',
     angle: 'Lifestyle Comfort & Audio Demo',
     creativeConcept:
       'Tech lifestyle UGC demonstration bridging industrial design close-ups with everyday focus-work, calls, and commuting comfort.',
@@ -299,9 +286,7 @@ export const REAL_SUPABASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     aspect_ratio: '9:16',
     aspectRatio: '9:16',
     video_mime_type: 'video/mp4',
-    hook: 'Your everyday fit, upgraded—see how this relaxed black tee drapes and moves in city style.',
-    advertisingHook:
-      'Street-style fit check opening immediately showing shoulder drape, heavyweight cotton collar structure, and movement.',
+    hook: 'Clean everyday fit-check opening emphasizing fabric drape, comfort, and effortless styling.',
     angle: 'Fit Check & Fabric Drape Proof',
     creativeConcept:
       'Modern urban apparel AI UGC commercial spotlighting silhouette, fabric weight, and effortless pairing with neutral trousers and sneakers.',
@@ -325,10 +310,28 @@ export const REAL_SUPABASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   },
 ];
 
+export const REAL_SUPABASE_PORTFOLIO_ITEMS: PortfolioItem[] = RAW_SUPABASE_PORTFOLIO_ITEMS.map(
+  (item) => {
+    const canonical = findCanonicalCaseStudy(item);
+    if (!canonical) return item;
+    return {
+      ...item,
+      duration: canonical.duration,
+      hook: canonical.hook,
+      creativeConcept: canonical.creativeConcept,
+      targetAudience: canonical.targetAudience,
+      overview: canonical.summary,
+      deliverables: canonical.deliverables,
+      keyFeatures: canonical.deliverables,
+    };
+  }
+);
+
 // Enrich dynamically fetched Supabase projects with structured Case Study fields cleanly
 const CASE_STUDY_PRESETS = new Map(REAL_SUPABASE_PORTFOLIO_ITEMS.map((item) => [item.id, item]));
 
 export function mapSupabaseProjectToPortfolioItem(p: PortfolioProject): PortfolioItem {
+  const canonical = findCanonicalCaseStudy(p);
   const preset = CASE_STUDY_PRESETS.get(p.id);
   const rawCat = String(p.category || '').trim();
 
@@ -367,7 +370,7 @@ export function mapSupabaseProjectToPortfolioItem(p: PortfolioProject): Portfoli
       : p.category) as PortfolioItem['category'],
     rawCategory: rawCat,
     serviceType: derivedServiceType,
-    duration: p.duration || preset?.duration || '0:30',
+    duration: (p.duration || '').trim() || canonical?.duration || preset?.duration || '0:30',
     format: p.format || `${resolvedRatio} Video Master`,
     thumbnail: p.thumbnail_url,
     video_url: p.video_url,
@@ -382,24 +385,23 @@ export function mapSupabaseProjectToPortfolioItem(p: PortfolioProject): Portfoli
     videoMimeType: p.video_mime_type || 'video/mp4',
     brand_name: p.brand_name,
     brandName: p.brand_name,
-    hook: p.hook || preset?.hook || p.title,
-    advertisingHook:
-      preset?.advertisingHook ||
-      p.hook ||
-      'Opening visual pattern interrupt engineered for immediate feed retention.',
+    hook: (p.hook || '').trim() || canonical?.hook || preset?.hook || p.title,
     angle: p.angle || preset?.angle || rawCat || 'Direct Response Creative',
     creativeConcept:
+      canonical?.creativeConcept ||
       preset?.creativeConcept ||
       p.description ||
       'AI-directed advertising concept uniting creator storytelling and sharp visual product focus.',
-    overview: p.description || preset?.overview || p.title,
+    overview: canonical?.summary || p.description || preset?.overview || p.title,
     isConcept: !p.brand_name,
     targetMarket: preset?.targetMarket || 'USA, UK, UAE, Canada & Europe',
     targetAudience:
+      canonical?.targetAudience ||
       preset?.targetAudience ||
       `E-commerce & DTC video shoppers in ${rawCat || 'consumer'} markets`,
     scriptBreakdown: preset?.scriptBreakdown,
-    keyFeatures: preset?.keyFeatures || [
+    deliverables: canonical?.deliverables || preset?.deliverables,
+    keyFeatures: canonical?.deliverables || preset?.keyFeatures || [
       `${resolvedRatio} Master Video File`,
       'Burned-in Dynamic Captions',
       'Clean Uncaptioned Version',

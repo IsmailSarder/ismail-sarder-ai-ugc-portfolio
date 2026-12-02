@@ -8,6 +8,7 @@ const VideoModal = lazy(() =>
 import { ProjectCard3D } from './ProjectCard3D.tsx';
 import { FeaturedShowcase } from './FeaturedShowcase.tsx';
 import { portfolioService, DEFAULT_INITIAL_PROJECTS } from '../lib/portfolioService.ts';
+import type { SupabaseProject } from '../lib/supabase.ts';
 import { normalizeAspectRatio } from '../lib/videoAspectRatios.ts';
 import { enrichPortfolioItem } from '../lib/caseStudyEnrichment.ts';
 import { CGI_CATEGORIES } from '../data/cgiProjects.ts';
@@ -20,6 +21,45 @@ interface PortfolioProps {
   onOpenInquiryWithProject?: (projectTitle: string) => void;
   refreshTrigger?: number;
   studioMode?: boolean;
+  initialProjects?: SupabaseProject[];
+}
+
+function mapSupabaseProjectToCard(p: SupabaseProject): PortfolioItem {
+  const derivedServiceType: 'AI UGC Ads' | 'AI Video Ads' | 'CGI Product Ads' =
+    (CGI_CATEGORIES as readonly string[]).includes(p.category)
+      ? 'CGI Product Ads'
+      : p.category === 'AI Video Ads' ||
+        p.category === 'Product Demonstration' ||
+        p.category === 'Product Demonstrations'
+      ? 'AI Video Ads'
+      : 'AI UGC Ads';
+
+  return enrichPortfolioItem({
+    id: p.id,
+    title: p.title,
+    category: p.category,
+    serviceType: derivedServiceType,
+    duration: p.duration || '',
+    format: p.format || '9:16 Vertical Video',
+    thumbnail: p.thumbnail_url,
+    video_url: p.video_url,
+    videoUrl: p.video_url,
+    aspect_ratio: normalizeAspectRatio(p.aspect_ratio, p.video_width, p.video_height),
+    aspectRatio: normalizeAspectRatio(p.aspect_ratio, p.video_width, p.video_height),
+    video_width: p.video_width,
+    videoWidth: p.video_width,
+    video_height: p.video_height,
+    videoHeight: p.video_height,
+    video_mime_type: p.video_mime_type,
+    videoMimeType: p.video_mime_type,
+    brand_name: p.brand_name,
+    brandName: p.brand_name,
+    hook: p.hook || '',
+    angle: p.angle || p.category,
+    overview: p.description,
+    isConcept: !p.brand_name,
+    targetMarket: 'USA, UK, UAE, Canada, Australia & Europe',
+  });
 }
 
 const PORTFOLIO_CATEGORIES = [
@@ -32,7 +72,7 @@ const PORTFOLIO_CATEGORIES = [
 ] as const;
 
 export const Portfolio = forwardRef<PortfolioRef, PortfolioProps>(
-  ({ onOpenInquiryWithProject, refreshTrigger, studioMode = false }, ref) => {
+  ({ onOpenInquiryWithProject, refreshTrigger, studioMode = false, initialProjects }, ref) => {
     const [selectedCategory, setSelectedCategory] = useState<string>('All Work');
     const [projectOrigin, setProjectOrigin] = useState<'all' | 'client' | 'concept'>('all');
     const [searchQuery, setSearchQuery] = useState<string>('');
@@ -62,86 +102,28 @@ export const Portfolio = forwardRef<PortfolioRef, PortfolioProps>(
       },
     }));
 
-    const initialMapped: PortfolioItem[] = useMemo(
-      () =>
-        DEFAULT_INITIAL_PROJECTS.map((p) =>
-          enrichPortfolioItem({
-            id: p.id,
-            title: p.title,
-            category: p.category,
-            serviceType: (CGI_CATEGORIES as readonly string[]).includes(p.category)
-              ? 'CGI Product Ads'
-              : 'AI UGC Ads',
-            duration: p.duration || '0:28',
-            format: p.format || '9:16 Vertical Video',
-            thumbnail: p.thumbnail_url,
-            video_url: p.video_url,
-            videoUrl: p.video_url,
-            aspect_ratio: normalizeAspectRatio(p.aspect_ratio, p.video_width, p.video_height),
-            aspectRatio: normalizeAspectRatio(p.aspect_ratio, p.video_width, p.video_height),
-            video_width: p.video_width,
-            videoWidth: p.video_width,
-            video_height: p.video_height,
-            videoHeight: p.video_height,
-            video_mime_type: p.video_mime_type,
-            videoMimeType: p.video_mime_type,
-            brand_name: p.brand_name,
-            brandName: p.brand_name,
-            hook: p.hook || '',
-            angle: p.angle || p.category,
-            overview: p.description,
-            isConcept: !p.brand_name,
-            targetMarket: 'USA, UK, UAE, Canada, Australia & Europe',
-          })
-        ),
-      []
-    );
+    const initialMapped: PortfolioItem[] = useMemo(() => {
+      const source =
+        initialProjects && initialProjects.length > 0
+          ? initialProjects
+          : DEFAULT_INITIAL_PROJECTS;
+      return source.map(mapSupabaseProjectToCard);
+    }, [initialProjects]);
 
     const [projects, setProjects] = useState<PortfolioItem[]>(initialMapped);
+
+    useEffect(() => {
+      if (initialProjects && initialProjects.length > 0) {
+        setProjects(initialProjects.map(mapSupabaseProjectToCard));
+      }
+    }, [initialProjects]);
 
     // Load published projects from Supabase whenever mounted or refreshed
     useEffect(() => {
       let isCurrent = true;
       portfolioService.getPublishedProjects().then(({ data }) => {
         if (isCurrent && data && data.length > 0) {
-          const mappedItems: PortfolioItem[] = data.map((p) => {
-            const derivedServiceType: 'AI UGC Ads' | 'AI Video Ads' | 'CGI Product Ads' =
-              (CGI_CATEGORIES as readonly string[]).includes(p.category)
-                ? 'CGI Product Ads'
-                : p.category === 'AI Video Ads' ||
-                  p.category === 'Product Demonstration' ||
-                  p.category === 'Product Demonstrations'
-                ? 'AI Video Ads'
-                : 'AI UGC Ads';
-
-            return enrichPortfolioItem({
-              id: p.id,
-              title: p.title,
-              category: p.category,
-              serviceType: derivedServiceType,
-              duration: p.duration || '0:30',
-              format: p.format || '9:16 Vertical Video',
-              thumbnail: p.thumbnail_url,
-              video_url: p.video_url,
-              videoUrl: p.video_url,
-              aspect_ratio: normalizeAspectRatio(p.aspect_ratio, p.video_width, p.video_height),
-              aspectRatio: normalizeAspectRatio(p.aspect_ratio, p.video_width, p.video_height),
-              video_width: p.video_width,
-              videoWidth: p.video_width,
-              video_height: p.video_height,
-              videoHeight: p.video_height,
-              video_mime_type: p.video_mime_type,
-              videoMimeType: p.video_mime_type,
-              brand_name: p.brand_name,
-              brandName: p.brand_name,
-              hook: p.hook || '',
-              angle: p.angle || p.category,
-              overview: p.description,
-              isConcept: !p.brand_name,
-              targetMarket: 'USA, UK, UAE, Canada, Australia & Europe',
-            });
-          });
-          setProjects(mappedItems);
+          setProjects(data.map(mapSupabaseProjectToCard));
         }
       });
       return () => {

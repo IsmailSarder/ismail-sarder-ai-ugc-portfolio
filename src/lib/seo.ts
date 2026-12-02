@@ -2,7 +2,9 @@ import type { SupabaseProject } from './supabase.ts';
 import { PRICING_CATEGORIES } from '../components/Pricing.tsx';
 import {
   CASE_STUDIES,
+  findCanonicalCaseStudy,
   getCaseStudyByPath,
+  mergeCaseStudyWithLiveProject,
   slugifyProjectTitle,
 } from '../data/caseStudiesData.ts';
 import {
@@ -84,7 +86,7 @@ export interface RouteSeoHeadData {
   jsonLdGraph: Record<string, unknown>[];
 }
 
-export const PORTFOLIO_VIDEO_SCHEMA_ITEMS: VideoSchemaSource[] = [
+const RAW_PORTFOLIO_VIDEO_SCHEMA_ITEMS: VideoSchemaSource[] = [
   {
     id: 'video-simple-serum-routine',
     name: 'My Simple Serum Routine: An Honest Skincare Review',
@@ -95,7 +97,7 @@ export const PORTFOLIO_VIDEO_SCHEMA_ITEMS: VideoSchemaSource[] = [
       'https://ogzrhiwvgahjnazeuxmg.supabase.co/storage/v1/object/public/portfolio-thumbnails/thumbnails/1794245531277_1000030084.png',
     contentUrl:
       'https://ogzrhiwvgahjnazeuxmg.supabase.co/storage/v1/object/public/portfolio-videos/videos/1794245521871_1000029752.mp4',
-    durationIso: 'PT28S',
+    durationIso: 'PT50S',
     aspectRatio: '9:16',
     uploadDate: '2026-11-01T00:00:00Z',
     routeMatch: ['/', '/portfolio', '/ai-ugc-video-ads', '/beauty-video-ads'],
@@ -110,7 +112,7 @@ export const PORTFOLIO_VIDEO_SCHEMA_ITEMS: VideoSchemaSource[] = [
       'https://ogzrhiwvgahjnazeuxmg.supabase.co/storage/v1/object/public/portfolio-thumbnails/thumbnails/1794245611859_1000030085.png',
     contentUrl:
       'https://ogzrhiwvgahjnazeuxmg.supabase.co/storage/v1/object/public/portfolio-videos/videos/1794245604657_1000029754.mp4',
-    durationIso: 'PT26S',
+    durationIso: 'PT30S',
     aspectRatio: '9:16',
     uploadDate: '2026-11-01T00:00:00Z',
     routeMatch: ['/', '/portfolio', '/ai-ugc-video-ads', '/beauty-video-ads'],
@@ -176,6 +178,24 @@ export const PORTFOLIO_VIDEO_SCHEMA_ITEMS: VideoSchemaSource[] = [
     routeMatch: ['/', '/portfolio', '/cgi-product-ads', '/beauty-video-ads', '/ai-commercial-videos'],
   },
 ];
+
+export const PORTFOLIO_VIDEO_SCHEMA_ITEMS: VideoSchemaSource[] =
+  RAW_PORTFOLIO_VIDEO_SCHEMA_ITEMS.map((item) => {
+    const canonical = findCanonicalCaseStudy({
+      title: item.name,
+      video_url: item.contentUrl,
+    });
+    if (!canonical) return item;
+    return {
+      ...item,
+      name: canonical.title,
+      description: canonical.summary,
+      durationIso: parseDurationToIso(canonical.duration),
+      thumbnailUrl: canonical.thumbnail_url,
+      contentUrl: canonical.video_url,
+      aspectRatio: canonical.aspect_ratio,
+    };
+  });
 
 // Schema.org compliant AggregateOffer entries aligned identically with Pricing.tsx
 export const STUDIO_OFFER_CATALOG = {
@@ -662,6 +682,11 @@ export function projectsToVideoSchemas(
         continue;
       }
       seenUrls.add(p.video_url);
+      const canonical = findCanonicalCaseStudy({
+        id: p.id,
+        title: p.title,
+        video_url: p.video_url,
+      });
       const rawTitle = (p.title || '').trim();
       const safeTitle =
         rawTitle && !rawTitle.toLowerCase().startsWith('create a ')
@@ -672,6 +697,7 @@ export function projectsToVideoSchemas(
         id: `video-${p.id}`,
         name: safeTitle,
         description:
+          canonical?.summary ||
           (p.description || '').trim() ||
           `${p.category} production created by Ismail Sarder AI UGC Studio.`,
         category: p.category || 'AI UGC Video Ads',
@@ -680,8 +706,8 @@ export function projectsToVideoSchemas(
             ? p.thumbnail_url
             : `${SITE_URL}/images/og-share-card.jpg`,
         contentUrl: p.video_url,
-        durationIso: parseDurationToIso(p.duration),
-        aspectRatio: p.aspect_ratio || '9:16',
+        durationIso: parseDurationToIso((p.duration || '').trim() || canonical?.duration),
+        aspectRatio: p.aspect_ratio || canonical?.aspect_ratio || '9:16',
         uploadDate: formatIsoUploadDate(p.created_at || p.updated_at),
         routeMatch: inferRouteMatchesForProject(p),
       });
@@ -706,7 +732,21 @@ export function buildRouteSeoHeadData(
   pathname: string,
   options: BuildSeoOptions = {}
 ): RouteSeoHeadData {
-  const seo = getRouteSeo(pathname);
+  const baseSeo = getRouteSeo(pathname);
+  const baseCaseStudy = baseSeo.path.startsWith('/portfolio/')
+    ? getCaseStudyByPath(baseSeo.path)
+    : undefined;
+  const mergedCaseStudy = baseCaseStudy
+    ? mergeCaseStudyWithLiveProject(baseCaseStudy, options.projects)
+    : undefined;
+  const seo: RouteSeoConfig = mergedCaseStudy
+    ? {
+        ...baseSeo,
+        title: mergedCaseStudy.seoTitle || baseSeo.title,
+        description: mergedCaseStudy.seoDescription,
+      }
+    : baseSeo;
+
   const isNoIndex = Boolean(seo.robots?.includes('noindex'));
   const ogUrl = seo.path === '/' ? `${SITE_URL}/` : `${SITE_URL}${seo.path}`;
   // Never emit a canonical pointing to the homepage on 404 or noindex admin pages
@@ -756,31 +796,37 @@ export function buildRouteSeoHeadData(
   if (seo.path === '/portfolio') {
     matchingVideos = allVideos;
   } else if (seo.path.startsWith('/portfolio/')) {
-    const caseStudy = getCaseStudyByPath(seo.path);
-    const matchedLiveVideo = caseStudy
+    const matchedLiveVideo = mergedCaseStudy
       ? projectVideos.find(
           (v) =>
-            v.contentUrl === caseStudy.video_url ||
-            slugifyProjectTitle(v.name) === caseStudy.slug
+            v.contentUrl === mergedCaseStudy.video_url ||
+            slugifyProjectTitle(v.name) === mergedCaseStudy.slug
         )
       : undefined;
-    if (matchedLiveVideo) {
-      matchingVideos = [
-        caseStudy ? { ...matchedLiveVideo, name: caseStudy.title } : matchedLiveVideo,
-      ];
-    } else if (caseStudy) {
+    if (matchedLiveVideo && mergedCaseStudy) {
       matchingVideos = [
         {
-          id: `video-${caseStudy.id}`,
-          name: caseStudy.title,
-          description: caseStudy.summary,
-          category: caseStudy.category,
-          thumbnailUrl: caseStudy.thumbnail_url,
-          contentUrl: caseStudy.video_url,
-          durationIso: parseDurationToIso(caseStudy.duration),
-          aspectRatio: caseStudy.aspect_ratio,
-          uploadDate: formatIsoUploadDate(caseStudy.created_at),
-          routeMatch: [caseStudy.path],
+          ...matchedLiveVideo,
+          name: mergedCaseStudy.title,
+          description: mergedCaseStudy.summary,
+          durationIso: parseDurationToIso(mergedCaseStudy.duration),
+        },
+      ];
+    } else if (matchedLiveVideo) {
+      matchingVideos = [matchedLiveVideo];
+    } else if (mergedCaseStudy) {
+      matchingVideos = [
+        {
+          id: `video-${mergedCaseStudy.id}`,
+          name: mergedCaseStudy.title,
+          description: mergedCaseStudy.summary,
+          category: mergedCaseStudy.category,
+          thumbnailUrl: mergedCaseStudy.thumbnail_url,
+          contentUrl: mergedCaseStudy.video_url,
+          durationIso: parseDurationToIso(mergedCaseStudy.duration),
+          aspectRatio: mergedCaseStudy.aspect_ratio,
+          uploadDate: formatIsoUploadDate(mergedCaseStudy.created_at),
+          routeMatch: [mergedCaseStudy.path],
         },
       ];
     }

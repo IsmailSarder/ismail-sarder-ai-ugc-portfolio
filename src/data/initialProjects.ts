@@ -1,13 +1,14 @@
 import { PortfolioItem } from '../types.ts';
+import { findCanonicalCaseStudy } from './caseStudiesData.ts';
 
 // Fallback static dataset backed exclusively by Ismail Sarder's real Supabase assets
-export const initialProjects: PortfolioItem[] = [
+const rawInitialProjects: PortfolioItem[] = [
   {
     id: '12a2503f-simple-serum-routine',
     title: 'My Simple Serum Routine: An Honest Skincare Review',
     brandName: '',
     category: 'Beauty & Skincare',
-    duration: '0:28',
+    duration: '0:50',
     format: '9:16 Vertical Video (TikTok / Reels)',
     thumbnail:
       'https://ogzrhiwvgahjnazeuxmg.supabase.co/storage/v1/object/public/portfolio-thumbnails/thumbnails/1794245531277_1000030084.png',
@@ -189,3 +190,14 @@ export const initialProjects: PortfolioItem[] = [
     targetMarket: 'USA, UK, UAE & Europe',
   },
 ];
+
+export const initialProjects: PortfolioItem[] = rawInitialProjects.map((item) => {
+  const canonical = findCanonicalCaseStudy(item);
+  if (!canonical) return item;
+  return {
+    ...item,
+    duration: canonical.duration,
+    hook: canonical.hook,
+    overview: canonical.summary,
+  };
+});

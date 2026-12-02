@@ -5,6 +5,7 @@ import {
   sanitizeUploadFilename,
   validateMediaFile,
 } from './security.ts';
+import { findCanonicalCaseStudy } from '../data/caseStudiesData.ts';
 
 async function requireAdminSession(): Promise<void> {
   const check = await verifyServerAdminSession();
@@ -14,7 +15,7 @@ async function requireAdminSession(): Promise<void> {
 }
 
 // Initial default projects to show only if Supabase table is temporarily unreachable
-export const DEFAULT_INITIAL_PROJECTS: PortfolioProject[] = [
+const RAW_DEFAULT_INITIAL_PROJECTS: PortfolioProject[] = [
   {
     id: '12a2503f-fallback',
     title: 'My Simple Serum Routine: An Honest Skincare Review',
@@ -22,7 +23,7 @@ export const DEFAULT_INITIAL_PROJECTS: PortfolioProject[] = [
       'Vertical AI UGC skincare review concept highlighting an effortless daily serum routine with natural creator framing and clear product storytelling.',
     category: 'Beauty & Skincare',
     brand_name: '',
-    duration: '0:28',
+    duration: '0:50',
     aspect_ratio: '9:16',
     video_width: 1080,
     video_height: 1920,
@@ -46,7 +47,7 @@ export const DEFAULT_INITIAL_PROJECTS: PortfolioProject[] = [
       'Skincare AI UGC video ad demonstrating hydrating serum application, lightweight glow, and concise direct-response pacing for Reels and TikTok.',
     category: 'Beauty & Skincare',
     brand_name: '',
-    duration: '0:26',
+    duration: '0:30',
     aspect_ratio: '9:16',
     video_width: 1080,
     video_height: 1920,
@@ -94,7 +95,7 @@ export const DEFAULT_INITIAL_PROJECTS: PortfolioProject[] = [
       'Direct-to-camera AI spokesperson creative highlighting structured hook pacing, visual product proof, and clear brand communication.',
     category: 'AI UGC Ads',
     brand_name: '',
-    duration: '0:27',
+    duration: '0:50',
     aspect_ratio: '9:16',
     video_width: 1080,
     video_height: 1920,
@@ -118,7 +119,7 @@ export const DEFAULT_INITIAL_PROJECTS: PortfolioProject[] = [
       'Apparel AI UGC video showcasing relaxed drape, fabric weight, and clean everyday styling for DTC fashion brands.',
     category: 'Fashion & Lifestyle',
     brand_name: '',
-    duration: '0:24',
+    duration: '0:30',
     aspect_ratio: '9:16',
     video_width: 1080,
     video_height: 1920,
@@ -142,7 +143,7 @@ export const DEFAULT_INITIAL_PROJECTS: PortfolioProject[] = [
       'Photorealistic vertical CGI fragrance commercial crafted with moody studio lighting and luxury pacing.',
     category: 'CGI Product Ads',
     brand_name: '',
-    duration: '0:24',
+    duration: '0:30',
     aspect_ratio: '9:16',
     video_width: 1080,
     video_height: 1920,
@@ -160,6 +161,19 @@ export const DEFAULT_INITIAL_PROJECTS: PortfolioProject[] = [
     updated_at: new Date().toISOString(),
   },
 ];
+
+export const DEFAULT_INITIAL_PROJECTS: PortfolioProject[] = RAW_DEFAULT_INITIAL_PROJECTS.map(
+  (project) => {
+    const canonical = findCanonicalCaseStudy(project);
+    if (!canonical) return project;
+    return {
+      ...project,
+      duration: canonical.duration,
+      hook: canonical.hook,
+      description: canonical.summary,
+    };
+  }
+);
 
 
 export const portfolioService = {

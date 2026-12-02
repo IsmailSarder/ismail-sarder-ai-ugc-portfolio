@@ -203,7 +203,7 @@ export const CaseStudyPage: React.FC<CaseStudyPageProps> = ({
                 <h3>Ad Hook</h3>
               </div>
               <p className="text-sm text-[#F5F5F0] leading-relaxed italic">
-                &ldquo;{project.advertisingHook}&rdquo;
+                &ldquo;{project.hook}&rdquo;
               </p>
             </article>
 

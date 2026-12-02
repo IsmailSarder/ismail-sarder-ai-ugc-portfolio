@@ -51,7 +51,6 @@ export interface PortfolioItem {
   brandName?: string;
   brand_name?: string;
   hook: string;
-  advertisingHook?: string;
   angle: string;
   overview: string;
   isConcept: boolean;
@@ -311,7 +310,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({
   const statusLabel = brandDisplayName ? 'Client Project' : 'Concept Project';
   const targetAudience = item.targetAudience || derived.targetAudience;
   const creativeConcept = item.creativeConcept || derived.creativeConcept;
-  const advertisingHook = item.hook || derived.advertisingHook;
+  const adHook = item.hook || derived.hook;
   const deliverablesList = item.deliverables || derived.deliverables;
 
   return (
@@ -391,6 +390,8 @@ export const VideoModal: React.FC<VideoModalProps> = ({
                     ref={videoRef}
                     src={videoSrc}
                     poster={posterSrc}
+                    width={videoWidth || 360}
+                    height={videoHeight || 640}
                     playsInline
                     muted={isMuted}
                     preload="metadata"
@@ -631,7 +632,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({
                     Advertising Hook
                   </span>
                   <p className="text-[#F5F5F0] leading-relaxed italic">
-                    &ldquo;{advertisingHook}&rdquo;
+                    &ldquo;{adHook}&rdquo;
                   </p>
                 </div>
 

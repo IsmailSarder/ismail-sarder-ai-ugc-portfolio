@@ -265,6 +265,8 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
         ref={videoRef}
         src={videoUrl}
         poster={!thumbError && thumbnailUrl ? thumbnailUrl : undefined}
+        width={1280}
+        height={720}
         playsInline
         muted={isMuted}
         preload="metadata"
@@ -298,7 +300,7 @@ export const IntroVideoPlayer: React.FC<IntroVideoPlayerProps> = ({
               alt={`${title} — creator introduction video thumbnail`}
               width={1280}
               height={720}
-              loading="eager"
+              loading="lazy"
               decoding="async"
               onError={() => setThumbError(true)}
               className="block w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
@@ -518,7 +520,7 @@ export const IntroVideoSection: React.FC<IntroVideoSectionProps> = ({
                   alt="Ismail Sarder — AI UGC Video Ads Creator portrait"
                   width={24}
                   height={24}
-                  loading="eager"
+                  loading="lazy"
                   decoding="async"
                   onError={(e) => {
                     if (e.currentTarget.src !== aboutIsmail) {
